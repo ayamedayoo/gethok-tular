@@ -6,7 +6,7 @@
 |---|---|
 | Kompetisi | MAGMA API Hackathon 2026 (PVMBG) |
 | Tim | William · Samuel (Ketua) · Faris |
-| Versi dokumen | 1.0 — 10 Desember 2026 |
+| Versi dokumen | 1.1 — 11 Desember 2026 (layer WMS resmi dari panitia) |
 | Masa pengembangan | Jumat 11 – Minggu 13 Desember 2026 |
 | **Batas internal submit** | **Minggu 13 Desember 2026, 21.00 WIB** (batas resmi: sebelum 14 Desember) |
 | Status | Disetujui untuk eksekusi |
@@ -99,7 +99,7 @@ Informasi MAGMA (status gunung api, laporan aktivitas, VONA, gempa, gerakan tana
 - ❌ Menampilkan diri sebagai kanal resmi PVMBG atau memakai logo PVMBG/Badan Geologi/ESDM.
 - ❌ Memakai data pribadi warga asli selama lomba (semua data warga **sintetis**).
 - ❌ Aplikasi mobile native. Kita buat **web PWA** (bisa dipasang di HP) supaya satu basis kode.
-- ❌ Merekonstruksi poligon KRB dengan menembak `my-location` secara massal atau menebak nama layer WMS.
+- ❌ Merekonstruksi poligon dengan menembak `my-location` secara massal, menarik tile WMS secara massal, atau memakai layer di luar daftar resmi (Bagian 9.4).
 
 ### 3.3 Metrik keberhasilan (diukur saat demo)
 
@@ -142,7 +142,8 @@ Sumber: Peraturan & Ketentuan, Ketentuan Teknis & Keamanan, pengumuman panitia d
 | R4 | Panggilan API wajib dari backend | Frontend memanggil backend kita, bukan MAGMA. |
 | R5 | 60 req/menit, 5.000 req/hari; lewat batas → 429 + `Retry-After` | Penjadwal terpusat + anggaran kuota (Bagian 9). Hormati `Retry-After`. |
 | R6 | Wajib cache; polling tidak boleh < 3 detik | Semua respons di-cache di Valkey + Postgres. Polling minimum 2 menit. |
-| R7 | Hanya endpoint di dokumentasi; dilarang scanning/fuzzing/brute force | Daftar endpoint di-*whitelist* di klien MAGMA. Tidak menebak nama layer WMS. |
+| R7 | Hanya endpoint di dokumentasi; dilarang scanning/fuzzing/brute force | Daftar endpoint di-*whitelist* di klien MAGMA. Layer WMS hanya dari daftar resmi panitia (Bagian 9.4); GetCapabilities ditolak server, jangan dicoba. |
+| R7a | WMS publik tanpa token, tetapi wajib cache, tanpa polling, tanpa tarik tile massal; penyalahgunaan bisa diblokir per IP oleh CSIRT ESDM | Frontend boleh memuat tile WMS langsung (diizinkan panitia, khusus render peta) dengan `minzoom`/`maxzoom` dibatasi dan cache browser. Backend hanya memakai `GetFeatureInfo` untuk titik yang dibutuhkan, cache 24 jam. Tidak ada skrip yang mengunduh tile untuk wilayah luas. |
 | R8 | **Satu kredensial dipakai bertiga** | Pengembangan lokal **memakai fixture/mock**, bukan API asli. Hanya server staging yang memanggil MAGMA. |
 
 ### 5.2 Akurasi dan atribusi
@@ -199,7 +200,8 @@ Sumber: Peraturan & Ketentuan, Ketentuan Teknis & Keamanan, pengumuman panitia d
 | F03 | Cek lokasi saya (`my-location` + kabar relevan) | Pra/Peringatan | **P0** | William (UI), Samuel (API) |
 | F04 | Mesin pencocok kabar → kecamatan | Peringatan | **P0** | Samuel |
 | F05 | Langganan & push per kecamatan (ntfy) | Peringatan | **P0** | Samuel |
-| F06 | Zona bahaya kerja: radius/sektor dari rekomendasi + gambar manual operator (dengan verifikasi) | Darurat | **P0** | Faris (logika), William (UI gambar) |
+| F06 | Zona bahaya: poligon resmi Zona Rekomendasi (`pmbgi:ga_rek`) via GetFeatureInfo + pembanding dengan VAR terbaru + gambar manual operator untuk jalan/sungai | Darurat | **P0** | Faris (logika), William (UI) |
+| F26 | Panel layer peta resmi (KRB gunung api, zona rekomendasi, ZKGT, KRB gempa, KRB tsunami, potensi tsunami, prakiraan gerakan tanah bulanan) + legenda | Pra/Darurat | **P0** | William |
 | F07 | Rute evakuasi dinamis menghindari zona + jalan putus | Darurat | **P0** | Faris |
 | F08 | Pengungsian: kapasitas, check-in QR, okupansi waktu nyata, pengarahan ke pengungsian longgar | Darurat | **P0** | Faris (API), William (UI) |
 | F09 | Jemput prioritas kelompok rentan (VRP) | Darurat | **P0** | Faris |
@@ -321,24 +323,63 @@ Format: *cerita pengguna → perilaku → kriteria penerimaan (AC)*.
 - [ ] Setiap pesan push memuat sumber, waktu, dan keterangan bukan kanal resmi.
 - [ ] Mode simulasi mengirim ke topik `gt-sim-*`, tidak pernah ke `gt-kec-*`.
 
-### F06 — Zona bahaya kerja (P0, Faris + William)
-**Latar:** API tidak memberikan poligon KRB vektor. Untuk rute dan simulasi, kita butuh poligon. Solusi yang sah:
+### F06 — Zona bahaya (P0, Faris + William)
+**Latar (diperbarui 11 Des):** panitia memberikan layer WMS resmi. `GetFeatureInfo` dengan `info_format=application/json` pada layer `pmbgi:ga_rek` (Peta Zona Rekomendasi Gunungapi) mengembalikan **poligon vektor resmi** beserta teks rekomendasinya. Contoh hasil uji di koordinat Lewotobi Laki-laki (11 Des 2026):
+
+```json
+{"id":"ga_rek.19","geometry":{"type":"MultiPolygon","coordinates":[[...]]},
+ "properties":{"NAMOBJ":"LEWOTOBI LAKI LAKI","TIM":"2024-01-16Z","STSAPI":3,"THNREK":2024,
+   "REKOM":"Masyarakat di sekitar G. Lewotobi Laki-laki dan pengunjung/wisatawan tidak melakukan aktivitas apapun dalam radius 5 Km dari pusat erupsi ...",
+   "RADUM":5000,"KOORDX":122.767357197,"KOORDY":-8.53809798883}}
+```
 
 **Perilaku:**
-1. **Saran dari rekomendasi VAR.** Parser regex membaca teks rekomendasi:
-   - `radius (\d+(?:[.,]\d+)?) km` → lingkaran dari koordinat puncak (`volcano/list`).
-   - `sektor (utara|timur laut|timur|tenggara|selatan|barat daya|barat|barat laut)[^.]*?(\d+(?:[.,]\d+)?) km` → irisan lingkaran 90° searah sektor.
-   - Kalimat yang tidak cocok pola apa pun → tidak dibuat otomatis; ditandai "perlu digambar manual".
-2. **Gambar manual operator** di peta (poligon/garis buffer), misal sepanjang aliran sungai.
-3. **Verifikasi:** setiap zona berstatus `draf` sampai operator `bpbd` menyetujui. Hanya zona `disetujui` yang dipakai rute dan pencocok.
-4. **Label wajib** di peta dan GeoJSON: "Zona kerja turunan dari teks rekomendasi PVMBG, bukan peta resmi" + kutipan kalimat sumber + tautan laporan.
-5. Kalau panitia memberikan nama layer WMS KRB: tampilkan sebagai layer raster referensi (P1).
+1. **Sumber utama: zona resmi `ga_rek`.** Untuk setiap gunung (koordinat dari `volcano/list`), backend memanggil **satu** `GetFeatureInfo` di titik puncak, menyimpan poligon + properti ke `hazard_zones` dengan `kind='official_rek'`, cache 24 jam. Tidak ada tarik tile; jumlah panggilan = jumlah gunung yang relevan (± puluhan per hari).
+2. **Tanggal zona wajib tampil.** Properti `TIM`/`THNREK` menunjukkan kapan zona itu ditetapkan dan bisa lebih lama dari VAR terbaru. Label: "Zona Rekomendasi PVMBG per {TIM}".
+3. **Pembanding dengan VAR terbaru.** Parser regex membaca rekomendasi VAR terbaru (`radius X km`, `sektor … X km`). Kalau radius VAR berbeda dari `RADUM` zona resmi, tampilkan peringatan **"Rekomendasi terbaru (VAR {waktu}) berbeda dengan zona di peta. Ikuti rekomendasi terbaru."** beserta kedua teks verbatim. Sistem **tidak** mengganti zona resmi secara diam-diam.
+4. **Zona kerja tambahan (opsional, operator).** Kalau VAR terbaru lebih luas, operator `bpbd` boleh membuat zona kerja dari saran parser (lingkaran/irisan) atau menggambar manual (misal buffer sepanjang sungai). Zona ini berstatus `draf` sampai disetujui, dan diberi label "Zona kerja operator, turunan dari rekomendasi VAR {waktu}, bukan peta resmi".
+5. **Rute dan pencocok** memakai: zona resmi `ga_rek` + zona kerja yang `disetujui`.
+6. Untuk gempa/tsunami/gerakan tanah, layer resmi ditampilkan sebagai raster (F26); vektornya hanya diambil lewat `GetFeatureInfo` di titik yang dibutuhkan (rumah terdaftar, pengungsian), bukan per wilayah.
 
 **AC:**
-- [ ] Teks "radius 3 km dari puncak" menghasilkan lingkaran 3 km dari koordinat gunung yang benar.
-- [ ] Teks "sektor tenggara sejauh 5 km" menghasilkan irisan 90° berpusat di 135°.
-- [ ] Zona berstatus draf tidak memengaruhi rute.
-- [ ] Unit test parser dengan ≥ 10 variasi kalimat (ambil dari contoh VAR di dokumentasi).
+- [ ] `GetFeatureInfo` di koordinat Lewotobi menghasilkan poligon `ga_rek` tersimpan dengan properti `REKOM`, `RADUM`, `TIM`.
+- [ ] Panggilan ulang dalam 24 jam memakai cache (0 panggilan baru).
+- [ ] Ketidaksesuaian radius VAR vs `RADUM` memunculkan peringatan dengan kedua teks verbatim.
+- [ ] Zona kerja berstatus draf tidak memengaruhi rute.
+- [ ] Unit test parser dengan ≥ 10 variasi kalimat.
+
+### F26 — Panel layer peta resmi (P0, William)
+**Perilaku:**
+- Endpoint WMS publik: `https://vsi.esdm.go.id/data/api/public/geohazard/map-layer/wms` (tanpa token; panitia mengizinkan dipanggil langsung dari klien peta khusus untuk render layer).
+- MapLibre `raster` source dengan template:
+  ```
+  {WMS}?service=WMS&version=1.1.1&request=GetMap&layers=pmbgi:{layer}&styles=&format=image/png&transparent=true
+  &srs=EPSG:3857&bbox={bbox-epsg-3857}&width=256&height=256&tiled=true
+  ```
+  `tileSize: 256` supaya bbox sejajar grid GeoWebCache.
+- Layer (semua `pmbgi:`), bisa dinyalakan/dimatikan, default mati kecuali yang relevan halaman:
+
+| Layer | Nama tampilan | Halaman default |
+|---|---|---|
+| `KRB_GA_2023_KSP` | KRB Gunung Api | Gunung, Lokasi |
+| `ga_rek` | Zona Rekomendasi Gunung Api | Gunung, Rute, Dashboard |
+| `zkgt_indonesia` | Zona Kerentanan Gerakan Tanah | Lokasi |
+| `krb_gempa_bumi_indonesia` | KRB Gempa Bumi | Lokasi |
+| `krb_tsunami_indonesia` | KRB Tsunami | Lokasi |
+| `peta_potensi_tsunami_indonesia` | Potensi Tsunami | Lokasi |
+| `prakiraan_{tahun}_{bulan}` | Prakiraan Gerakan Tanah bulan ini | Lokasi, Gladi |
+
+  `prakiraan_*`: bulan tanpa angka nol di depan (Desember 2026 → `prakiraan_2026_12`). Kalau layer bulan ini belum tersedia, tampilkan bulan sebelumnya dengan label bulannya.
+- Legenda dari `GetLegendGraphic` (`format=image/png`), di-cache.
+- Klik peta → (opsional) `GetFeatureInfo` lewat **backend kita** (cache 24 jam per titik bulat) untuk menampilkan keterangan zona verbatim.
+- Batas beban: `minzoom` 8, `maxzoom` 15 untuk layer WMS; layer default mati di zoom nasional kecuali `ga_rek`; tidak ada prefetch.
+- Atribusi peta: "Layer: MAGMA Indonesia, PVMBG · © OpenStreetMap contributors".
+
+**AC:**
+- [ ] Semua 7 layer tampil dan bisa dinyalakan/dimatikan.
+- [ ] Legenda tampil untuk layer yang aktif.
+- [ ] Menggeser peta 1 menit di zoom 12 tidak menghasilkan > 200 permintaan tile (cek tab Network).
+- [ ] Atribusi PVMBG dan OSM tampil di peta.
 
 ### F07 — Rute evakuasi dinamis (P0, Faris)
 **Perilaku:**
@@ -653,7 +694,8 @@ gethok-tular/
 | `GET /api/v2/area/provinces`, `/provinces/:id/cities`, `/cities/:id/districts` | ✔ | F03, F05 |
 | `GET /api/v2/volcano/visual` | ✔ | F23 (P2) |
 | `GET /api/public/geohazard/my-location` | – | F03, F04 |
-| `GET /api/public/geohazard/map-layer/layers` + WMS | – | F06 (P1, kalau nama layer diberikan) |
+| `GET /api/public/geohazard/map-layer/wms` (GetMap, GetLegendGraphic) | – | F26 (langsung dari frontend) |
+| `GET /api/public/geohazard/map-layer/wms` (GetFeatureInfo, JSON) | – | F06 (poligon `ga_rek` per gunung), F03 (keterangan zona di titik) — lewat backend, cache 24 jam |
 | `GET /api/public/cap/feed` | – | F04 (deteksi VONA/VEN baru cepat) |
 
 ### 9.2 Jadwal polling dan anggaran harian (produksi/staging)
@@ -676,11 +718,20 @@ gethok-tular/
 
 Puncak per menit < 10 panggilan (jauh di bawah 60). Sisa ±1.700/hari untuk uji di staging. `cap/feed` dan `my-location` tidak memakai token tetapi tetap di-cache (feed 60 detik, lokasi 24 jam per titik bulat).
 
+### 9.4 Layer WMS resmi (jawaban panitia, 11 Des 2026)
+- URL: `https://vsi.esdm.go.id/data/api/public/geohazard/map-layer/wms` — publik, tanpa token.
+- Layanan aktif: **GetMap, GetFeatureInfo, GetLegendGraphic**. GetCapabilities, nama layer tanpa workspace, dan layer di luar daftar → 403.
+- Parameter wajib GetMap: `version=1.1.1`, `srs`, `tiled=true`, bbox sejajar grid tile.
+- Daftar layer (workspace `pmbgi`, dipakai sebagai `pmbgi:<nama>`):
+  `KRB_GA_2023_KSP`, `ga_rek`, `zkgt_indonesia`, `krb_gempa_bumi_indonesia`, `krb_tsunami_indonesia`, `peta_potensi_tsunami_indonesia`, `prakiraan_{tahun}_{bulan}`.
+- Tidak ada batas per kredensial, **tetapi**: wajib cache, jangan polling, jangan tarik tile massal. Penyalahgunaan dapat diblokir per IP publik oleh CSIRT ESDM, di luar kendali PVMBG. Karena seluruh tim dan server staging bisa berbagi IP, satu orang yang ceroboh bisa memblokir semua.
+
 ### 9.3 Aturan untuk anggota tim
 1. **Jangan pernah** menaruh kredensial MAGMA di laptop masing-masing kecuali Samuel (pemegang staging).
 2. Pengembangan lokal: `MAGMA_MODE=fixture`.
 3. Butuh data asli? Panggil **backend staging** kita (`https://<staging>/api/...`), bukan MAGMA.
-4. Jangan menjalankan skrip loop yang memanggil API, termasuk endpoint tanpa token.
+4. Jangan menjalankan skrip loop yang memanggil API, termasuk endpoint tanpa token dan WMS.
+5. Jangan menulis skrip yang mengunduh tile WMS untuk wilayah luas (risiko blokir IP oleh CSIRT ESDM).
 
 ---
 
@@ -719,7 +770,8 @@ alert_deliveries(id bigserial pk, alert_id uuid fk, channel text check (channel 
 transparency_log(seq bigserial pk, alert_id uuid fk, canonical_json text, prev_hash text, hash text, created_at timestamptz)
 
 -- Zona dan evakuasi
-hazard_zones(id uuid pk, volcano_code text null, kind text check (kind in ('radius','sector','manual','wms')),
+hazard_zones(id uuid pk, volcano_code text null, kind text check (kind in ('official_rek','radius','sector','manual')),
+             official_props jsonb null /* properti ga_rek: REKOM, RADUM, TIM, THNREK, ... */,
              geom geometry(MultiPolygon,4326), source_alert_id uuid null, source_sentence text,
              status text check (status in ('draf','disetujui','ditolak','kedaluwarsa')),
              created_by uuid, approved_by uuid null, created_at timestamptz, approved_at timestamptz null)
@@ -955,9 +1007,10 @@ Pembagian dibuat supaya **tiga orang bisa bekerja paralel tanpa saling menunggu*
 
 | | **Samuel (Ketua)** | **William** | **Faris** |
 |---|---|---|---|
+| GitHub | `@ayamedayoo` | `@williamorln` | `@Ambaturizz` |
 | Peran | Platform, data MAGMA, keamanan, submission | Frontend, UX, peta, video | Evakuasi, optimasi, IoT |
 | Folder milik | `backend/app/{core,magma,alerts,auth,recovery}`, `infra/`, `docs/` | `frontend/` | `backend/app/{evac,mesh}`, `iot/` |
-| Fitur P0 | F01, F04, F05, F11, F12 (API), F02/F03 (API) | F02, F03, F10, F12 (watermark), UI F06, UI F08 | F06 (logika), F07, F08 (API), F09 |
+| Fitur P0 | F01, F04, F05, F11, F12 (API), F02/F03 (API) | F02, F03, F10, F12 (watermark), F26, UI F06, UI F08 | F06 (logika), F07, F08 (API), F09 |
 | Fitur P1 | F15 (API), F16, F17, F20, F21 | F15 (UI), F17 (UI), F18, F19 (UI) | F13, F14, F19 (API) |
 | Fitur P2 | F23 | Audio naskah (UI) | F22, F24, F25 |
 | Tanggung jawab tambahan | Satu-satunya pemegang kredensial MAGMA; deploy staging HTTPS; review PR backend Faris; komunikasi panitia; dokumen submission | Komponen `SourceBadge` & watermark wajib dipakai di semua halaman; screenshot semua halaman untuk cek atribusi; **video demo** | Beli/siapkan perangkat Jumat pagi; dokumentasi wiring & frekuensi; review PR backend Samuel |
@@ -1000,7 +1053,7 @@ Pembagian dibuat supaya **tiga orang bisa bekerja paralel tanpa saling menunggu*
 | 08.00 | Stand-up | Stand-up | Stand-up |
 | 08.00–12.00 | Skeleton FastAPI, Docker Compose (Postgres/PostGIS, Valkey), config, F01 mode fixture | Layout PWA, routing halaman, `SourceBadge`, `SimulationWatermark`, peta dasar | Ekstrak OSM wilayah demo + Valhalla di Docker; uji rute dasar |
 | 12.00 | **Handoff skeleton backend** | | **Handoff JSON contoh rute/shelter** |
-| 13.00–17.00 | F11 auth + RBAC, migrasi awal, seed data sintetis | F02 halaman status + detail gunung (mock → API) | F06 parser radius/sektor + unit test; tabel zona |
+| 13.00–17.00 | F11 auth + RBAC, migrasi awal, seed data sintetis | F02 halaman status + detail gunung (mock → API); F26 panel layer WMS + legenda | F06 ambil poligon `ga_rek` via GetFeatureInfo + cache; parser pembanding VAR + unit test |
 | 17.00–20.00 | F01 mode live (begitu kredensial ada), deploy staging HTTPS | F03 cek lokasi (geolocation + pilih wilayah) | Ambil/flash perangkat Meshtastic; uji 2 node saling kirim |
 | 18.00 | | | **Keputusan LoRa vs cadangan** |
 | 20.00 | Stand-up | Stand-up | Stand-up |
@@ -1118,7 +1171,8 @@ Pembagian dibuat supaya **tiga orang bisa bekerja paralel tanpa saling menunggu*
 | K1 | Kredensial MAGMA terlambat dibagikan | Tinggi | Sedang | Mode fixture sejak awal; endpoint tanpa token sudah bisa dipakai | Samuel |
 | K2 | Kuota API habis karena uji coba | Sedang | Tinggi | Satu staging; dev pakai fixture; penghitung kuota + batas 4.500 | Samuel |
 | K3 | Papan LoRa tidak datang tepat waktu | Sedang | Sedang | Cadangan ESP32 + WiFi + MQTT; keputusan Jumat 18.00 | Faris |
-| K4 | Nama layer KRB tidak diberikan | Tinggi | Sedang | Zona radius/sektor + gambar manual (F06) | Faris |
+| K4 | ~~Nama layer KRB tidak diberikan~~ **Selesai 11 Des:** layer diberikan. Risiko baru: zona `ga_rek` lebih lama dari VAR terbaru | Sedang | Sedang | Tampilkan tanggal `TIM` + pembanding VAR (F06) | Faris |
+| K13 | IP diblokir CSIRT ESDM karena beban WMS | Rendah | Tinggi | Batas zoom, tanpa prefetch, GetFeatureInfo lewat backend + cache, larangan skrip tile | William, Faris |
 | K5 | Valhalla build tile lama/berat | Sedang | Tinggi | Pakai ekstrak provinsi saja; build Kamis malam/Jumat pagi; cadangan GraphHopper | Faris |
 | K6 | Lingkup terlalu besar | Tinggi | Tinggi | Prioritas P0/P1/P2 + aturan potong Sabtu 20.00 | Samuel |
 | K7 | Data simulasi terlihat seperti data resmi | Rendah | **Diskualifikasi** | Watermark wajib, topik terpisah, test otomatis | William, Samuel |
@@ -1134,7 +1188,7 @@ Pembagian dibuat supaya **tiga orang bisa bekerja paralel tanpa saling menunggu*
 
 Dikirim oleh Samuel lewat kanal resmi (bukan berisi detail kerentanan apa pun):
 
-1. Apakah nama layer WMS untuk **KRB gunung api, zona gerakan tanah, dan KRB tsunami** bisa diberikan ke peserta untuk ditampilkan di peta?
+1. ~~Apakah nama layer WMS untuk KRB bisa diberikan?~~ **Terjawab 11 Des** (Bagian 9.4).
 2. Field `volcano_advisory` pada respons `my-location`: apa isinya bila terisi (misalnya radius rekomendasi)?
 3. Bolehkah frame CCTV dari endpoint Visual disimpan sementara (maks. 72 jam, tidak dipublikasikan) untuk fitur time-lapse dan deteksi perubahan visual khusus petugas?
 4. Apakah perlu meterai (fisik/e-meterai) pada NDA yang dikirim?
@@ -1181,7 +1235,7 @@ GET  /api/v2/area/provinces
 GET  /api/v2/area/provinces/{province_id}/cities
 GET  /api/v2/area/cities/{city_id}/districts
 GET  /api/public/geohazard/my-location
-GET  /api/public/geohazard/map-layer        (WMS; hanya layer yang diberikan resmi)
+GET  /api/public/geohazard/map-layer/wms    (GetMap, GetFeatureInfo, GetLegendGraphic; hanya layer pmbgi resmi, Bagian 9.4)
 GET  /api/public/geohazard/map-layer/layers
 GET  /api/public/cap/vona/{noticeNumber}
 GET  /api/public/cap/vona/latest/{smithsonianId}
