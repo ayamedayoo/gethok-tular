@@ -1,26 +1,45 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useData, usePost } from '../../api/operations'
+import { API_MODE } from '../../api/config'
 import { DataState, Notice, Panel, Screen } from '../../components/Workspace'
 
+type Scenario = { name: string; title: string; events?: number }
 type Simulation = {
   enabled: boolean
   scenario: string | null
   started_at: string | null
+  scenarios?: Scenario[]
 }
+const EXAMPLE: Scenario = {
+  name: 'merapi_5_7',
+  title: 'Merapi · perluasan radius 5 ke 7 km',
+}
+
 export default function SimulasiPage() {
   const q = useData<Simulation>('/api/ops/simulation')
   const change = usePost<Simulation>('/api/ops/simulation')
+  const [selection, setSelection] = useState('')
   const enabled = q.data?.data.enabled ?? false
+  const scenarios =
+    API_MODE === 'mock' ? [EXAMPLE] : (q.data?.data.scenarios ?? [])
+  const selected =
+    selection || q.data?.data.scenario || scenarios[0]?.name || ''
+  const title = scenarios.find((s) => s.name === selected)?.title ?? selected
   function toggle() {
     if (
       !window.confirm(
         enabled
-          ? 'Hentikan latihan dan bersihkan data simulasi?'
-          : 'Aktifkan skenario latihan Merapi 5 ke 7 km? Seluruh layar akan diberi watermark simulasi.',
+          ? 'Hentikan latihan?'
+          : `Aktifkan latihan ${title}? Seluruh layar akan diberi watermark simulasi.`,
       )
     )
       return
-    change.mutate({ enabled: !enabled, scenario: 'merapi_5_7', confirm: true })
+    change.mutate({
+      enabled: !enabled,
+      scenario: enabled ? null : selected,
+      confirm: true,
+    })
   }
   return (
     <Screen title="Mode simulasi" subtitle="Latihan koordinasi evakuasi">
@@ -30,25 +49,37 @@ export default function SimulasiPage() {
             title={enabled ? 'Latihan sedang aktif' : 'Pilih skenario latihan'}
           >
             <label htmlFor="scenario">Skenario</label>
-            <select id="scenario" disabled={enabled} defaultValue="merapi_5_7">
-              <option value="merapi_5_7">
-                Merapi · perluasan radius 5 ke 7 km
-              </option>
+            <select
+              id="scenario"
+              disabled={enabled}
+              value={selected}
+              onChange={(e) => setSelection(e.target.value)}
+            >
+              {scenarios.map((s) => (
+                <option key={s.name} value={s.name}>
+                  {s.title}
+                </option>
+              ))}
             </select>
-            <p className="mt-4 text-batu">
-              Rekomendasi baru, draf zona kerja, dan 420 keluarga contoh.
-              Setelah zona disetujui, satu kedatangan contoh ditambahkan setiap
-              45 detik.
-            </p>
-            <ol className="my-5 list-inside list-decimal space-y-3 text-sm">
-              <li>Periksa dan setujui draf 7 km di Zona bahaya.</li>
-              <li>Amati tambahan 160 KK di Absen evakuasi.</li>
-              <li>Catat check-in di Posko atau laporan mengungsi mandiri.</li>
-              <li>Cetak Laporan Pelaksanaan dari Absen evakuasi.</li>
-            </ol>
+            {API_MODE === 'mock' && (
+              <div className="scenario-steps">
+                <span>
+                  01<span>Setujui zona</span>
+                </span>
+                <span>
+                  02<span>Pantau absen</span>
+                </span>
+                <span>
+                  03<span>Catat di posko</span>
+                </span>
+                <span>
+                  04<span>Cetak laporan</span>
+                </span>
+              </div>
+            )}
             <button
-              className="btn"
-              disabled={change.isPending}
+              className="btn mt-5"
+              disabled={change.isPending || (!enabled && !selected)}
               onClick={toggle}
             >
               {change.isPending

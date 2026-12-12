@@ -1,0 +1,12 @@
+{
+  "id": "/",
+  "name": "Gethok Tular",
+  "short_name": "Gethok Tular",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f2ee",
+  "theme_color": "#1d2b66",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

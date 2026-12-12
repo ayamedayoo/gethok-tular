@@ -30,6 +30,46 @@ function alert(): AlertDetail {
     targets: [district],
   }
 }
+
+function alerts(): AlertDetail[] {
+  const primary = {
+    ...alert(),
+    location: { lat: -7.5407, lng: 110.4457, label: 'Merapi' },
+  }
+  return [
+    primary,
+    {
+      ...primary,
+      id: 'EQ-DEMO',
+      short_code: 'E2A1',
+      source_type: 'EQ',
+      volcano_code: null,
+      title: 'Laporan gempa bumi selatan Jawa',
+      source_issued_at: '2026-12-12T03:45:00Z',
+      excerpt:
+        'Skenario contoh gempa bumi untuk latihan pemantauan informasi wilayah.',
+      text_verbatim:
+        'Skenario contoh gempa bumi untuk latihan pemantauan informasi wilayah. Informasi tsunami mengikuti laporan resmi yang tersedia, tanpa prakiraan dari aplikasi.',
+      source_url: '',
+      location: { lat: -8.2, lng: 110.5, label: 'Selatan Jawa · contoh' },
+    },
+    {
+      ...primary,
+      id: 'GM-DEMO',
+      short_code: '6A12',
+      source_type: 'GM',
+      volcano_code: null,
+      title: 'Laporan gerakan tanah di Jawa Tengah',
+      source_issued_at: '2026-12-12T01:25:00Z',
+      excerpt:
+        'Skenario contoh gerakan tanah untuk menunjukkan alur kabar dan koordinasi petugas.',
+      text_verbatim:
+        'Skenario contoh gerakan tanah untuk menunjukkan alur kabar dan koordinasi petugas. Lokasi dan kejadian ini merupakan data latihan sintetis.',
+      source_url: '',
+      location: { lat: -7.38, lng: 109.7, label: 'Jawa Tengah · contoh' },
+    },
+  ]
+}
 export const communityRoutes: MockRoute[] = [
   {
     method: 'GET',
@@ -56,7 +96,7 @@ export const communityRoutes: MockRoute[] = [
     handler: ({ query }) =>
       ok(
         !query.get('region_id') || query.get('region_id') === district.id
-          ? [alert()]
+          ? alerts()
           : [],
         { simulated: getState().simulation.enabled },
       ),
@@ -64,10 +104,12 @@ export const communityRoutes: MockRoute[] = [
   {
     method: 'GET',
     path: '/api/public/alerts/:id',
-    handler: ({ params }) =>
-      params.id === 'A1F3'
-        ? ok(alert(), { simulated: getState().simulation.enabled })
-        : fail(404, 'alert', 'Kabar tidak ditemukan.'),
+    handler: ({ params }) => {
+      const item = alerts().find((a) => a.id === params.id)
+      return item
+        ? ok(item, { simulated: getState().simulation.enabled })
+        : fail(404, 'alert', 'Kabar tidak ditemukan.')
+    },
   },
   {
     method: 'GET',
@@ -132,7 +174,7 @@ export const communityRoutes: MockRoute[] = [
               : null,
             tsunami: null,
           },
-          alerts: near ? [alert()] : [],
+          alerts: near ? alerts() : [],
         },
         { simulated: getState().simulation.enabled },
       )

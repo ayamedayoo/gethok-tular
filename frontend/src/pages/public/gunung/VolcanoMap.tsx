@@ -165,7 +165,7 @@ export function VolcanoMap({
       )}
 
       {!compact && (
-        <div className="pointer-events-none absolute bottom-3 right-3 z-10 flex max-w-[310px] flex-col items-start gap-2">
+        <div className="pointer-events-none absolute bottom-16 right-3 z-10 flex max-w-[310px] flex-col items-start gap-2">
           {geometry && zoneDate && selected && (
             <p className="pointer-events-auto inline-flex items-center gap-2 rounded-kontrol bg-kertas/95 px-3 py-1.5 text-[12.5px] font-semibold shadow-apung">
               <svg

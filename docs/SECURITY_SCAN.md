@@ -36,7 +36,7 @@ menangkap nilai rahasia sungguhan.
 
 ## Frontend — 13 Desember 2026
 
-npm audit terhadap package-lock.json menghasilkan 0 kerentanan setelah Vitest diperbarui ke 4.1.12. Pembaruan mengatasi temuan pada versi Vitest lama dan dependensi pengujian. Tidak ada temuan kritis pada dependensi frontend dalam hasil ini. Audit backend/IoT dikerjakan pemilik modul masing-masing.
+npm audit terhadap package-lock.json menghasilkan 0 kerentanan setelah Vitest diperbarui ke 4.1.12. Pembaruan mengatasi temuan pada versi Vitest lama dan dependensi pengujian. Tidak ada temuan kritis pada dependensi frontend dalam hasil ini. Pemindaian direktori frontend menggunakan gitleaks v8.30.1 dengan redaksi menghasilkan “no leaks found”. Build produksi, ESLint dan 47 pengujian unit lulus, termasuk penyegaran token setelah 401, respons login/profil backend, pesan kesalahan FastAPI dan kontrak simulasi. Service worker hanya menyimpan aset statis pada origin aplikasi; endpoint API serta domain eksternal tidak masuk cache. Audit backend/IoT dikerjakan pemilik modul masing-masing.
 
 ## IoT — `pip-audit` mesh-gateway
 *(diisi Faris)*

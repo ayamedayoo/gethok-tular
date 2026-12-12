@@ -585,3 +585,348 @@ td {
     padding: 20px 16px;
   }
 }
+
+.map-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #e1e4df;
+}
+.map-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0 !important;
+}
+.map-basemap {
+  position: absolute;
+  top: 12px;
+  left: 54px;
+  display: flex;
+  z-index: 10;
+  border-radius: 24px;
+  padding: 4px;
+  background: white;
+  box-shadow: var(--shadow-apung);
+}
+.map-basemap button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 22px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #5a5f66;
+}
+.map-basemap button[aria-pressed='true'] {
+  background: #14161a;
+  color: white;
+}
+.map-expand {
+  position: absolute;
+  top: 88px;
+  left: 10px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: var(--shadow-apung);
+  color: #14161a;
+}
+.map-vintage {
+  position: absolute;
+  top: 64px;
+  left: 58px;
+  z-index: 10;
+  padding: 3px 7px;
+  background: #ffffffed;
+  border-radius: 5px;
+  font-size: 10px;
+  color: #41464d;
+}
+.map-notice {
+  position: absolute;
+  top: 98px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  background: #fffffff0;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+}
+.maplibregl-ctrl-attrib {
+  max-width: min(100%, 650px);
+}
+.maplibregl-ctrl-group button {
+  width: 40px !important;
+  height: 40px !important;
+}
+.d-map {
+  height: 490px;
+}
+.d-content {
+  margin-top: 0;
+}
+.d-levels {
+  bottom: 75px;
+}
+@media (max-width: 767px) {
+  .d-map {
+    height: 400px;
+  }
+  .d-levels {
+    bottom: 80px;
+  }
+  .maplibregl-ctrl-attrib {
+    max-width: 100% !important;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+}
+
+.all-hazards {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+  border-radius: 18px;
+  color: #1d2b66;
+  background: #e5e9f4;
+}
+.all-hazards strong {
+  display: block;
+  font-size: 17px;
+}
+.all-hazards span span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #414b68;
+}
+.hazard-filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.hazard-filters button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 16px;
+  border-radius: 15px;
+  background: white;
+  border: 1px solid #dde0e5;
+  font-size: 13px;
+  font-weight: 700;
+}
+.hazard-filters button strong {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #f0f1f4;
+  color: #14161a;
+}
+.hazard-filters button[aria-pressed='true'] {
+  background: #1d2b66;
+  border-color: #1d2b66;
+  color: white;
+}
+.news-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 24px;
+}
+.news-search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: white;
+  border: 1px solid #d7dad3;
+  border-radius: 14px;
+  padding: 0 14px;
+}
+.workspace .news-search input {
+  border: 0;
+  outline-offset: -3px;
+}
+.news-feed {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+.news-card {
+  display: block;
+  border-radius: 20px;
+  padding: 22px;
+  background: white;
+  border: 1px solid #e1e1db;
+}
+.news-card h2 {
+  margin-top: 12px;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.news-card > p {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5a5f66;
+}
+.news-kind {
+  display: flex;
+  justify-content: space-between;
+  color: #2c47b5;
+  font-size: 12px;
+  font-weight: 700;
+}
+.news-kind > span,
+.news-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.news-time {
+  border-top: 1px solid #ecece5;
+  margin-top: 18px;
+  padding-top: 12px;
+  color: #5a5f66;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.news-time code {
+  margin-left: auto;
+  font-family: var(--font-mono);
+}
+.news-map {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+}
+@media (max-width: 900px) {
+  .news-layout {
+    grid-template-columns: 1fr;
+  }
+  .news-map {
+    position: relative;
+    order: -1;
+  }
+  .news-map .operation-map {
+    height: 280px;
+  }
+  .hazard-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .hazard-filters button {
+    padding: 10px;
+    gap: 7px;
+    font-size: 12px;
+  }
+}
+
+.progress-ring {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  flex-shrink: 0;
+}
+.progress-ring svg {
+  width: 100%;
+  height: 100%;
+}
+.progress-ring > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.progress-ring strong {
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.progress-ring strong span {
+  font-size: 23px;
+}
+.progress-ring > div > span {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #5a5f66;
+}
+.evac-overview {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 0;
+}
+.source-details {
+  border-top: 1px solid #e0e2e5;
+  border-bottom: 1px solid #e0e2e5;
+  padding: 12px 0;
+  font-size: 13px;
+}
+.source-details summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.source-details blockquote {
+  margin-top: 12px;
+  line-height: 1.7;
+  color: #5a5f66;
+}
+@media (max-width: 420px) {
+  .evac-overview {
+    gap: 14px;
+  }
+  .progress-ring {
+    width: 135px;
+    height: 135px;
+  }
+  .progress-ring strong {
+    font-size: 38px;
+  }
+}
+
+.scenario-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 22px;
+}
+.scenario-steps > span {
+  font-size: 22px;
+  color: #2c47b5;
+  font-weight: 800;
+  padding: 14px 10px;
+  background: #f3f4f8;
+  border-radius: 12px;
+}
+.scenario-steps span span {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  color: #5a5f66;
+  font-weight: 600;
+}
+@media print {
+  .source-details > blockquote {
+    display: block !important;
+  }
+}

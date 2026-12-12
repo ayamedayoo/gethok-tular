@@ -89,7 +89,10 @@ export default function LanggananPage() {
             <DataState pending={q.isPending} error={q.error}>
               {s && (
                 <>
-                  <h2 className="text-xl font-bold">{s.region.name}</h2>
+                  <h2 className="text-xl font-bold">
+                    {districts.data?.data.find((r) => r.id === district)
+                      ?.name ?? s.region.name}
+                  </h2>
                   <p className="my-3 break-all font-mono text-sm">{s.topic}</p>
                   <QrCode
                     value={s.ntfy_url || s.topic}

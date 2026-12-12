@@ -80,7 +80,7 @@ export const RECOMMENDATIONS: Record<string, { radius_km: number; text: string; 
   },
 }
 
-export function recommendationFor(code: string, name: string, level: VolcanoLevel) {
+export function recommendationFor(code: string, name: string, level: VolcanoLevel | 0) {
   const known = RECOMMENDATIONS[code]
   if (known) return known
   const radius = level >= 2 ? (level === 2 ? 2 : 4) : 0

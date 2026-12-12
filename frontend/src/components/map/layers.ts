@@ -87,7 +87,7 @@ export function useWmsLayers(
   month: YearMonth,
 ) {
   useEffect(() => {
-    if (!map) return
+    if (!map || !navigator.onLine) return
     for (const def of WMS_LAYERS) {
       const id = wmsId(def.id)
       const on = active.includes(def.id)

@@ -1,3 +1,4 @@
+import { API_MODE } from './config'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import { setSimulationFromHealth } from './simulation'
@@ -18,6 +19,12 @@ export function useHealth() {
     queryKey: qk.health,
     queryFn: async () => {
       const h = await api.get<Health>('/api/public/health')
+      if (API_MODE === 'live') {
+        const state = await api.get<Envelope<{ enabled: boolean }>>(
+          '/api/public/sim/state',
+        )
+        h.simulation = state.data.enabled
+      }
       setSimulationFromHealth(h.simulation)
       return h
     },
@@ -36,7 +43,10 @@ export function useVolcanoes() {
 export function useVolcano(code: string | undefined) {
   return useQuery({
     queryKey: qk.volcano(code ?? ''),
-    queryFn: () => api.get<Envelope<VolcanoDetail>>(`/api/public/volcanoes/${encodeURIComponent(code!)}`),
+    queryFn: () =>
+      api.get<Envelope<VolcanoDetail>>(
+        `/api/public/volcanoes/${encodeURIComponent(code!)}`,
+      ),
     enabled: Boolean(code),
     refetchInterval: 60_000,
   })
@@ -47,7 +57,10 @@ export function useVolcanoDetails(codes: string[]) {
   return useQueries({
     queries: codes.map((code) => ({
       queryKey: qk.volcano(code),
-      queryFn: () => api.get<Envelope<VolcanoDetail>>(`/api/public/volcanoes/${encodeURIComponent(code)}`),
+      queryFn: () =>
+        api.get<Envelope<VolcanoDetail>>(
+          `/api/public/volcanoes/${encodeURIComponent(code)}`,
+        ),
       refetchInterval: 60_000,
     })),
   })

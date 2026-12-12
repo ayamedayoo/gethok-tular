@@ -1,4 +1,7 @@
 import {
+  Boxes,
+  Radio,
+  Truck,
   ClipboardCheck,
   FlaskConical,
   LayoutDashboard,
@@ -45,16 +48,16 @@ const NAV: NavItem[] = [
   {
     to: '/ops/kentongan',
     label: 'Kentongan',
-    icon: ClipboardCheck,
+    icon: Radio,
     roles: ['bpbd', 'desa'],
   },
   {
     to: '/ops/jemput',
     label: 'Jemput prioritas',
-    icon: ClipboardCheck,
+    icon: Truck,
     roles: ['bpbd', 'desa'],
   },
-  { to: '/ops/logistik', label: 'Logistik', icon: Tent, roles: ['bpbd'] },
+  { to: '/ops/logistik', label: 'Logistik', icon: Boxes, roles: ['bpbd'] },
   {
     to: '/ops/simulasi',
     label: 'Mode simulasi',

@@ -20,9 +20,9 @@ Dokumen ini menjelaskan kenapa tampilan Gethok Tular seperti ini, supaya siapa p
 
 ## Peta Terang
 
-Beranda mengikuti arah D Peta Terang: peta interaktif di atas, ringkasan level di atas peta, lalu kartu Siaga & Awas dan aksi Cek lokasi. Detail memakai susunan peta dan panel yang sama. Peta terang menjadi tampilan awal. Pilihan Peta/Satelit mempertahankan lokasi dan layer. Citra Blue Marble merupakan citra latar historis. Penanda gunung berbentuk segitiga dan mengikuti warna level sumber.
+Beranda mengikuti arah D Peta Terang: peta interaktif di atas, ringkasan level di atas peta, lalu kartu Siaga & Awas dan aksi Cek lokasi. Detail memakai susunan peta dan panel yang sama. Satelit menjadi tampilan awal sesuai kebutuhan demo lapangan. Pilihan Peta/Satelit mempertahankan lokasi dan layer. Citra Sentinel-2 EOxCloudless 2016 merupakan latar historis berlisensi CC BY 4.0; NASA Blue Marble tersedia sebagai cadangan. Tahun citra dan atribusi selalu terlihat. Tombol maksimalkan/pulihkan dan Escape memudahkan pemeriksaan peta tanpa meninggalkan halaman. Penanda gunung berbentuk segitiga dan mengikuti warna level sumber.
 
-Latar abu vulkanik, panel putih, teks basal, aksi nila, zona kerja ungu dan kentongan jati. Figtree untuk teks dan angka tabular, JetBrains Mono untuk kode. Keduanya disajikan dari aplikasi (OFL). Daftar progres memisahkan dusun yang baru masuk zona dan zona sebelumnya.
+Latar abu vulkanik, panel putih, teks basal, aksi nila, zona kerja ungu dan kentongan jati. Figtree untuk teks dan angka tabular, JetBrains Mono untuk kode. Keduanya disajikan dari aplikasi (OFL). Daftar progres memisahkan dusun yang baru masuk zona dan zona sebelumnya. Diagram cincin menampilkan persentase keluarga aman, ditemani angka KK yang belum tercatat aman. Rekomendasi sumber tersedia melalui panel buka/tutup, tetap utuh dan disertakan pada laporan cetak. Beranda memperlihatkan enam gunung terlebih dahulu dengan pencarian dan pilihan melihat semua. Kabar kebencanaan memakai ikon, filter jenis, kartu ringkas dan peta koordinat laporan bila tersedia.
 
 ## Komponen wajib
 
@@ -36,4 +36,4 @@ Latar krem dengan aksen oranye, label huruf kapital di atas judul, deretan kartu
 
 ## Gerak
 
-Hanya untuk perubahan keadaan: panel terbuka, progres naik, dusun baru masuk zona. Durasi 150–250 ms. Menghormati `prefers-reduced-motion`.
+Gerak dibatasi pada umpan balik pemuatan dan perubahan kamera peta yang singkat. Diagram progres tidak dianimasikan. Menghormati `prefers-reduced-motion`.

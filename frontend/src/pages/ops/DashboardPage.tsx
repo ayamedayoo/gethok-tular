@@ -50,7 +50,7 @@ export default function DashboardPage() {
               />
               <Metric
                 label="Kentongan online"
-                value={`${d.mesh_nodes_online}/${d.mesh_nodes_total}`}
+                value={`${d.mesh_nodes_online}${d.mesh_nodes_total == null ? '' : '/' + d.mesh_nodes_total}`}
               />
             </div>
             <div className="split">
@@ -86,8 +86,9 @@ export default function DashboardPage() {
                 )}
                 <p className="mt-5 text-xs text-batu">
                   Sistem {d.system} · kuota{' '}
-                  {d.quota.used.toLocaleString('id-ID')} /{' '}
-                  {d.quota.limit.toLocaleString('id-ID')}
+                  {d.quota
+                    ? `${d.quota.used.toLocaleString('id-ID')} / ${d.quota.limit.toLocaleString('id-ID')}`
+                    : 'tersedia untuk admin'}
                 </p>
                 <DataSource
                   attribution={q.data?.attribution}

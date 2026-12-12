@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { useData } from '../../api/operations'
-import type { HazardZone, LocationCheck } from '../../api/types'
+import type { HazardZone, LocationCheck, VolcanoSummary } from '../../api/types'
 import { OperationalMap } from '../../components/map/OperationalMap'
 import {
   DataSource,
@@ -26,7 +26,17 @@ export default function LokasiPage() {
     60000,
   )
   const zones = useData<HazardZone[]>('/api/public/zones', true, 60000)
+  const volcanoes = useData<VolcanoSummary[]>(
+    '/api/public/volcanoes',
+    true,
+    60000,
+  )
   const d = q.data?.data
+  const volcano = volcanoes.data?.data.find(
+    (v) =>
+      v.name.toLocaleUpperCase() ===
+      d?.hazard.volcano?.namobj.toLocaleUpperCase(),
+  )
   const inZone =
     point &&
     zones.data?.data.some((z) => insideZone(point.lat, point.lng, z.geometry))
@@ -93,17 +103,18 @@ export default function LokasiPage() {
               {d && (
                 <>
                   <h2 className="mt-5 text-xl font-bold">
-                    {inZone
-                      ? 'Titik berada di dalam zona'
-                      : 'Titik berada di luar zona yang tersedia'}
+                    {zones.error || !zones.data?.data.length
+                      ? 'Informasi zona belum tersedia'
+                      : inZone
+                        ? 'Titik berada di dalam zona'
+                        : 'Titik berada di luar zona yang tersedia'}
                   </h2>
-                  <p className="mt-2 text-sm">
-                    {distanceKm(d.point, {
-                      lat: -7.5407,
-                      lng: 110.4457,
-                    }).toFixed(1)}{' '}
-                    km dari puncak Merapi.
-                  </p>
+                  {volcano && (
+                    <p className="mt-2 text-sm">
+                      {distanceKm(d.point, volcano).toFixed(1)} km dari puncak{' '}
+                      {volcano.name}.
+                    </p>
+                  )}
                   <p className="mt-2 text-xs text-batu">
                     Jarak dan posisi zona dihitung Gethok Tular. Hasil mengikuti
                     geometri dan data yang tersedia.

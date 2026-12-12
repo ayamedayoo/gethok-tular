@@ -1,7 +1,11 @@
 import type { VolcanoLevel, VolcanoSummary } from '../../../api/types'
 import { byLevelThenName } from '../../../lib/levels'
 
-export type LevelGroup = { level: VolcanoLevel; levelText: string; items: VolcanoSummary[] }
+export type LevelGroup = {
+  level: VolcanoLevel | 0
+  levelText: string
+  items: VolcanoSummary[]
+}
 
 /**
  * Kelompok per teks level apa adanya dari sumber (bukan dari tabel kita), urut level tertinggi dulu.
@@ -13,16 +17,13 @@ export function groupByLevel(list: VolcanoSummary[]): LevelGroup[] {
     const key = `${v.level}|${v.level_text}`
     const g = groups.get(key)
     if (g) g.items.push(v)
-    else groups.set(key, { level: v.level, levelText: v.level_text, items: [v] })
+    else
+      groups.set(key, { level: v.level, levelText: v.level_text, items: [v] })
   }
   return [...groups.values()]
 }
 
-const fold = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /** Cocokkan nama, provinsi, atau kode gunung; "lewo" menemukan Lewotobi dan Ili Lewotolok. */
 export function matchVolcano(v: VolcanoSummary, query: string) {
@@ -33,6 +34,6 @@ export function matchVolcano(v: VolcanoSummary, query: string) {
 
 export function countByLevel(list: VolcanoSummary[]) {
   const counts: Record<VolcanoLevel, number> = { 1: 0, 2: 0, 3: 0, 4: 0 }
-  for (const v of list) counts[v.level]++
+  for (const v of list) if (v.level !== 0) counts[v.level]++
   return counts
 }

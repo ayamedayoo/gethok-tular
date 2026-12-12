@@ -5,7 +5,13 @@ import { LEVEL_STYLE, ROMAWI } from '../lib/levels'
  * Blok level: angka Romawi besar di atas warna level, seperti papan rambu.
  * Warna tidak pernah berdiri sendiri; teks level verbatim selalu ikut di sekitarnya.
  */
-export function LevelBlock({ level, size = 'md' }: { level: VolcanoLevel; size?: 'sm' | 'md' | 'lg' }) {
+export function LevelBlock({
+  level,
+  size = 'md',
+}: {
+  level: VolcanoLevel | 0
+  size?: 'sm' | 'md' | 'lg'
+}) {
   const dims = {
     sm: 'h-9 w-11 text-[17px] rounded-kecil',
     md: 'h-14 w-[60px] text-[26px] rounded-[6px]',
@@ -22,7 +28,13 @@ export function LevelBlock({ level, size = 'md' }: { level: VolcanoLevel; size?:
 }
 
 /** Label level ringkas: blok kecil + teks verbatim dari sumber. */
-export function LevelPill({ level, text }: { level: VolcanoLevel; text: string }) {
+export function LevelPill({
+  level,
+  text,
+}: {
+  level: VolcanoLevel | 0
+  text: string
+}) {
   return (
     <span className="inline-flex items-center gap-2 text-sm font-semibold">
       <span

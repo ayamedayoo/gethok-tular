@@ -77,13 +77,14 @@ Versi berikut dibaca dari paket terpasang dan dikunci oleh frontend/package-lock
 | Sumber | Pemakaian | Lisensi dan atribusi |
 |---|---|---|
 | OpenFreeMap / OpenMapTiles | Peta vektor dan label jalan | Gaya BSD-3-Clause, data OpenStreetMap ODbL. Atribusi pada kontrol peta. https://openfreemap.org/ |
-| NASA Blue Marble / GIBS | Citra historis pada pilihan Satelit | Data NASA terbuka, ucapan terima kasih NASA Blue Marble / GIBS pada peta. https://nasa-gibs.github.io/gibs-api-docs/access-basics/ |
+| EOxCloudless / Sentinel-2 2016 | Citra satelit awal, tile sampai zoom 14 | CC BY 4.0. Atribusi EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) pada peta dan hasil tangkapan layar. Layanan publik mengikuti fair use tanpa jaminan uptime. https://cloudless.eox.at/documentation/faq |
+| NASA Blue Marble / GIBS | Cadangan citra historis jika sumber utama gagal | Data NASA terbuka, ucapan terima kasih NASA Blue Marble / GIBS pada peta. https://nasa-gibs.github.io/gibs-api-docs/access-basics/ |
 | AWS Terrain Tiles | Relief terrarium | Data terbuka dengan atribusi Terrain Tiles / AWS Open Data dan sumber asal. https://registry.opendata.aws/terrain-tiles/ |
 | OpenStreetMap / Overpass | Titik referensi dusun dalam contoh Merapi | ODbL 1.0. Kalitengah Lor node 10980585803, Kalitengah Kidul 10980585802, Srunen 10980585796, Petung 10980601905. Nama Kinahrejo/Pangukrejo mengikuti brief, dengan titik referensi Kanarejo 10979143110/Pangunrejo 10980601910. Titik referensi bukan koordinat rumah warga. |
 | OpenStreetMap / OSRM demo | Fixture geometri rute dari Kalitengah Lor ke Wukirsari dan Argomulyo | Data OSM ODbL, perangkat OSRM BSD-2-Clause. Permintaan satu kali per tujuan/moda pada 13 Desember 2026, tidak dipanggil selama demo. https://routing.openstreetmap.de/ |
 | Figtree, JetBrains Mono | Font yang disajikan lokal melalui Fontsource | SIL OFL 1.1 untuk font. |
 
-Angka pengungsian dan seluruh keluarga merupakan data sintetis latihan. Lingkaran 5/7 km merupakan geometri contoh skenario. Data zona resmi pada mode live harus berasal dari backend melalui official_zone_geometry. Citra satelit merupakan latar historis dengan resolusi terbatas, sehingga pembacaan jalan rinci menggunakan peta vektor.
+Angka pengungsian dan seluruh keluarga merupakan data sintetis latihan. Lingkaran 5/7 km merupakan geometri contoh skenario. Data zona resmi pada mode live harus berasal dari backend melalui official_zone_geometry. Citra satelit merupakan latar historis, bukan pengamatan bencana terkini. Label tahun citra terlihat pada peta; jalan dan nama wilayah ditumpangkan dari data vektor. Service worker dibuat melalui plugin Vite lokal tanpa dependensi runtime tambahan; hanya kerangka aplikasi dan aset statis yang disimpan, bukan API atau tile peta.
 
 ## Infrastruktur / runtime
 | Nama | Versi | Sumber | Lisensi |

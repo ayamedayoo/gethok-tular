@@ -1,3 +1,4 @@
+import { ProgressRing } from '../../components/ProgressRing'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Printer } from 'lucide-react'
@@ -110,9 +111,31 @@ export default function AbsenPage() {
                   {p.episode.zone_label} ·{' '}
                   {p.episode.simulated ? 'Skenario latihan' : 'Data contoh'}
                 </p>
-                <blockquote className="my-5 border-l-2 border-garis pl-3 text-sm">
+                <details className="source-details no-print my-4">
+                  <summary>Lihat rekomendasi sumber</summary>
+                  <blockquote>{p.episode.recommendation_text}</blockquote>
+                </details>
+                <blockquote className="print-only">
                   {p.episode.recommendation_text}
                 </blockquote>
+                <div className="evac-overview">
+                  <ProgressRing
+                    safe={p.totals.safe_households}
+                    total={p.totals.households}
+                  />
+                  <div>
+                    <span className="text-sm text-batu">
+                      Belum tercatat aman
+                    </span>
+                    <strong className="block text-4xl font-extrabold">
+                      {p.totals.households - p.totals.safe_households}{' '}
+                      <span className="text-base">KK</span>
+                    </strong>
+                    <p className="mt-2 text-sm text-berubah">
+                      {p.totals.new_households} KK baru masuk zona
+                    </p>
+                  </div>
+                </div>
                 <div className="my-4 grid grid-cols-2 gap-3">
                   <Metric
                     label="Keluarga dalam zona"

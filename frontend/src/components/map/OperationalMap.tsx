@@ -24,8 +24,11 @@ export function OperationalMap({
   onPoint?: (lat: number, lng: number) => void
   className?: string
 }) {
-  const fitted = useRef(false)
+  const fitted = useRef('')
   const [map, setMap] = useState<MlMap | null>(null)
+  useEffect(() => {
+    fitted.current = ''
+  }, [map])
   useEffect(() => {
     if (!map) return
     const ids: string[] = []
@@ -102,8 +105,9 @@ export function OperationalMap({
       ...points.map((p) => [p.lng, p.lat]),
       ...(route?.coordinates ?? []),
     ]
-    if (coordinates.length && !fitted.current) {
-      fitted.current = true
+    const key = JSON.stringify(coordinates)
+    if (coordinates.length && fitted.current !== key) {
+      fitted.current = key
       const box = new maplibregl.LngLatBounds()
       coordinates.forEach((c) => box.extend([c[0], c[1]]))
       map.fitBounds(box, { padding: 70, maxZoom: 13, duration: 0 })
@@ -130,7 +134,7 @@ export function OperationalMap({
   return (
     <MapView
       className={`operation-map ${className}`}
-      label="Peta operasi evakuasi Merapi"
+      label="Peta kebencanaan dan koordinasi wilayah"
       onMap={setMap}
     />
   )

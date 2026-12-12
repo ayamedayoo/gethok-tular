@@ -110,6 +110,13 @@ export default function GunungPage() {
       : '-mx-4 -mt-5 px-4 pt-5 pb-6'
     panel = list.data ? (
       <>
+        <Link to="/kabar" className="all-hazards">
+          <span>
+            <strong>Kabar kebencanaan</strong>
+            <span>Gunung api · Gempa & tsunami · Gerakan tanah</span>
+          </span>
+          <span aria-hidden="true">↗</span>
+        </Link>
         <Highlights className="mt-6" volcanoes={volcanoes} />
         <Link to="/lokasi" className="d-primary">
           Cek lokasi saya

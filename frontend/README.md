@@ -30,7 +30,7 @@ Desain dan alasannya: [DESIGN.md](DESIGN.md). Kontrak API: PRD Bagian 11.
 
 ## Preview Peta Terang
 
-Beranda, detail gunung, cek lokasi, rute dan langganan tersedia di mode contoh. Halaman petugas dapat dicoba dengan akun admin, bpbd.sleman, desa.glagaharjo atau posko.kepuharjo, dengan kata sandi bebas yang tidak kosong.
+Beranda, detail gunung, cek lokasi, rute, langganan dan Kabar kebencanaan tersedia di mode contoh. Kabar memiliki filter gunung api, gempa/tsunami, dan gerakan tanah. Skenario operasional utama tetap evakuasi Merapi; contoh gempa dan gerakan tanah memperlihatkan alur informasi. Halaman petugas dapat dicoba dengan akun admin, bpbd.sleman, desa.glagaharjo atau posko.kepuharjo, dengan kata sandi bebas yang tidak kosong.
 
 Urutan latihan:
 1. Masuk sebagai admin, buka /ops/simulasi dan konfirmasi skenario Merapi 5 ke 7 km.
@@ -50,4 +50,21 @@ Topik ntfy dapat dilihat dan QR dibuat dari data. Tombol membuka ntfy aktif bila
 
 Nama Kinahrejo/Pangukrejo dalam skenario memakai titik referensi OSM Kanarejo/Pangunrejo. Lokasi pengungsian contoh memakai titik referensi desa, bukan lokasi fasilitas yang telah diverifikasi. Seluruh daftar keluarga, kapasitas dan zona 5/7 km merupakan contoh latihan. Lihat dokumentasi dependensi untuk sumber geometri.
 
-Peta dasar dan citra memerlukan jaringan. Fixture geometri rute tersedia lokal, tetapi shell aplikasi belum mendukung pembukaan pertama tanpa koneksi.
+### Peta dan akses tanpa koneksi
+
+Peta memakai MapLibre asli dengan citra Sentinel-2 EOxCloudless 2016 sebagai tampilan awal. Tombol Peta/Satelit mempertahankan posisi dan lapisan. Tombol maksimalkan memperluas peta; tombol pulihkan atau Escape mengembalikan ukurannya. Citra historis memiliki label tahun dan atribusi. NASA Blue Marble menjadi cadangan jika sumber utama gagal.
+
+Build produksi menyimpan kerangka aplikasi, font, dan modul halaman melalui service worker setelah kunjungan pertama berhasil. Halaman yang belum dikunjungi dapat dibuka tanpa koneksi setelah pemasangan cache selesai. Data API, respons petugas, tile peta, dan domain eksternal tidak disimpan oleh service worker. Peta dasar dan citra tetap memerlukan jaringan; data server pada mode live dapat gagal saat offline. Antrean check-in terpisah dari cache ini.
+
+### Penyesuaian kontrak API
+
+Klien live menyesuaikan nama field backend yang sudah tersedia: status gunung, laporan VAR/VEN/VONA, profil login, hasil verifikasi, dashboard dan status simulasi. Teks sumber dipertahankan; level yang kosong ditandai “Status belum tersedia”, tanpa perkiraan. Pembaruan SSE backend memicu penyegaran data terkait. Pengecekan integrasi jaringan memakai respons uji; pengujian menyeluruh dengan backend dan perangkat fisik masih diperlukan.
+
+### Pengecekan frontend — 13 Desember 2026
+
+- 47 pengujian unit lulus, build produksi dan ESLint lulus.
+- Audit npm: 0 kerentanan; pemindaian direktori frontend dengan gitleaks: tidak ada temuan.
+- Alur latihan: aktivasi, persetujuan zona, 260/420 KK aman, check-in menjadi 261, mengungsi mandiri menjadi 262, cetak tanpa nama keluarga, penghentian simulasi.
+- Peta: satelit sebagai pilihan awal, tile berhasil dimuat, maksimalkan dan Escape, pencarian/filter Kabar, serta tidak ada luapan horizontal pada lebar 360 dan 768 piksel.
+- Build produksi: pembukaan halaman /rute dan /kabar tanpa koneksi berhasil setelah cache 35 aset selesai; tidak ada data API dalam cache.
+- Skrip browser memblokir seluruh domain ESDM. Pengujian tidak memanggil API maupun WMS ESDM.

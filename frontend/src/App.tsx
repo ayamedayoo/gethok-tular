@@ -1,3 +1,4 @@
+import { useBackendEvents } from './api/events'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { createBrowserRouter } from 'react-router'
@@ -16,6 +17,7 @@ const GunungPage = lazy(() => import('./pages/public/GunungPage'))
 const LokasiPage = lazy(() => import('./pages/public/LokasiPage'))
 const RutePage = lazy(() => import('./pages/public/RutePage'))
 const LanggananPage = lazy(() => import('./pages/public/LanggananPage'))
+const KabarListPage = lazy(() => import('./pages/public/KabarListPage'))
 const KabarPage = lazy(() => import('./pages/public/KabarPage'))
 const DashboardPage = lazy(() => import('./pages/ops/DashboardPage'))
 const AbsenPage = lazy(() => import('./pages/ops/AbsenPage'))
@@ -56,6 +58,7 @@ function Page({ children }: { children: ReactNode }) {
 // Status simulasi dibaca dari /api/public/health di tingkat aplikasi, supaya watermark
 // ikut tampil di halaman tanpa layout seperti /masuk.
 function SimulationGuard() {
+  useBackendEvents()
   useHealth()
   return <SimulationWatermark />
 }
@@ -125,6 +128,14 @@ const router = createBrowserRouter([
         element: (
           <Page>
             <LanggananPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'kabar',
+        element: (
+          <Page>
+            <KabarListPage />
           </Page>
         ),
       },

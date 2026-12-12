@@ -5,10 +5,12 @@ import { DataSource, Notice, Panel, Screen } from '../../components/Workspace'
 import { formatWaktu } from '../../lib/time'
 
 type Verification = {
-  result: 'match' | 'changed' | 'missing'
+  result: 'match' | 'changed' | 'missing' | 'ambiguous'
   expected: string | null
   report: string
   issued_at: string
+  message?: string
+  signature_valid?: boolean
 }
 export function VerifyPage() {
   const [params] = useSearchParams()
@@ -24,10 +26,12 @@ export function VerifyPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            q.mutate({
-              text,
-              code: text.trim().length <= 8 ? text.trim() : undefined,
-            })
+            const value = text.trim()
+            q.mutate(
+              /^[A-Fa-f0-9]{4,8}$/.test(value)
+                ? { code: value }
+                : { text: value },
+            )
           }}
         >
           <label htmlFor="verify-text">Teks pesan atau kode keaslian</label>
@@ -35,7 +39,7 @@ export function VerifyPage() {
             id="verify-text"
             required
             rows={6}
-            maxLength={20000}
+            maxLength={5000}
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Contoh A1F3"
@@ -48,12 +52,18 @@ export function VerifyPage() {
         {d && (
           <div role="status" className="mt-5 border-t border-garis pt-4">
             <h2 className="text-lg font-bold">
-              {d.result === 'match'
-                ? `Pesan ini benar dikirim Gethok Tular pada ${formatWaktu(d.issued_at)} dan isinya sama dengan laporan MAGMA no. ${d.report}.`
-                : d.result === 'changed'
-                  ? 'Mirip pesan Gethok Tular, tetapi ada perubahan'
-                  : 'Tidak ditemukan di log Gethok Tular. Periksa langsung di MAGMA Indonesia.'}
+              {d.message ??
+                (d.result === 'match'
+                  ? `Pesan ini benar dikirim Gethok Tular pada ${formatWaktu(d.issued_at)} dan isinya sama dengan laporan MAGMA no. ${d.report}.`
+                  : d.result === 'changed'
+                    ? 'Mirip pesan Gethok Tular, tetapi ada perubahan'
+                    : d.result === 'ambiguous'
+                      ? 'Kode cocok dengan beberapa pesan. Tempel teks pesan lengkap.'
+                      : 'Tidak ditemukan di log Gethok Tular. Periksa langsung di MAGMA Indonesia.')}
             </h2>
+            {d.signature_valid === false && (
+              <Notice>Tanda tangan pesan belum dapat diverifikasi.</Notice>
+            )}
             {d.result === 'changed' && (
               <>
                 <h3 className="mt-4 text-sm font-bold">Pesan yang diperiksa</h3>

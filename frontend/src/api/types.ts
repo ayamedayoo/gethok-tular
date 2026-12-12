@@ -47,7 +47,8 @@ export type VolcanoSummary = {
   code: string
   name: string
   /** Angka level dari API. Hanya untuk warna; teks yang tampil tetap level_text. */
-  level: VolcanoLevel
+  /** 0 menandai data status belum tersedia, bukan tingkat aktivitas resmi. */
+  level: VolcanoLevel | 0
   /** Verbatim dari volcano/list/status-date, mis. "Level II (Waspada)". */
   level_text: string
   /** Tanggal status berlaku (ISO). */
@@ -138,6 +139,7 @@ export type LocationCheck = {
 export type AlertType = 'VAR' | 'VEN' | 'VONA' | 'EQ' | 'GM' | 'LAPSUS'
 
 export type AlertSummary = {
+  location?: { lat: number; lng: number; label?: string }
   id: string
   source_type: AlertType
   title: string
@@ -223,7 +225,12 @@ export type Checkin = {
   head_name: string
   shelter_id: string
   people: number
-  composition: { balita: number; lansia: number; disabilitas: number; ibu_hamil: number }
+  composition: {
+    balita: number
+    lansia: number
+    disabilitas: number
+    ibu_hamil: number
+  }
   checked_in_at: string
   checked_out_at: string | null
 }
@@ -272,7 +279,12 @@ export type EvacProgress = {
     vulnerable_picked: number
   }
   dusun: DusunProgress[]
-  shelters_in_zone: { id: string; name: string; occupants: number; emptied_at: string | null }[]
+  shelters_in_zone: {
+    id: string
+    name: string
+    occupants: number
+    emptied_at: string | null
+  }[]
   /** Titik waktu progres (untuk grafik), persen KK aman. */
   timeline: { at: string; percent: number }[]
 }
@@ -285,7 +297,12 @@ export type HouseholdRow = {
   members: number
   status: HouseholdStatus
   shelter_name: string | null
-  vulnerable: { name: string; category: string; priority: number; picked_up_at: string | null }[]
+  vulnerable: {
+    name: string
+    category: string
+    priority: number
+    picked_up_at: string | null
+  }[]
 }
 
 // ---------- Operator ----------
@@ -308,9 +325,9 @@ export type DashboardSummary = {
   evacuees: number
   vulnerable_waiting: number
   mesh_nodes_online: number
-  mesh_nodes_total: number
+  mesh_nodes_total: number | null
   system: 'ok' | 'degraded' | 'stale'
-  quota: { used: number; limit: number }
+  quota: { used: number; limit: number } | null
 }
 
 export type GeoPoint = Point
