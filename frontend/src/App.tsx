@@ -23,6 +23,22 @@ const ZonaPage = lazy(() => import('./pages/ops/ZonaPage'))
 const PoskoPage = lazy(() => import('./pages/ops/PoskoPage'))
 const SimulasiPage = lazy(() => import('./pages/ops/SimulasiPage'))
 
+const VerifyPage = lazy(() =>
+  import('./pages/public/ExtraPages').then((m) => ({ default: m.VerifyPage })),
+)
+const FamilyPage = lazy(() =>
+  import('./pages/public/ExtraPages').then((m) => ({ default: m.FamilyPage })),
+)
+const KentonganPage = lazy(() =>
+  import('./pages/ops/ExtraPages').then((m) => ({ default: m.KentonganPage })),
+)
+const PickupPage = lazy(() =>
+  import('./pages/ops/ExtraPages').then((m) => ({ default: m.PickupPage })),
+)
+const LogisticsPage = lazy(() =>
+  import('./pages/ops/ExtraPages').then((m) => ({ default: m.LogisticsPage })),
+)
+
 function Page({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -48,13 +64,78 @@ const router = createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
-      { index: true, element: <Page><GunungPage /></Page> },
-      { path: 'gunung/:code', element: <Page><GunungPage /></Page> },
-      { path: 'lokasi', element: <Page><LokasiPage /></Page> },
-      { path: 'rute', element: <Page><RutePage /></Page> },
-      { path: 'langganan', element: <Page><LanggananPage /></Page> },
-      { path: 'langganan/:regionId', element: <Page><LanggananPage /></Page> },
-      { path: 'kabar/:id', element: <Page><KabarPage /></Page> },
+      {
+        index: true,
+        element: (
+          <Page>
+            <GunungPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'gunung/:code',
+        element: (
+          <Page>
+            <GunungPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'cek',
+        element: (
+          <Page>
+            <VerifyPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'keluarga',
+        element: (
+          <Page>
+            <FamilyPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'lokasi',
+        element: (
+          <Page>
+            <LokasiPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'rute',
+        element: (
+          <Page>
+            <RutePage />
+          </Page>
+        ),
+      },
+      {
+        path: 'langganan',
+        element: (
+          <Page>
+            <LanggananPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'langganan/:regionId',
+        element: (
+          <Page>
+            <LanggananPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'kabar/:id',
+        element: (
+          <Page>
+            <KabarPage />
+          </Page>
+        ),
+      },
     ],
   },
   { path: 'masuk', element: <MasukPage /> },
@@ -66,11 +147,70 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <Page><DashboardPage /></Page> },
-      { path: 'absen', element: <Page><AbsenPage /></Page> },
-      { path: 'zona', element: <Page><ZonaPage /></Page> },
-      { path: 'posko', element: <Page><PoskoPage /></Page> },
-      { path: 'simulasi', element: <Page><SimulasiPage /></Page> },
+      {
+        index: true,
+        element: (
+          <Page>
+            <DashboardPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'absen',
+        element: (
+          <Page>
+            <AbsenPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'zona',
+        element: (
+          <Page>
+            <ZonaPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'posko',
+        element: (
+          <Page>
+            <PoskoPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'kentongan',
+        element: (
+          <Page>
+            <KentonganPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'jemput',
+        element: (
+          <Page>
+            <PickupPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'logistik',
+        element: (
+          <Page>
+            <LogisticsPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'simulasi',
+        element: (
+          <Page>
+            <SimulasiPage />
+          </Page>
+        ),
+      },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

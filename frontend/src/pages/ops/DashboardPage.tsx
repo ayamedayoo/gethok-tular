@@ -1,9 +1,159 @@
-import { PageHeader } from '../../components/PageHeader'
+import { Link } from 'react-router'
+import { useData, usePost } from '../../api/operations'
+import type {
+  DashboardSummary,
+  EvacProgress,
+  HazardZone,
+  Shelter,
+} from '../../api/types'
+import { OperationalMap } from '../../components/map/OperationalMap'
+import {
+  DataSource,
+  DataState,
+  Metric,
+  Notice,
+  Occupancy,
+  Panel,
+  Percent,
+  Screen,
+} from '../../components/Workspace'
 
 export default function DashboardPage() {
+  const q = useData<DashboardSummary>('/api/ops/dashboard/summary')
+  const progress = useData<EvacProgress | null>(
+    '/api/ops/evac-progress?volcano_code=MER',
+  )
+  const zones = useData<HazardZone[]>('/api/ops/zones')
+  const shelters = useData<Shelter[]>('/api/public/shelters')
+  const announce = usePost('/api/ops/announce')
+  const d = q.data?.data
+  const p = progress.data?.data
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      <PageHeader title="Ringkasan" description="Keadaan wilayah Anda saat ini." />
-    </div>
+    <Screen
+      title="Ringkasan wilayah"
+      subtitle="Cangkringan, Sleman"
+      action={
+        <Link className="btn" to="/ops/absen">
+          Buka absen evakuasi
+        </Link>
+      }
+    >
+      <DataState pending={q.isPending} error={q.error}>
+        {d && (
+          <>
+            <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+              <Metric label="Kabar dalam 24 jam" value={d.alerts_24h} />
+              <Metric label="Pengungsi terdaftar" value={d.evacuees} />
+              <Metric
+                label="Warga rentan belum dijemput"
+                value={d.vulnerable_waiting}
+              />
+              <Metric
+                label="Kentongan online"
+                value={`${d.mesh_nodes_online}/${d.mesh_nodes_total}`}
+              />
+            </div>
+            <div className="split">
+              <OperationalMap
+                zones={zones.data?.data ?? []}
+                points={
+                  shelters.data?.data.map((s) => ({
+                    ...s,
+                    kind: 'shelter',
+                    warning: s.in_zone,
+                  })) ?? []
+                }
+              />
+              <Panel title="Pelaksanaan evakuasi">
+                {p ? (
+                  <>
+                    <p className="mb-3 font-semibold">{p.episode.zone_label}</p>
+                    <Percent
+                      safe={p.totals.safe_households}
+                      total={p.totals.households}
+                    />
+                    <p className="my-4 text-sm">
+                      {p.totals.new_households} KK baru masuk zona.
+                    </p>
+                    <Link to="/ops/absen" className="btn-secondary">
+                      Periksa per dusun
+                    </Link>
+                  </>
+                ) : (
+                  <p className="text-batu">
+                    Belum ada episode aktif. Admin dapat mengaktifkan latihan.
+                  </p>
+                )}
+                <p className="mt-5 text-xs text-batu">
+                  Sistem {d.system} · kuota{' '}
+                  {d.quota.used.toLocaleString('id-ID')} /{' '}
+                  {d.quota.limit.toLocaleString('id-ID')}
+                </p>
+                <DataSource
+                  attribution={q.data?.attribution}
+                  simulated={q.data?.simulated}
+                />
+              </Panel>
+            </div>
+            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+              <Panel title="Kabar terbaru">
+                <p className="font-bold">Merapi · laporan aktivitas</p>
+                <p className="my-3 text-sm">
+                  Tinjau rekomendasi dan draf zona kerja sebelum meneruskan
+                  pengumuman.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Link to="/ops/zona" className="btn-secondary">
+                    Periksa zona
+                  </Link>
+                  <Link to="/kabar/A1F3" className="btn-secondary">
+                    Baca kabar
+                  </Link>
+                  <button
+                    className="btn"
+                    disabled={announce.isPending}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          '[SIMULASI] Merapi L3. Radius 7 km dari puncak. Sumber MAGMA-PVMBG, bukan kanal resmi. Kirim latihan ke kentongan?',
+                        )
+                      )
+                        announce.mutate({
+                          alert_id: 'A1F3',
+                          node_group: '3404070',
+                          confirm: true,
+                        })
+                    }}
+                  >
+                    Umumkan ke kentongan
+                  </button>
+                  <Link className="btn-secondary" to="/ops/kentongan">
+                    Naskah pengumuman
+                  </Link>
+                </div>
+                {announce.isSuccess && (
+                  <p role="status" className="mt-3 text-sm text-nila">
+                    Pesan latihan tercatat. Periksa panel kentongan untuk status
+                    contoh.
+                  </p>
+                )}
+                {announce.error && <Notice>{announce.error.message}</Notice>}
+              </Panel>
+              <Panel title="Pengungsian">
+                {shelters.data?.data.map((s) => (
+                  <div
+                    key={s.id}
+                    className="flex flex-wrap items-center justify-between gap-2 border-b border-garis py-3"
+                  >
+                    <span className="text-sm">{s.name}</span>
+                    <Occupancy occupied={s.occupied} capacity={s.capacity} />
+                  </div>
+                ))}
+              </Panel>
+            </div>
+          </>
+        )}
+      </DataState>
+    </Screen>
   )
 }

@@ -1,3 +1,6 @@
+import { pickupRoutes } from './routes/pickups'
+import { communityRoutes } from './routes/community'
+import { advanceScenario, operationsRoutes } from './routes/operations'
 import type { MockResponse } from './http'
 import { compile, dispatch } from './router'
 import { authRoutes } from './routes/auth'
@@ -6,7 +9,13 @@ import { userFromToken } from './users'
 
 export { resetMock } from './store'
 
-const table = compile([...publicRoutes, ...authRoutes])
+const table = compile([
+  ...publicRoutes,
+  ...authRoutes,
+  ...operationsRoutes,
+  ...communityRoutes,
+  ...pickupRoutes,
+])
 
 /** Jeda tiruan supaya keadaan memuat (skeleton) ikut teruji. */
 function latency() {
@@ -20,5 +29,6 @@ export async function handleMock(
   token: string | null,
 ): Promise<MockResponse> {
   await latency()
+  advanceScenario()
   return dispatch(table, method, path, body, userFromToken(token))
 }
