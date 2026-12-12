@@ -1,4 +1,13 @@
 import { useState } from 'react'
+import {
+  Bike,
+  CarFront,
+  Footprints,
+  Info,
+  MapPin,
+  Navigation,
+  Route,
+} from 'lucide-react'
 import { useData } from '../../api/operations'
 import type {
   HazardZone,
@@ -16,6 +25,11 @@ import {
   Screen,
 } from '../../components/Workspace'
 
+const MODES = [
+  { value: 'foot', label: 'Jalan kaki', icon: Footprints },
+  { value: 'motor', label: 'Motor', icon: Bike },
+  { value: 'car', label: 'Mobil', icon: CarFront },
+] as const
 export default function RutePage() {
   const [to, setTo] = useState('wukirsari')
   const [mode, setMode] = useState<TravelMode>('foot')
@@ -35,7 +49,7 @@ export default function RutePage() {
       subtitle="Rute contoh dari titik kumpul Kalitengah Lor"
     >
       <div className="split">
-        <div>
+        <div className="location-map">
           <OperationalMap
             zones={zones.data?.data ?? []}
             route={r?.geometry}
@@ -52,12 +66,19 @@ export default function RutePage() {
                 : []
             }
           />
-          <p className="mt-3 text-xs text-batu">
+          <p className="calc-label mt-3">
+            <Info aria-hidden="true" />
             Geometri jalan © OpenStreetMap contributors. Rute contoh tersimpan
             untuk wilayah demo.
           </p>
         </div>
-        <Panel title="Tujuan pengungsian">
+        <Panel>
+          <div className="region-step">
+            <span>
+              <MapPin className="size-4" aria-hidden="true" />
+            </span>
+            <h2>Tujuan pengungsian</h2>
+          </div>
           <label htmlFor="route-to">Pengungsian</label>
           <select
             id="route-to"
@@ -73,31 +94,31 @@ export default function RutePage() {
               ))}
           </select>
           <fieldset className="my-5">
-            <legend className="mb-2 text-sm font-semibold">
+            <legend className="mb-3 text-xs font-bold text-batu">
               Moda perjalanan
             </legend>
-            <div className="flex gap-2">
-              {(
-                [
-                  ['foot', 'Jalan kaki'],
-                  ['motor', 'Motor'],
-                  ['car', 'Mobil'],
-                ] as const
-              ).map(([value, label]) => (
+            <div className="route-modes">
+              {MODES.map(({ value, label, icon: Icon }) => (
                 <button
                   type="button"
                   key={value}
                   aria-pressed={mode === value}
-                  className={mode === value ? 'btn' : 'btn-secondary'}
+                  className="lift"
                   onClick={() => setMode(value)}
                 >
+                  <Icon aria-hidden="true" />
                   {label}
                 </button>
               ))}
             </div>
           </fieldset>
           {dest && (
-            <Occupancy occupied={dest.occupied} capacity={dest.capacity} />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-semibold text-batu">
+                Okupansi tujuan
+              </span>
+              <Occupancy occupied={dest.occupied} capacity={dest.capacity} />
+            </div>
           )}
           {dest && dest.occupied / dest.capacity > 0.9 && (
             <Notice>
@@ -107,39 +128,63 @@ export default function RutePage() {
           <DataState pending={q.isPending} error={q.error}>
             {r && (
               <>
-                <p className="mt-5 text-3xl font-extrabold tabular">
-                  {Math.ceil(r.duration_s / 60)} menit{' '}
-                  <span className="text-base text-batu">
-                    · {(r.distance_m / 1000).toFixed(1)} km
-                  </span>
-                </p>
-                <p className="mt-2 text-sm font-semibold">{r.note}</p>
-                <p className="mt-2 text-xs text-batu">
+                <div className="route-summary">
+                  <p className="flex items-center gap-2">
+                    <Navigation className="size-4" aria-hidden="true" />
+                    Usulan perjalanan
+                  </p>
+                  <strong>
+                    {Math.ceil(r.duration_s / 60)} <span>menit</span>
+                  </strong>
+                  <p className="flex items-center gap-2 text-base font-bold">
+                    <Route className="size-4" aria-hidden="true" />
+                    {(r.distance_m / 1000).toLocaleString('id-ID', {
+                      maximumFractionDigits: 1,
+                    })}{' '}
+                    km · {r.destination.name}
+                  </p>
+                  <p>{r.note}</p>
+                </div>
+                <p className="calc-label">
+                  <Info aria-hidden="true" />
                   Jarak dan waktu merupakan hitungan rute contoh Gethok Tular.
                   Verifikasi kondisi jalan bersama petugas.
                 </p>
-                <ol className="mt-5 list-inside list-decimal space-y-2 text-sm">
-                  {r.instructions.map((step, i) => (
-                    <li key={i}>
-                      {step.text} · {step.distance_m} m
-                    </li>
-                  ))}
-                </ol>
                 <DataSource
                   attribution={q.data?.attribution}
                   simulated={q.data?.simulated}
                 />
+                <div className="section-title">
+                  <h2>Arah perjalanan</h2>
+                  <span>{r.instructions.length} langkah</span>
+                </div>
+                <ol className="route-steps">
+                  {r.instructions.map((step, i) => (
+                    <li key={i}>
+                      <b>{i + 1}</b>
+                      <div>
+                        <p className="text-sm font-semibold">{step.text}</p>
+                        <small>
+                          {step.distance_m.toLocaleString('id-ID')} m
+                        </small>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </>
             )}
           </DataState>
-          <label className="mt-5 flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={blocked}
-              onChange={(e) => setBlocked(e.target.checked)}
-            />
-            Uji kondisi jalan putus pada data contoh
-          </label>
+          <details className="source-details mt-5">
+            <summary>Kondisi jalan contoh</summary>
+            <label className="mt-3">
+              <input
+                type="checkbox"
+                checked={blocked}
+                onChange={(e) => setBlocked(e.target.checked)}
+              />
+              Uji kondisi jalan putus pada data contoh
+            </label>
+          </details>
         </Panel>
       </div>
     </Screen>

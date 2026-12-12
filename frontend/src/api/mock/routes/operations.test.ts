@@ -3,6 +3,7 @@ import { compile, dispatch } from '../router'
 import { operationsRoutes } from './operations'
 import { pickupRoutes } from './pickups'
 import { communityRoutes } from './community'
+import { publicRoutes } from './public'
 import { MOCK_USERS } from '../users'
 import { getState, resetMock } from '../store'
 import type { Envelope, EvacProgress } from '../../types'
@@ -11,6 +12,7 @@ const table = compile([
   ...operationsRoutes,
   ...communityRoutes,
   ...pickupRoutes,
+  ...publicRoutes,
 ])
 const admin = MOCK_USERS[0]
 const posko = MOCK_USERS[3]
@@ -30,6 +32,31 @@ function progress() {
 }
 beforeEach(() => resetMock())
 describe('alur evakuasi latihan', () => {
+  it('menyamakan radius laporan latihan dengan kabar tanpa mengubah zona peta awal', () => {
+    sim()
+    const report = call('GET', '/api/public/volcanoes/MER').body as Envelope<
+      import('../../types').VolcanoDetail
+    >
+    const alerts = call('GET', '/api/public/alerts').body as Envelope<
+      import('../../types').AlertDetail[]
+    >
+    expect(report.data.var_latest?.recommendation).toBe(
+      alerts.data[0].text_verbatim,
+    )
+    expect(report.data.zone_mismatch).toEqual({
+      var_radius_km: 7,
+      zone_radius_km: 5,
+    })
+    expect(report.data.official_zone?.RADUM).toBe(5000)
+    expect(report.data.official_zone?.REKOM).toContain('radius 5 km')
+    expect(report.simulated).toBe(true)
+    call('POST', '/api/ops/simulation', { enabled: false, confirm: true })
+    const normal = call('GET', '/api/public/volcanoes/MER').body as Envelope<
+      import('../../types').VolcanoDetail
+    >
+    expect(normal.data.zone_mismatch).toBeNull()
+    expect(normal.data.var_latest?.recommendation).toContain('radius 5 km')
+  })
   it('mengharuskan autentikasi, peran, dan konfirmasi', () => {
     expect(
       dispatch(table, 'GET', '/api/ops/evac-progress', {}, null).status,

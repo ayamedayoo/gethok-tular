@@ -72,6 +72,8 @@ Versi berikut dibaca dari paket terpasang dan dikunci oleh frontend/package-lock
 | vite | 7.3.8 | https://www.npmjs.com/package/vite | MIT |
 | vitest | 4.1.12 | https://www.npmjs.com/package/vitest | MIT |
 
+Alat audit antarmuka terpisah: axe-core 4.14.1 (MPL-2.0), https://registry.npmjs.org/axe-core/4.14.1. Paket diverifikasi dengan SHA-512 dari metadata npm dan dijalankan pada browser uji. Tidak ditambahkan ke dependensi aplikasi atau build produksi.
+
 ### Sumber peta dan fixture frontend
 
 | Sumber | Pemakaian | Lisensi dan atribusi |

@@ -36,7 +36,11 @@ menangkap nilai rahasia sungguhan.
 
 ## Frontend — 13 Desember 2026
 
-npm audit terhadap package-lock.json menghasilkan 0 kerentanan setelah Vitest diperbarui ke 4.1.12. Pembaruan mengatasi temuan pada versi Vitest lama dan dependensi pengujian. Tidak ada temuan kritis pada dependensi frontend dalam hasil ini. Pemindaian direktori frontend menggunakan gitleaks v8.30.1 dengan redaksi menghasilkan “no leaks found”. Build produksi, ESLint dan 47 pengujian unit lulus, termasuk penyegaran token setelah 401, respons login/profil backend, pesan kesalahan FastAPI dan kontrak simulasi. Service worker hanya menyimpan aset statis pada origin aplikasi; endpoint API serta domain eksternal tidak masuk cache. Audit backend/IoT dikerjakan pemilik modul masing-masing.
+npm audit terhadap package-lock.json menghasilkan 0 kerentanan setelah Vitest diperbarui ke 4.1.12. Pembaruan mengatasi temuan pada versi Vitest lama dan dependensi pengujian. Tidak ada temuan kritis pada dependensi frontend dalam hasil ini. Pemindaian direktori frontend menggunakan gitleaks v8.30.1 dengan redaksi menghasilkan “no leaks found”. Build produksi, ESLint dan 54 pengujian unit lulus, termasuk penyegaran token setelah 401, respons login/profil backend, pesan kesalahan FastAPI dan kontrak simulasi. Service worker hanya menyimpan aset statis pada origin aplikasi; endpoint API serta domain eksternal tidak masuk cache. Audit backend/IoT dikerjakan pemilik modul masing-masing.
+
+### Pemeriksaan antarmuka
+
+axe-core 4.14.1 dijalankan pada 20 halaman di lebar 360 dan 1440 px (40 pemeriksaan), dengan aturan WCAG 2 A/AA dan WCAG 2.1 AA. Satu temuan area gulir tabel logistik yang belum dapat difokuskan diperbaiki; pemeriksaan ulang tidak menemukan pelanggaran otomatis pada cakupan tersebut. Ini dilengkapi pemeriksaan manual fokus panel lapisan, Escape, reduced motion, hover, target sentuh dan hasil cetak. Pengujian keadaan kosong/gagal/kedaluwarsa memakai respons uji lokal, bukan jaringan MAGMA.
 
 ## IoT — `pip-audit` mesh-gateway
 *(diisi Faris)*

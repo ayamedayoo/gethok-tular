@@ -1,5 +1,6 @@
 import type { Health, VolcanoDetail } from '../../types'
 import { MERAPI, VOLCANOES, recommendationFor } from '../data/volcanoes'
+import { DEMO_TIME, RECOMMENDATION } from '../data/evacuation'
 import { circle } from '../geo'
 import { fail, hoursAgo, ok, plain } from '../http'
 import type { MockRoute } from '../router'
@@ -18,10 +19,16 @@ const ZONE_TEXT: Record<string, string> = {
 function detail(code: string): VolcanoDetail | null {
   const v = VOLCANOES.find((x) => x.code === code)
   if (!v) return null
-  const rec = recommendationFor(v.code, v.name, v.level)
-  const issued = hoursAgo(v.code === MERAPI.code ? 5 : 11)
+  const baseline = recommendationFor(v.code, v.name, v.level)
+  const scenario = v.code === MERAPI.code && getState().simulation.enabled
+  const rec = scenario
+    ? { ...baseline, radius_km: 7, text: RECOMMENDATION }
+    : baseline
+  const issued = scenario
+    ? DEMO_TIME
+    : hoursAgo(v.code === MERAPI.code ? 5 : 11)
   // Contoh F06: zona resmi Lewotobi masih 5 km (TIM 2024) sementara VAR terbaru menyebut 6 km.
-  const zoneKm = ZONE_KM[v.code] ?? rec.radius_km
+  const zoneKm = ZONE_KM[v.code] ?? baseline.radius_km
   return {
     ...v,
     var_latest: {
@@ -60,7 +67,7 @@ function detail(code: string): VolcanoDetail | null {
             REKOM:
               zoneKm === rec.radius_km
                 ? rec.text
-                : (ZONE_TEXT[v.code] ?? rec.text),
+                : (ZONE_TEXT[v.code] ?? baseline.text),
             RADUM: zoneKm * 1000,
             TIM: ZONE_TIM[v.code] ?? '2024-01-16Z',
             THNREK: Number((ZONE_TIM[v.code] ?? '2024').slice(0, 4)),

@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { ProgressRing } from '../../components/ProgressRing'
+import { Radio, ClipboardCheck, Info } from 'lucide-react'
 import { useData, usePost } from '../../api/operations'
 import type {
   DashboardSummary,
@@ -12,7 +14,7 @@ import {
   DataState,
   Metric,
   Notice,
-  Occupancy,
+  ShelterLoad,
   Panel,
   Percent,
   Screen,
@@ -34,6 +36,7 @@ export default function DashboardPage() {
       subtitle="Cangkringan, Sleman"
       action={
         <Link className="btn" to="/ops/absen">
+          <ClipboardCheck aria-hidden="true" />
           Buka absen evakuasi
         </Link>
       }
@@ -67,15 +70,28 @@ export default function DashboardPage() {
               <Panel title="Pelaksanaan evakuasi">
                 {p ? (
                   <>
-                    <p className="mb-3 font-semibold">{p.episode.zone_label}</p>
+                    <div className="dashboard-progress">
+                      <ProgressRing
+                        safe={p.totals.safe_households}
+                        total={p.totals.households}
+                      />
+                      <div>
+                        <span>Belum tercatat aman</span>
+                        <strong>
+                          {p.totals.households - p.totals.safe_households}
+                          <small> KK</small>
+                        </strong>
+                        <p>{p.totals.new_households} KK baru masuk zona</p>
+                      </div>
+                    </div>
+                    <p className="mb-3 mt-5 text-xs font-semibold text-batu">
+                      {p.episode.zone_label}
+                    </p>
                     <Percent
                       safe={p.totals.safe_households}
                       total={p.totals.households}
                     />
-                    <p className="my-4 text-sm">
-                      {p.totals.new_households} KK baru masuk zona.
-                    </p>
-                    <Link to="/ops/absen" className="btn-secondary">
+                    <Link to="/ops/absen" className="btn-secondary mt-5">
                       Periksa per dusun
                     </Link>
                   </>
@@ -89,6 +105,10 @@ export default function DashboardPage() {
                   {d.quota
                     ? `${d.quota.used.toLocaleString('id-ID')} / ${d.quota.limit.toLocaleString('id-ID')}`
                     : 'tersedia untuk admin'}
+                </p>
+                <p className="calc-label mt-3">
+                  <Info aria-hidden="true" />
+                  Angka operasional dihitung Gethok Tular.
                 </p>
                 <DataSource
                   attribution={q.data?.attribution}
@@ -126,6 +146,7 @@ export default function DashboardPage() {
                         })
                     }}
                   >
+                    <Radio aria-hidden="true" />
                     Umumkan ke kentongan
                   </button>
                   <Link className="btn-secondary" to="/ops/kentongan">
@@ -142,13 +163,13 @@ export default function DashboardPage() {
               </Panel>
               <Panel title="Pengungsian">
                 {shelters.data?.data.map((s) => (
-                  <div
+                  <ShelterLoad
                     key={s.id}
-                    className="flex flex-wrap items-center justify-between gap-2 border-b border-garis py-3"
-                  >
-                    <span className="text-sm">{s.name}</span>
-                    <Occupancy occupied={s.occupied} capacity={s.capacity} />
-                  </div>
+                    name={s.name}
+                    occupied={s.occupied}
+                    capacity={s.capacity}
+                    inZone={s.in_zone}
+                  />
                 ))}
               </Panel>
             </div>

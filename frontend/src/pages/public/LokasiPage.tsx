@@ -1,4 +1,12 @@
 import { useCallback, useState } from 'react'
+import {
+  ArrowRight,
+  Bell,
+  Info,
+  LocateFixed,
+  MapPin,
+  Route,
+} from 'lucide-react'
 import { Link } from 'react-router'
 import { useData } from '../../api/operations'
 import type { HazardZone, LocationCheck, VolcanoSummary } from '../../api/types'
@@ -7,9 +15,11 @@ import {
   DataSource,
   DataState,
   Notice,
-  Panel,
   Screen,
 } from '../../components/Workspace'
+import { LevelBlock } from '../../components/LevelBadge'
+import { DistanceScale } from '../../components/DistanceScale'
+import { HazardCard } from '../../components/HazardCard'
 import { distanceKm, insideZone } from '../../lib/geo'
 
 export default function LokasiPage() {
@@ -37,9 +47,18 @@ export default function LokasiPage() {
       v.name.toLocaleUpperCase() ===
       d?.hazard.volcano?.namobj.toLocaleUpperCase(),
   )
-  const inZone =
-    point &&
-    zones.data?.data.some((z) => insideZone(point.lat, point.lng, z.geometry))
+  const available = zones.data?.data ?? []
+  const inZone = point
+    ? available.find((z) => insideZone(point.lat, point.lng, z.geometry))
+    : undefined
+  const radiusZone =
+    inZone ??
+    available.find(
+      (z) => z.volcano_code === volcano?.code && z.kind === 'official_rek',
+    )
+  const distance = d && volcano ? distanceKm(d.point, volcano) : null
+  const zoneKnown = !zones.error && available.length > 0
+
   function locate() {
     if (!navigator.geolocation) {
       setError('Perangkat tidak mendukung lokasi. Pilih titik pada peta.')
@@ -63,110 +82,183 @@ export default function LokasiPage() {
   return (
     <Screen
       title="Cek lokasi saya"
-      subtitle="Pilih titik pada peta atau gunakan lokasi perangkat"
+      subtitle="Peta, lokasi perangkat, atau pilih kecamatan"
     >
-      <div className="split">
-        <div>
+      <div className="location-layout">
+        <aside className="location-map" id="peta-lokasi">
           <OperationalMap
-            zones={zones.data?.data ?? []}
+            zones={available}
             points={
               point ? [{ ...point, name: 'Lokasi saya', kind: 'location' }] : []
             }
             onPoint={choose}
           />
-          <p className="mt-2 text-xs text-batu">
+          <p className="calc-label mt-3">
+            <Info aria-hidden="true" />
             Lokasi dibulatkan ±100 m. Koordinat asli tidak disimpan.
           </p>
-        </div>
-        <Panel>
-          <div className="flex flex-wrap gap-3">
-            <button className="btn" disabled={locating} onClick={locate}>
-              {locating ? 'Mencari lokasi…' : 'Gunakan lokasi HP'}
-            </button>
-          </div>
-          <label className="mt-4" htmlFor="district">
-            Pilih kecamatan contoh
-          </label>
-          <select
-            id="district"
-            defaultValue=""
-            onChange={(e) => e.target.value && choose(-7.584, 110.458)}
-          >
-            <option value="">Pilih wilayah</option>
-            <option value="3404070">
-              DI Yogyakarta / Sleman / Cangkringan
-            </option>
-          </select>
-          {error && <Notice>{error}</Notice>}
+        </aside>
+        <div>
+          <details className="location-controls" open={!d}>
+            <summary>
+              <MapPin aria-hidden="true" />
+              <span>{d ? 'Ubah titik lokasi' : 'Tentukan titikmu'}</span>
+            </summary>
+            <div className="location-controls-top">
+              <button
+                className="btn-secondary w-full"
+                disabled={locating}
+                onClick={locate}
+              >
+                <LocateFixed aria-hidden="true" />
+                {locating ? 'Mencari lokasi…' : 'Gunakan lokasi HP'}
+              </button>
+            </div>
+            <label htmlFor="district">Pilih kecamatan contoh</label>
+            <select
+              id="district"
+              defaultValue=""
+              onChange={(e) => e.target.value && choose(-7.584, 110.458)}
+            >
+              <option value="">Pilih wilayah</option>
+              <option value="3404070">
+                Cangkringan · Sleman
+              </option>
+            </select>
+            {error && <Notice>{error}</Notice>}
+          </details>
           {point ? (
             <DataState pending={q.isPending} error={q.error}>
               {d && (
                 <>
-                  <h2 className="mt-5 text-xl font-bold">
-                    {zones.error || !zones.data?.data.length
-                      ? 'Informasi zona belum tersedia'
-                      : inZone
-                        ? 'Titik berada di dalam zona'
-                        : 'Titik berada di luar zona yang tersedia'}
-                  </h2>
-                  {volcano && (
-                    <p className="mt-2 text-sm">
-                      {distanceKm(d.point, volcano).toFixed(1)} km dari puncak{' '}
-                      {volcano.name}.
-                    </p>
-                  )}
-                  <p className="mt-2 text-xs text-batu">
-                    Jarak dan posisi zona dihitung Gethok Tular. Hasil mengikuti
-                    geometri dan data yang tersedia.
-                  </p>
-                  <div className="my-5 space-y-3">
-                    {[
-                      ['Gunung api', d.hazard.volcano?.remark],
-                      ['Gerakan tanah', d.hazard.ground_movement?.unsur],
-                      ['Gempa bumi', d.hazard.earthquake?.namobj],
-                      ['Tsunami', d.hazard.tsunami?.namobj],
-                    ].map(([name, text]) => (
-                      <section
-                        key={name}
-                        className="border-t border-garis pt-3"
-                      >
-                        <h3 className="text-sm font-bold">{name}</h3>
-                        <p className="mt-1 text-sm leading-relaxed text-batu">
-                          {text ?? 'Tidak ada informasi pada titik ini.'}
-                        </p>
-                      </section>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap gap-3">
+                  <section aria-label="Hasil cek lokasi">
+                    <div className="location-status">
+                      <p>
+                        {d.district?.name ??
+                          d.hazard.kab_kota ??
+                          'Titik pilihan pada peta'}
+                      </p>
+                      <h2>
+                        {!zoneKnown
+                          ? 'Informasi zona belum tersedia'
+                          : inZone
+                            ? inZone.kind === 'official_rek'
+                              ? 'Titik berada di dalam zona'
+                              : 'Titik di dalam zona kerja'
+                            : 'Titik berada di luar zona yang tersedia'}
+                      </h2>
+                      {volcano && (
+                        <div className="location-status-level">
+                          <LevelBlock level={volcano.level} size="sm" />
+                          <span>
+                            {volcano.name} · {volcano.level_text}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="location-distance">
+                      <div className="location-distance-number">
+                        <strong>
+                          {distance == null
+                            ? '—'
+                            : distance.toLocaleString('id-ID', {
+                                minimumFractionDigits: 1,
+                                maximumFractionDigits: 1,
+                              })}
+                          {distance != null && (
+                            <span className="ml-1 text-2xl"> km</span>
+                          )}
+                        </strong>
+                        <span>
+                          {volcano
+                            ? `dari puncak ${volcano.name}`
+                            : 'Jarak belum tersedia'}
+                        </span>
+                      </div>
+                      {distance != null && (
+                        <DistanceScale
+                          distance={distance}
+                          radius={radiusZone?.radius_km ?? null}
+                          working={radiusZone?.kind !== 'official_rek'}
+                        />
+                      )}
+                      <p className="calc-label mt-3">
+                        <Info aria-hidden="true" />
+                        Jarak dan posisi zona dihitung Gethok Tular. Hasil
+                        mengikuti geometri dan data yang tersedia.
+                      </p>
+                    </div>
+                    <DataSource
+                      attribution={q.data?.attribution}
+                      simulated={q.data?.simulated}
+                    />
+                    <a className="text-action mt-2" href="#peta-lokasi">
+                      <MapPin aria-hidden="true" />
+                      Lihat titik pada peta
+                    </a>
+                  </section>
+                  <div className="location-actions">
                     <Link className="btn" to="/rute">
-                      Lihat rute evakuasi
+                      <Route aria-hidden="true" />
+                      Rute evakuasi
                     </Link>
                     <Link className="btn-secondary" to="/langganan">
-                      Langganan kabar
+                      <Bell aria-hidden="true" />
+                      Langganan
                     </Link>
+                  </div>
+                  <div className="section-title">
+                    <h2>Bahaya di titikmu</h2>
+                    <span>4 jenis</span>
+                  </div>
+                  <div className="hazard-stack">
+                    <HazardCard
+                      kind="volcano"
+                      text={d.hazard.volcano?.remark}
+                    />
+                    <HazardCard
+                      kind="ground"
+                      text={d.hazard.ground_movement?.unsur}
+                    />
+                    <HazardCard
+                      kind="earthquake"
+                      text={d.hazard.earthquake?.namobj}
+                    />
+                    <HazardCard
+                      kind="tsunami"
+                      text={d.hazard.tsunami?.namobj}
+                    />
                   </div>
                   {d.alerts.map((a) => (
                     <Link
                       key={a.id}
-                      className="mt-4 block rounded-panel bg-abu p-3 text-sm font-semibold"
+                      className="related-alert lift"
                       to={`/kabar/${a.id}`}
                     >
-                      {a.title}
+                      <Bell className="size-5 shrink-0" aria-hidden="true" />
+                      <span>
+                        <small>Kabar terkait wilayah</small>
+                        <strong>{a.title}</strong>
+                      </span>
+                      <ArrowRight
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                      />
                     </Link>
                   ))}
-                  <DataSource
-                    attribution={q.data?.attribution}
-                    simulated={q.data?.simulated}
-                  />
                 </>
               )}
             </DataState>
           ) : (
-            <p className="mt-6 text-sm text-batu">
-              Pilih lokasi untuk melihat informasi kebencanaan.
-            </p>
+            <section className="empty-state">
+              <span className="empty-state-icon">
+                <LocateFixed aria-hidden="true" />
+              </span>
+              <h2>Pilih lokasi untuk mulai</h2>
+              <p>Ketuk peta atau gunakan lokasi perangkat.</p>
+            </section>
           )}
-        </Panel>
+        </div>
       </div>
     </Screen>
   )

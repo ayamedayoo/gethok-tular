@@ -1,4 +1,11 @@
-import { LoaderCircle, RotateCw } from 'lucide-react'
+import {
+  Activity,
+  ArrowUpRight,
+  CloudOff,
+  LocateFixed,
+  LoaderCircle,
+  RotateCw,
+} from 'lucide-react'
 import { useCallback } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useVolcano, useVolcanoes } from '../../api/queries'
@@ -88,6 +95,7 @@ export default function GunungPage() {
         detail.error instanceof ApiError && detail.error.status === 404
       panel = (
         <Problem
+          primary
           title={
             notFound
               ? 'Gunung tidak ditemukan'
@@ -110,15 +118,25 @@ export default function GunungPage() {
       : '-mx-4 -mt-5 px-4 pt-5 pb-6'
     panel = list.data ? (
       <>
-        <Link to="/kabar" className="all-hazards">
+        <SourceBadge
+          className="mb-5 lg:hidden"
+          attribution={list.data.attribution}
+          simulated={simulated}
+          issuedLabel="Status diperbarui"
+        />
+        <Link to="/kabar" className="all-hazards lift">
           <span>
-            <strong>Kabar kebencanaan</strong>
-            <span>Gunung api · Gempa & tsunami · Gerakan tanah</span>
+            <Activity className="size-6 shrink-0" aria-hidden="true" />
+            <span>
+              <strong>Kabar kebencanaan</strong>
+              <small>Gunung api · Gempa & tsunami · Gerakan tanah</small>
+            </span>
           </span>
-          <span aria-hidden="true">↗</span>
+          <ArrowUpRight className="size-5 shrink-0" aria-hidden="true" />
         </Link>
         <Highlights className="mt-6" volcanoes={volcanoes} />
-        <Link to="/lokasi" className="d-primary">
+        <Link to="/lokasi" className="d-primary lift">
+          <LocateFixed className="size-5" aria-hidden="true" />
           Cek lokasi saya
         </Link>
         <div className="mt-8" id="semua-gunung">
@@ -130,12 +148,6 @@ export default function GunungPage() {
             onLevel={(l) => setParam('level', l ? String(l) : null)}
           />
         </div>
-        <SourceBadge
-          className="mt-8"
-          attribution={list.data.attribution}
-          simulated={simulated}
-          issuedLabel="Status diperbarui"
-        />
       </>
     ) : (
       <>
@@ -212,17 +224,20 @@ function Problem({
   title,
   body,
   onRetry,
+  primary = false,
 }: {
   title: string
   body: string
   onRetry?: () => void
+  primary?: boolean
 }) {
+  const Heading = primary ? 'h1' : 'h2'
   return (
-    <div
-      role="alert"
-      className="rounded-panel border border-garis-kuat bg-kertas p-5"
-    >
-      <p className="font-semibold">{title}</p>
+    <div role="alert" className="empty-state">
+      <span className="empty-state-icon">
+        <CloudOff aria-hidden="true" />
+      </span>
+      <Heading className="text-xl font-black">{title}</Heading>
       <p className="mt-1 text-sm text-batu">{body}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {onRetry && (

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { ArrowRight, Check, X, MapPinned } from 'lucide-react'
 import { useData, usePost } from '../../api/operations'
 import type { HazardZone } from '../../api/types'
 import { useAuth } from '../../auth/context'
@@ -40,8 +41,17 @@ export default function ZonaPage() {
           <Panel title={draft ? 'Usulan zona kerja 7 km' : 'Zona contoh 5 km'}>
             {draft ? (
               <>
-                <span className="pill">{draft.status}</span>
-                <blockquote className="my-4 border-l-4 border-berubah pl-4 text-sm leading-relaxed">
+                <div className="zone-change">
+                  <MapPinned aria-hidden="true" />
+                  <div>
+                    <span>Perluasan zona kerja</span>
+                    <strong>
+                      5 <ArrowRight aria-hidden="true" /> 7 <small>km</small>
+                    </strong>
+                  </div>
+                  <span className="pill">{draft.status}</span>
+                </div>
+                <blockquote className="my-4 rounded-2xl bg-berubah-muda p-4 text-sm leading-relaxed text-berubah-tua">
                   {draft.source_sentence}
                 </blockquote>
                 <p className="text-xs text-batu">{draft.label}</p>
@@ -66,6 +76,7 @@ export default function ZonaPage() {
                       disabled={approve.isPending || reject.isPending}
                       onClick={() => act(true)}
                     >
+                      <Check aria-hidden="true" />
                       Setujui zona
                     </button>
                     <button
@@ -73,6 +84,7 @@ export default function ZonaPage() {
                       disabled={approve.isPending || reject.isPending}
                       onClick={() => act(false)}
                     >
+                      <X aria-hidden="true" />
                       Tolak
                     </button>
                   </div>

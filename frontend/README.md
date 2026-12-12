@@ -28,7 +28,7 @@ npm run dev               # http://localhost:5173
 Desain dan alasannya: [DESIGN.md](DESIGN.md). Kontrak API: PRD Bagian 11.
 
 
-## Preview Peta Terang
+## Preview Navy 900
 
 Beranda, detail gunung, cek lokasi, rute, langganan dan Kabar kebencanaan tersedia di mode contoh. Kabar memiliki filter gunung api, gempa/tsunami, dan gerakan tanah. Skenario operasional utama tetap evakuasi Merapi; contoh gempa dan gerakan tanah memperlihatkan alur informasi. Halaman petugas dapat dicoba dengan akun admin, bpbd.sleman, desa.glagaharjo atau posko.kepuharjo, dengan kata sandi bebas yang tidak kosong.
 
@@ -62,9 +62,13 @@ Klien live menyesuaikan nama field backend yang sudah tersedia: status gunung, l
 
 ### Pengecekan frontend — 13 Desember 2026
 
-- 47 pengujian unit lulus, build produksi dan ESLint lulus.
+- 54 pengujian unit lulus, build produksi dan ESLint lulus.
 - Audit npm: 0 kerentanan; pemindaian direktori frontend dengan gitleaks: tidak ada temuan.
 - Alur latihan: aktivasi, persetujuan zona, 260/420 KK aman, check-in menjadi 261, mengungsi mandiri menjadi 262, cetak tanpa nama keluarga, penghentian simulasi.
 - Peta: satelit sebagai pilihan awal, tile berhasil dimuat, maksimalkan dan Escape, pencarian/filter Kabar, serta tidak ada luapan horizontal pada lebar 360 dan 768 piksel.
-- Build produksi: pembukaan halaman /rute dan /kabar tanpa koneksi berhasil setelah cache 35 aset selesai; tidak ada data API dalam cache.
+- Build produksi: pembukaan halaman /rute dan /kabar tanpa koneksi berhasil setelah cache aset statis selesai; tidak ada data API dalam cache.
+- Desain: Navy 900 + abu vulkanik, kartu hover 3–4 px, respons tekan, reduced motion, penggaris jarak, meter sumber, sorotan Kabar, dan kartu topik QR.
+- Audit axe-core 4.14.1: 20 halaman × dua lebar layar, tidak ada temuan otomatis WCAG A/AA setelah perbaikan. Audit otomatis melengkapi pemeriksaan manual.
+- Review UI/UX: ukuran target sentuh, hierarki, konsistensi, navigasi keyboard dan cetak diperiksa. Area tabel logistik dapat difokuskan; panel peta menahan fokus pada HP dan menutup sebelum peta dipulihkan.
+- Keadaan kosong, gagal, kedaluwarsa, lokasi ditolak, status belum tersedia serta hasil verifikasi diperiksa dengan respons uji pada klien live.
 - Skrip browser memblokir seluruh domain ESDM. Pengujian tidak memanggil API maupun WMS ESDM.

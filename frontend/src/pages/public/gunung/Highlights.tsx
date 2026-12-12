@@ -47,10 +47,7 @@ export function Highlights({
               : null)
           return (
             <li key={v.code}>
-              <Link
-                className="block rounded-[20px] bg-white p-4 shadow-sm hover:outline hover:outline-garis-kuat"
-                to={`/gunung/${v.code}`}
-              >
+              <Link className="highlight-card lift" to={`/gunung/${v.code}`}>
                 <div className="flex items-center gap-3">
                   <LevelBlock level={v.level} size="md" />
                   <div className="min-w-0 flex-1">

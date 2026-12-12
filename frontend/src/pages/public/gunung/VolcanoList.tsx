@@ -169,7 +169,7 @@ function LevelSection({
             <Link
               to={`/gunung/${v.code}`}
               aria-label={`${v.name}, ${v.level_text}, berlaku sejak ${formatTanggal(v.status_since)}`}
-              className="group -mx-2 flex items-center gap-3 rounded-kontrol px-2 py-2.5 transition-colors duration-150 hover:bg-kertas"
+              className="volcano-row lift group -mx-2 flex items-center gap-3 rounded-kontrol px-2 py-2.5 transition-colors duration-150 hover:bg-kertas"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15.5px] font-semibold">

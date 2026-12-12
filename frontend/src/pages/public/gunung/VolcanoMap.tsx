@@ -11,7 +11,6 @@ import { INDONESIA } from '../../../components/map/bounds'
 import { MapView } from '../../../components/map/MapView'
 import { useVolcanoMarkers } from '../../../components/map/volcanoMarkers'
 import { SourceBadge } from '../../../components/SourceBadge'
-import { LEVEL_STYLE } from '../../../lib/levels'
 import { formatTanggalZona } from '../../../lib/time'
 import { prefersReducedMotion } from '../../../lib/useMediaQuery'
 import {
@@ -75,11 +74,7 @@ export function VolcanoMap({
   const selected = volcanoes.find((v) => v.code === selectedCode) ?? null
 
   useVolcanoMarkers(map, volcanoes, selectedCode, onSelect)
-  useZoneLayer(
-    map,
-    geometry,
-    selected ? LEVEL_STYLE[selected.level].hex : '#1f2328',
-  )
+  useZoneLayer(map, geometry, '#171614')
   useWmsLayers(map, active, month)
 
   useEffect(() => {
@@ -141,7 +136,7 @@ export function VolcanoMap({
         type="button"
         aria-expanded={panelOpen}
         onClick={() => setPanelOpen((o) => !o)}
-        className="absolute top-3 right-3 z-10 inline-flex h-9 items-center gap-2 rounded-kontrol bg-kertas px-3 text-sm font-semibold shadow-apung hover:bg-abu"
+        className="lift absolute top-3 right-3 z-10 inline-flex h-11 items-center gap-2 rounded-kontrol bg-kertas px-3 text-sm font-semibold shadow-apung hover:bg-abu"
       >
         <Layers className="size-4" aria-hidden="true" />
         Lapisan
@@ -180,9 +175,9 @@ export function VolcanoMap({
                   width="20"
                   height="10"
                   rx="2"
-                  fill={LEVEL_STYLE[selected.level].hex}
+                  fill="#171614"
                   fillOpacity="0.16"
-                  stroke={LEVEL_STYLE[selected.level].hex}
+                  stroke="#171614"
                   strokeWidth="2"
                   strokeDasharray="4 2.5"
                 />

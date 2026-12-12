@@ -47,7 +47,7 @@ export function StatusBoard({
             aria-pressed={level === l}
             aria-label={`Level ${ROMAWI[l]} ${LEVEL_NAME[l]}: ${counts[l]} gunung`}
             onClick={() => onLevel(level === l ? null : l)}
-            className={`overflow-hidden rounded-2xl border bg-white py-2 text-center shadow-sm ${level === l ? 'border-basal ring-2 ring-basal' : 'border-white'} disabled:opacity-80`}
+            className={`lift overflow-hidden rounded-2xl border bg-white py-3 text-center ${level === l ? 'border-basal ring-2 ring-basal' : 'border-white'} disabled:opacity-80`}
           >
             <span
               className={`mx-auto inline-block rounded-md px-2 py-0.5 text-xs font-bold ${LEVEL_STYLE[l].fill}`}

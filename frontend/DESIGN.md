@@ -1,39 +1,67 @@
 # Desain antarmuka Gethok Tular
 
-Dokumen ini menjelaskan kenapa tampilan Gethok Tular seperti ini, supaya siapa pun yang melanjutkan (tim, BPBD, atau PVMBG) bisa menjaga konsistensinya.
+Antarmuka memakai Navy 900 dan abu vulkanik. Susunan beranda dan absen mempertahankan arah Peta Terang: peta asli, ringkasan yang langsung terbaca, lalu rincian sesuai kebutuhan.
 
-## Siapa yang memakai, di mana
+## Pengguna dan kebutuhan
 
-| Pengguna | Situasi | Akibatnya pada desain |
-|---|---|---|
-| Warga lereng gunung | HP Android kelas menengah ke bawah, di luar rumah, siang hari, sinyal lemah, sering dalam keadaan cemas | Tema terang dengan kontras tinggi, huruf besar, satu kolom, halaman ringan (peta dimuat terpisah) |
-| Operator BPBD dan perangkat desa | Laptop di posko, jam kerja panjang, banyak tugas sekaligus | Tata letak padat tapi teratur, peta sebagai pusat, komponen yang familiar |
-| Petugas posko | HP atau tablet, antrean pengungsi | Formulir besar dan sedikit langkah |
+| Pengguna | Kebutuhan desain |
+|---|---|
+| Warga pada HP dan sinyal terbatas | Satu jawaban utama, angka besar, ikon, satu aksi utama, teks sumber dapat dibuka utuh |
+| BPBD dan perangkat desa | Peta, progres pelaksanaan, perbandingan zona dan daftar tindak lanjut |
+| Petugas posko | Formulir kedatangan yang jelas, QR, okupansi, antrean offline |
 
-## Prinsip
+## Warna dan tipografi
 
-1. **Data resmi tidak pernah diubah.** Level dan teks rekomendasi ditampilkan apa adanya, selalu dengan sumber dan waktu (`SourceBadge`).
-2. **Warna level hanya untuk level.** Hijau, kuning, oranye, merah adalah bahasa MAGMA untuk Level I–IV. Warna itu tidak dipakai untuk dekorasi atau tombol.
-3. **Satu hal yang berani: angka Romawi level.** Level ditampilkan sebagai blok warna dengan angka Romawi besar (I–IV), seperti papan rambu. Selain itu, tampilan dibuat tenang.
-4. **Warna tidak pernah berdiri sendiri.** Setiap warna level selalu ditemani teks level dari sumber, supaya tetap terbaca oleh pengguna buta warna.
-5. **Simulasi tidak bisa disangka data resmi.** Saat mode simulasi aktif, seluruh layar diberi watermark merah tua bergaris diagonal.
+| Peran | Warna |
+|---|---|
+| Identitas, header, aksi utama, progres | Navy 900 #0B1A24 |
+| Struktur di atas navy | #24343F |
+| Teks pendukung di atas navy | #A3ADB7 |
+| Pilihan aktif dan aksi kedua | #E3E8EC |
+| Latar halaman | Abu vulkanik #F7F6F2 |
+| Permukaan putih, latar isian, pemisah | #FFFFFF, #EFEDE7, #E2DFD6 |
+| Teks utama / kedua | #171614 / #6B6761 |
+| Gempa/tsunami | #0B7285, tint #DDF1F4 |
+| Perubahan / zona kerja | #7B3FC4, tint #EFE7FA |
+| Kentongan / kode keaslian | #7A4524, tint #F4E9DF |
+| Simulasi | #B0103F |
+| Data kedaluwarsa | #8A5A00, tint #FFF2D4 |
 
-## Peta Terang
+Level I–IV tetap #2E7D32, #F2C230, #EF7D1F dan #C62828, selalu dengan teks sumber. Warna tersebut juga menandai okupansi sesuai spesifikasi: bentuk kotak, ikon rumah dan persentase membedakannya dari level gunung. Warna hangat tidak menjadi dekorasi maupun tombol.
 
-Beranda mengikuti arah D Peta Terang: peta interaktif di atas, ringkasan level di atas peta, lalu kartu Siaga & Awas dan aksi Cek lokasi. Detail memakai susunan peta dan panel yang sama. Satelit menjadi tampilan awal sesuai kebutuhan demo lapangan. Pilihan Peta/Satelit mempertahankan lokasi dan layer. Citra Sentinel-2 EOxCloudless 2016 merupakan latar historis berlisensi CC BY 4.0; NASA Blue Marble tersedia sebagai cadangan. Tahun citra dan atribusi selalu terlihat. Tombol maksimalkan/pulihkan dan Escape memudahkan pemeriksaan peta tanpa meninggalkan halaman. Penanda gunung berbentuk segitiga dan mengikuti warna level sumber.
+Figtree untuk teks, JetBrains Mono untuk kode, angka tabular untuk data. Font disajikan lokal. Token lama bernama nila menjadi alias navy agar komponen yang sudah ada tetap konsisten. Radius kartu 20–24 px, tombol 16–18 px. Aksi utama setinggi 56 px; kontrol interaktif sekurangnya 44 px. Tautan atribusi peta berada dalam baris legal.
 
-Latar abu vulkanik, panel putih, teks basal, aksi nila, zona kerja ungu dan kentongan jati. Figtree untuk teks dan angka tabular, JetBrains Mono untuk kode. Keduanya disajikan dari aplikasi (OFL). Daftar progres memisahkan dusun yang baru masuk zona dan zona sebelumnya. Diagram cincin menampilkan persentase keluarga aman, ditemani angka KK yang belum tercatat aman. Rekomendasi sumber tersedia melalui panel buka/tutup, tetap utuh dan disertakan pada laporan cetak. Beranda memperlihatkan enam gunung terlebih dahulu dengan pencarian dan pilihan melihat semua. Kabar kebencanaan memakai ikon, filter jenis, kartu ringkas dan peta koordinat laporan bila tersedia.
+## Susunan layar
 
-## Komponen wajib
+- Beranda: peta asli, kartu level navy 90%, sorotan gunung, cek lokasi dan daftar yang dapat diperluas.
+- Cek Lokasi: status navy, angka jarak, penggaris dari koordinat, aksi rute/langganan, kartu bahaya, lalu peta. Pemilih lokasi melipat setelah hasil tersedia.
+- Bahaya: chip hanya dari istilah pada sumber, meter gerakan tanah hanya pada kelas tunggal yang eksplisit, dan skala MMI hanya jika laporan menyebut MMI. Data kosong tidak dianggap aman.
+- Kabar: sorotan, status/radius yang tersedia dari sumber, kode keaslian, lalu baris laporan lain. Peta memakai koordinat yang tersedia.
+- Langganan: pemilih wilayah dan kartu topik dengan QR asli. Tombol ntfy hanya tersedia jika alamat server diberikan backend.
+- Rute: peta jalan, pilihan moda berikon, angka waktu/jarak, okupansi dan langkah perjalanan.
+- Petugas: header navy, angka operasional, peta, progres, status node, kapasitas dan aksi dengan konfirmasi yang sudah ada.
+- Laporan, verifikasi dan pencarian keluarga mempertahankan teks sumber serta batas privasi.
 
-- `SourceBadge`: sumber "MAGMA Indonesia, PVMBG", waktu terbit/diperbarui, keterangan bukan kanal peringatan resmi, dan tanda kedaluwarsa.
-- `SimulationWatermark`: watermark merah "SIMULASI — BUKAN DATA RESMI" di seluruh layar.
-- `LevelBadge`: blok warna + angka Romawi + teks level verbatim.
+Teks sumber tidak ditulis ulang. Komponen VerbatimText menyimpan seluruh teks dan baris baru, dengan pemotongan visual dua baris serta tombol Selengkapnya. Versi cetak membuka teks utuh.
 
-## Yang sengaja dihindari
+## Peta dan data
 
-Latar krem dengan aksen oranye, label huruf kapital di atas judul, deretan kartu identik, teks gradien, efek kaca, emoji sebagai ikon, panah "→" di tombol, animasi masuk di setiap bagian, dan kalimat promosi. Ikon dari Lucide (ISC) dengan satu ketebalan garis.
+MapLibre menampilkan citra Sentinel-2 EOxCloudless 2016 sebagai pilihan awal sesuai permintaan pengguna, dengan pilihan peta vektor. Ini penyesuaian terhadap panduan yang mengusulkan peta terang awal. Tahun citra dan atribusi selalu terlihat. Citra merupakan latar historis, bukan pengamatan bencana terkini.
 
-## Gerak
+Peta dapat dimaksimalkan dan dipulihkan, termasuk dengan Escape. Panel lapisan mengelola fokus keyboard; saat panel terbuka, Escape menutup panel dahulu sebelum memulihkan peta. Watermark simulasi tetap terlihat di atas peta.
 
-Gerak dibatasi pada umpan balik pemuatan dan perubahan kamera peta yang singkat. Diagram progres tidak dianimasikan. Menghormati `prefers-reduced-motion`.
+Peta dan geometri tidak diganti radar atau ilustrasi. Zona resmi bergaris putus gelap, zona kerja ungu dan berlabel. WMS hanya pada zoom 8–15 tanpa prefetch. Penggaris jarak adalah visual hitungan Gethok Tular; tidak menyimpulkan zona baru dari kalimat sumber.
+
+Skenario Merapi menyamakan laporan detail dan Kabar pada radius 7 km. Zona peta awal tetap 5 km dengan peringatan perbedaan; zona kerja 7 km tetap membutuhkan persetujuan.
+
+## Interaksi dan aksesibilitas
+
+Kartu pilihan terangkat 3–4 px saat hover dengan bayangan singkat 180 ms. Kartu informasi mendapat elevasi 3 px. Tombol memberi respons tekan; tidak ada pantulan atau animasi angka. Kontrol nonaktif tidak terangkat. Semua perpindahan tersebut dimatikan saat prefers-reduced-motion aktif.
+
+Navigasi memulihkan posisi gulir saat berpindah halaman. Menu petugas yang aktif digulir ke area terlihat pada HP. Kontrol memiliki nama, fokus terlihat, pemilih lapisan dapat dipakai dengan keyboard, dan tabel logistik memiliki area gulir yang dapat difokuskan.
+
+Review dilakukan pada 360 dan 1440 px: hierarki informasi, konsistensi warna, keterbacaan, target sentuh, hover, gerak minimal, data kosong/gagal/kedaluwarsa, fokus, peta, serta laporan cetak. Temuan seperti stylesheet preview lama, target kecil, hasil lokasi terlalu jauh di bawah, fokus panel, tabel logistik, judul keadaan gagal dan konsistensi radius latihan diperbaiki sebelum pemeriksaan akhir.
+
+## Komponen kepatuhan
+
+SourceBadge tetap menampilkan sumber, waktu yang tersedia, keterangan bukan kanal resmi dan kedaluwarsa. Bila waktu terbit tidak tersedia, waktu pengambilan diberi label tersendiri. SimulationWatermark berlaku di semua layar. Tidak ada logo instansi atau CCTV. Nama keluarga sintetis hanya berada di area petugas dan disembunyikan pada laporan cetak.

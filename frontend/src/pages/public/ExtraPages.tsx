@@ -3,6 +3,14 @@ import { useSearchParams } from 'react-router'
 import { useData, usePost } from '../../api/operations'
 import { DataSource, Notice, Panel, Screen } from '../../components/Workspace'
 import { formatWaktu } from '../../lib/time'
+import {
+  Search,
+  ShieldCheck,
+  ShieldQuestion,
+  ShieldAlert,
+  UserRoundSearch,
+  MapPin,
+} from 'lucide-react'
 
 type Verification = {
   result: 'match' | 'changed' | 'missing' | 'ambiguous'
@@ -23,6 +31,15 @@ export function VerifyPage() {
       subtitle="Periksa pesan yang diteruskan Gethok Tular"
     >
       <Panel className="mx-auto max-w-3xl">
+        <div className="form-intro">
+          <span>
+            <ShieldCheck aria-hidden="true" />
+          </span>
+          <div>
+            <h2>Periksa sebelum meneruskan</h2>
+            <p>Kode pendek atau teks pesan lengkap.</p>
+          </div>
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -38,19 +55,32 @@ export function VerifyPage() {
           <textarea
             id="verify-text"
             required
-            rows={6}
+            rows={5}
             maxLength={5000}
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Contoh A1F3"
           />
-          <button className="btn mt-4" disabled={q.isPending}>
-            Periksa
+          <button className="btn mt-4 w-full" disabled={q.isPending}>
+            <ShieldCheck aria-hidden="true" />
+            {q.isPending ? 'Memeriksa…' : 'Periksa'}
           </button>
         </form>
         {q.error && <Notice>{q.error.message}</Notice>}
         {d && (
-          <div role="status" className="mt-5 border-t border-garis pt-4">
+          <div
+            role="status"
+            className={`verification-result result-${d.result}`}
+          >
+            <span className="result-symbol">
+              {d.result === 'match' ? (
+                <ShieldCheck aria-hidden="true" />
+              ) : d.result === 'changed' ? (
+                <ShieldAlert aria-hidden="true" />
+              ) : (
+                <ShieldQuestion aria-hidden="true" />
+              )}
+            </span>
             <h2 className="text-lg font-bold">
               {d.message ??
                 (d.result === 'match'
@@ -67,11 +97,11 @@ export function VerifyPage() {
             {d.result === 'changed' && (
               <>
                 <h3 className="mt-4 text-sm font-bold">Pesan yang diperiksa</h3>
-                <p className="mt-2 rounded bg-level-4-muda p-3 text-sm">
+                <p className="mt-2 whitespace-pre-line rounded-xl bg-berubah-muda p-4 text-sm">
                   {text}
                 </p>
                 <h3 className="mt-4 text-sm font-bold">Pesan yang tercatat</h3>
-                <p className="mt-2 rounded bg-nila-muda p-3 text-sm">
+                <p className="mt-2 whitespace-pre-line rounded-xl bg-navy-100 p-4 text-sm">
                   {d.expected}
                 </p>
               </>
@@ -100,6 +130,15 @@ export function FamilyPage() {
       subtitle="Hasil mengikuti persetujuan saat check-in"
     >
       <Panel className="mx-auto max-w-xl">
+        <div className="form-intro">
+          <span>
+            <UserRoundSearch aria-hidden="true" />
+          </span>
+          <div>
+            <h2>Temukan lokasi pengungsian</h2>
+            <p>Hanya keluarga yang menyetujui pencarian.</p>
+          </div>
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -121,7 +160,10 @@ export function FamilyPage() {
           <select id="family-region">
             <option>Cangkringan, Sleman</option>
           </select>
-          <button className="btn mt-4">Cari</button>
+          <button className="btn mt-4 w-full" disabled={q.isFetching}>
+            <Search aria-hidden="true" />
+            {q.isFetching ? 'Mencari…' : 'Cari'}
+          </button>
         </form>
         {q.isFetching && (
           <p role="status" className="mt-4">
@@ -133,13 +175,16 @@ export function FamilyPage() {
           <div role="status" className="mt-5">
             {q.data.data.length ? (
               q.data.data.map((r, i) => (
-                <p className="border-t border-garis py-3" key={i}>
-                  Ada di Pengungsian {r.shelter_name} sejak{' '}
-                  {formatWaktu(r.since)}
-                </p>
+                <div className="family-result" key={i}>
+                  <MapPin aria-hidden="true" />
+                  <div>
+                    <strong>Ada di Pengungsian {r.shelter_name}</strong>
+                    <p>Sejak {formatWaktu(r.since)}</p>
+                  </div>
+                </div>
               ))
             ) : (
-              <p>
+              <p className="rounded-panel bg-abu p-4 text-sm leading-relaxed text-batu">
                 Belum ditemukan hasil yang dapat ditampilkan. Hasil tersedia
                 bila keluarga sudah check-in dan mengizinkan pencarian.
               </p>

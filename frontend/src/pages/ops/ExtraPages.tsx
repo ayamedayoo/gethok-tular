@@ -1,6 +1,27 @@
-import { useData, usePost } from '../../api/operations'
 import { useState } from 'react'
-import { DataState, Notice, Panel, Screen } from '../../components/Workspace'
+import {
+  Accessibility,
+  Battery,
+  Boxes,
+  Check,
+  CheckCheck,
+  Clipboard,
+  Download,
+  Droplets,
+  Radio,
+  Truck,
+  Users,
+  Wifi,
+  WifiOff,
+} from 'lucide-react'
+import { useData, usePost } from '../../api/operations'
+import {
+  DataState,
+  Metric,
+  Notice,
+  Panel,
+  Screen,
+} from '../../components/Workspace'
 import { useAuth } from '../../auth/context'
 
 type Node = {
@@ -14,6 +35,7 @@ export function KentonganPage() {
   const q = useData<Node[]>('/api/ops/mesh/nodes')
   const action = usePost('/api/ops/announce')
   const [message, setMessage] = useState('')
+  const nodes = q.data?.data ?? []
   const script =
     'Perhatian, warga Kecamatan Cangkringan.\nMenurut MAGMA Indonesia dari PVMBG, pada 12/12/2026 09.12 WIB, Gunung Merapi berstatus Level III (Siaga).\nRekomendasi resmi: Masyarakat agar tidak melakukan kegiatan apa pun di daerah potensi bahaya dalam radius 7 km dari puncak Gunung Merapi.\nIkuti arahan petugas desa dan BPBD. Pengumuman ini diteruskan, bukan peringatan resmi PVMBG.'
   return (
@@ -22,19 +44,63 @@ export function KentonganPage() {
       subtitle="Pratinjau pengiriman pada jaringan contoh"
     >
       <div className="split">
-        <Panel title="Node desa">
+        <Panel>
+          <div className="network-summary">
+            <Radio aria-hidden="true" />
+            <div>
+              <p>Kentongan online</p>
+              <strong>
+                {nodes.filter((n) => n.online).length}
+                <span> / {nodes.length}</span>
+              </strong>
+            </div>
+            <span className="network-example">Jaringan contoh</span>
+          </div>
           <DataState pending={q.isPending} error={q.error}>
-            {q.data?.data.map((n) => (
-              <div className="border-t border-garis py-4" key={n.id}>
-                <strong>{n.name}</strong>
-                <p className="mt-1 text-sm">
-                  {n.online ? 'Online' : 'Offline'} · baterai {n.battery}% ·{' '}
-                  {n.ack ? 'ACK contoh diterima' : 'Belum menerima pesan'}
-                </p>
-              </div>
-            ))}
+            <div className="node-list">
+              {nodes.map((n) => (
+                <article className="node-card" key={n.id}>
+                  <span
+                    className={`node-symbol ${n.online ? '' : 'node-offline'}`}
+                  >
+                    {n.online ? (
+                      <Wifi aria-hidden="true" />
+                    ) : (
+                      <WifiOff aria-hidden="true" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-3">
+                      <strong>{n.name}</strong>
+                      <span className="text-xs font-semibold text-batu">
+                        {n.online ? 'Online' : 'Offline'}
+                      </span>
+                    </div>
+                    <div className="node-battery">
+                      <Battery aria-hidden="true" />
+                      <span>
+                        <i
+                          style={{
+                            width: `${Math.max(0, Math.min(100, n.battery))}%`,
+                          }}
+                        />
+                      </span>
+                      <b>{n.battery}%</b>
+                    </div>
+                    <p className="node-ack">
+                      {n.ack ? (
+                        <CheckCheck aria-hidden="true" />
+                      ) : (
+                        <Radio aria-hidden="true" />
+                      )}
+                      {n.ack ? 'ACK contoh diterima' : 'Belum menerima pesan'}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
             <button
-              className="btn mt-4"
+              className="btn mt-5 w-full"
               disabled={action.isPending}
               onClick={() => {
                 if (
@@ -49,20 +115,20 @@ export function KentonganPage() {
                   })
               }}
             >
+              <Radio aria-hidden="true" />
               Umumkan ke kentongan
             </button>
             {action.error && <Notice>{action.error.message}</Notice>}
           </DataState>
         </Panel>
         <Panel title="Naskah pengumuman">
-          <p className="mb-3 text-xs font-bold text-sim">
-            NASKAH SKENARIO LATIHAN
-          </p>
-          <p className="whitespace-pre-line text-sm leading-relaxed">
-            {script}
-          </p>
+          <span className="pill mb-4">Skenario latihan</span>
+          <div className="announcement-script">
+            <Radio aria-hidden="true" />
+            <p className="teks-verbatim text-sm leading-[1.8]">{script}</p>
+          </div>
           <button
-            className="btn-secondary mt-4"
+            className="btn-secondary mt-5"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText('[SIMULASI]\n' + script)
@@ -72,6 +138,7 @@ export function KentonganPage() {
               }
             }}
           >
+            <Clipboard aria-hidden="true" />
             Salin naskah
           </button>
           <p role="status" className="mt-3 text-sm">
@@ -82,6 +149,7 @@ export function KentonganPage() {
     </Screen>
   )
 }
+
 type Pickup = {
   id: string
   name: string
@@ -94,40 +162,86 @@ export function PickupPage() {
   const plan = usePost<{
     vehicles: { name: string; seats: number; stops: Pickup[] }[]
   }>('/api/ops/pickups/plan')
+  const waiting = q.data?.data.filter((p) => !p.picked_up_at) ?? []
   return (
     <Screen title="Jemput prioritas" subtitle="Daftar warga rentan sintetis">
+      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+        <Metric label="Belum terjemput" value={waiting.length} />
+        <Metric
+          label="Kendaraan direncanakan"
+          value={plan.data?.data.vehicles.length ?? '—'}
+        />
+        <Metric
+          label="Kursi direncanakan"
+          value={
+            plan.data?.data.vehicles.reduce((n, v) => n + v.seats, 0) ?? '—'
+          }
+        />
+      </div>
       <div className="split">
-        <Panel title="Belum terjemput">
+        <Panel>
+          <div className="region-step">
+            <span>
+              <Accessibility className="size-4" aria-hidden="true" />
+            </span>
+            <h2>Belum terjemput</h2>
+          </div>
           <DataState pending={q.isPending} error={q.error}>
             {q.data?.data.map((p) => (
               <PickupRow key={p.id} person={p} />
             ))}
+            {q.data && !q.data.data.length && (
+              <p className="py-6 text-sm text-batu">
+                Tidak ada warga dalam daftar jemput.
+              </p>
+            )}
           </DataState>
         </Panel>
         <Panel title="Rencana kendaraan">
           <button
-            className="btn"
+            className="btn w-full"
             disabled={plan.isPending}
             onClick={() => plan.mutate({})}
           >
-            Susun rencana contoh
+            <Truck aria-hidden="true" />
+            {plan.isPending ? 'Menyusun…' : 'Susun rencana contoh'}
           </button>
           {plan.error && <Notice>{plan.error.message}</Notice>}
           {plan.data?.data.vehicles.map((v) => (
-            <div key={v.name} className="mt-4 border-t border-garis pt-3">
-              <strong>
-                {v.name} · {v.seats} kursi
-              </strong>
-              <ol className="mt-2 list-inside list-decimal text-sm">
-                {v.stops.map((p) => (
+            <article key={v.name} className="vehicle-plan">
+              <header>
+                <span>
+                  <Truck aria-hidden="true" />
+                </span>
+                <div>
+                  <h3>{v.name}</h3>
+                  <p>
+                    {v.seats} kursi · {v.stops.length} penjemputan
+                  </p>
+                </div>
+              </header>
+              <ol className="route-steps">
+                {v.stops.map((p, i) => (
                   <li key={p.id}>
-                    {p.name} · prioritas {p.priority}
+                    <b>{i + 1}</b>
+                    <div>
+                      <p className="text-sm font-bold">{p.name}</p>
+                      <small>
+                        Prioritas {p.priority} · {p.category}
+                      </small>
+                    </div>
                   </li>
                 ))}
               </ol>
-            </div>
+            </article>
           ))}
-          <p className="mt-4 text-xs text-batu">
+          {!plan.data && (
+            <div className="vehicle-placeholder">
+              <Truck aria-hidden="true" />
+              <p>Susun rencana untuk melihat urutan jemput.</p>
+            </div>
+          )}
+          <p className="mt-4 text-xs leading-relaxed text-batu">
             Urutan contoh berdasarkan prioritas dan kapasitas. Waktu tempuh dan
             optimasi kendaraan menunggu mesin rute backend.
           </p>
@@ -139,37 +253,48 @@ export function PickupPage() {
 function PickupRow({ person }: { person: Pickup }) {
   const q = usePost(`/api/ops/pickups/${person.id}/done`)
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-garis py-3">
-      <div>
+    <div className="pickup-row">
+      <span className="pickup-priority">
+        {String(person.priority).padStart(2, '0')}
+      </span>
+      <div className="min-w-0 flex-1">
         <strong>{person.name}</strong>
-        <p className="text-xs text-batu">
-          {person.category} · prioritas {person.priority}
-        </p>
+        <p>{person.category}</p>
       </div>
       <button
         className="btn-secondary text-xs"
-        disabled={q.isPending}
+        disabled={q.isPending || Boolean(person.picked_up_at)}
         onClick={() => {
           if (window.confirm('Konfirmasi warga sudah dijemput?'))
             q.mutate({ confirm: true })
         }}
       >
-        Sudah dijemput
+        <Check aria-hidden="true" />
+        {person.picked_up_at ? 'Sudah dijemput' : 'Tandai dijemput'}
       </button>
       {q.error && <Notice>{q.error.message}</Notice>}
     </div>
   )
 }
+
 export function LogisticsPage() {
   const { can } = useAuth()
   const q = useData<
     { name: string; people: number; water_l: number; masks: number }[]
   >('/api/ops/recovery/needs', can('bpbd'))
+  const rows = q.data?.data ?? []
   function csv() {
-    const rows = q.data?.data ?? []
+    const cell = (value: string | number) =>
+      '"' +
+      String(value)
+        .replace(/^[=+@-]/, "'" + '$&')
+        .replaceAll('"', '""') +
+      '"'
     const content = [
       'Pengungsian,Orang,Air minum (L),Masker',
-      ...rows.map((r) => [r.name, r.people, r.water_l, r.masks].join(',')),
+      ...rows.map((r) =>
+        [r.name, r.people, r.water_l, r.masks].map(cell).join(','),
+      ),
     ].join('\n')
     const url = URL.createObjectURL(
       new Blob([content], { type: 'text/csv;charset=utf-8' }),
@@ -186,35 +311,74 @@ export function LogisticsPage() {
       subtitle="Perkiraan harian berdasarkan komposisi pengungsian"
       action={
         <button className="btn" disabled={!q.data} onClick={csv}>
+          <Download aria-hidden="true" />
           Ekspor CSV
         </button>
       }
     >
       <DataState pending={q.isPending} error={q.error}>
-        <Panel>
-          <div className="overflow-auto">
+        <div className="logistics-summary">
+          <div>
+            <Users aria-hidden="true" />
+            <span>
+              Pengungsi terdaftar
+              <strong>
+                {rows.reduce((n, r) => n + r.people, 0).toLocaleString('id-ID')}
+                <small> orang</small>
+              </strong>
+            </span>
+          </div>
+          <div>
+            <Droplets aria-hidden="true" />
+            <span>
+              Air minum per hari
+              <strong>
+                {rows
+                  .reduce((n, r) => n + r.water_l, 0)
+                  .toLocaleString('id-ID')}
+                <small> L</small>
+              </strong>
+            </span>
+          </div>
+          <div>
+            <Boxes aria-hidden="true" />
+            <span>
+              Masker per hari
+              <strong>
+                {rows.reduce((n, r) => n + r.masks, 0).toLocaleString('id-ID')}
+              </strong>
+            </span>
+          </div>
+        </div>
+        <Panel title="Kebutuhan per pengungsian">
+          <div
+            className="overflow-auto"
+            role="region"
+            aria-label="Tabel kebutuhan logistik"
+            tabIndex={0}
+          >
             <table className="w-full text-left text-sm">
               <thead>
                 <tr>
-                  <th>Pengungsian</th>
-                  <th>Orang</th>
-                  <th>Air minum</th>
-                  <th>Masker</th>
+                  <th scope="col">Pengungsian</th>
+                  <th scope="col">Orang</th>
+                  <th scope="col">Air minum</th>
+                  <th scope="col">Masker</th>
                 </tr>
               </thead>
               <tbody>
-                {q.data?.data.map((r) => (
+                {rows.map((r) => (
                   <tr key={r.name}>
-                    <td>{r.name}</td>
-                    <td>{r.people}</td>
-                    <td>{r.water_l} L</td>
-                    <td>{r.masks}</td>
+                    <td className="font-bold">{r.name}</td>
+                    <td className="tabular">{r.people}</td>
+                    <td className="tabular">{r.water_l} L</td>
+                    <td className="tabular">{r.masks}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="mt-5 text-xs text-batu">
+          <p className="mt-5 text-xs leading-relaxed text-batu">
             Perkiraan kebutuhan berdasarkan rasio standar yang dapat diubah
             BPBD. Rasio latihan 2,5 L air minum/orang/hari, 1 masker/orang/hari.
           </p>

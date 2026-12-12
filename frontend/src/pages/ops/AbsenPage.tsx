@@ -102,15 +102,17 @@ export default function AbsenPage() {
                   referensi dusun © OpenStreetMap
                 </p>
               </div>
-              <Panel>
-                <p className="text-sm text-batu">Perubahan zona kerja</p>
-                <h2 className="mt-1 text-3xl font-extrabold">
-                  {p.episode.previous_zone_label ? '5 km → 7 km' : '5 km'}
-                </h2>
-                <p className="mt-2 text-xs text-berubah">
-                  {p.episode.zone_label} ·{' '}
-                  {p.episode.simulated ? 'Skenario latihan' : 'Data contoh'}
-                </p>
+              <Panel className="evac-panel">
+                <div className="evac-panel-top">
+                  <p>Perubahan zona kerja</p>
+                  <h2>
+                    {p.episode.previous_zone_label ? '5 km → 7 km' : '5 km'}
+                  </h2>
+                  <small>
+                    {p.episode.zone_label} ·{' '}
+                    {p.episode.simulated ? 'Skenario latihan' : 'Data contoh'}
+                  </small>
+                </div>
                 <details className="source-details no-print my-4">
                   <summary>Lihat rekomendasi sumber</summary>
                   <blockquote>{p.episode.recommendation_text}</blockquote>
@@ -169,6 +171,7 @@ export default function AbsenPage() {
                       <button
                         type="button"
                         key={d.name}
+                        aria-pressed={selected === d.name}
                         onClick={() => setSelected(d.name)}
                         className="village-row"
                       >

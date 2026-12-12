@@ -12,6 +12,8 @@ import {
   Screen,
 } from '../../components/Workspace'
 import { formatWaktu } from '../../lib/time'
+import { ShelterLoad } from '../../components/Workspace'
+import { QrCode, UserRoundCheck } from 'lucide-react'
 
 type Entry = {
   scenario_started_at?: string
@@ -223,6 +225,7 @@ export default function PoskoPage() {
                 className="btn-secondary"
                 onClick={() => setScanning((v) => !v)}
               >
+                <QrCode aria-hidden="true" />
                 {scanning ? 'Tutup kamera' : 'Pindai QR kartu keluarga'}
               </button>
               {scanning && (
@@ -268,6 +271,7 @@ export default function PoskoPage() {
                 Izinkan keluarga mencari lokasi pengungsian saya.
               </label>
               <button className="btn w-full" disabled={action.isPending}>
+                <UserRoundCheck aria-hidden="true" />
                 {offline ? 'Simpan ke antrean perangkat' : 'Catat check-in'}
               </button>
             </form>
@@ -302,15 +306,13 @@ export default function PoskoPage() {
           <div className="space-y-5">
             <Panel title="Okupansi pengungsian">
               {shelters.data?.data.map((s) => (
-                <div key={s.id} className="border-b border-garis py-4">
-                  <strong className="mb-2 block">{s.name}</strong>
-                  <Occupancy occupied={s.occupied} capacity={s.capacity} />
-                  {s.in_zone && (
-                    <p className="mt-2 text-sm text-berubah">
-                      Harus dikosongkan
-                    </p>
-                  )}
-                </div>
+                <ShelterLoad
+                  key={s.id}
+                  name={s.name}
+                  occupied={s.occupied}
+                  capacity={s.capacity}
+                  inZone={s.in_zone}
+                />
               ))}
               <p className="mt-3 text-xs text-batu">
                 Okupansi dihitung Gethok Tular dari data check-in.
