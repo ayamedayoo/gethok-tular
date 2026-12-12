@@ -21,6 +21,7 @@ Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis
 - Kelompok rentan (lansia, ibu hamil, penyandang disabilitas) tertinggal saat evakuasi.
 - Pengungsian tidak merata: satu penuh, yang lain kosong.
 - Kebutuhan logistik pengungsian ditebak, dan pelajaran dari satu kejadian tidak masuk ke perencanaan berikutnya.
+- Saat rekomendasi PVMBG memperluas zona, tidak ada yang tahu siapa saja yang sekarang harus pergi dan berapa yang sudah aman.
 
 ## 3. Fitur utama dan cara kerja aplikasi
 
@@ -36,7 +37,9 @@ Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis
 | Tanggap darurat | Rute evakuasi dinamis | Rute menghindari poligon zona rekomendasi resmi dan jalan putus |
 | | Jemput prioritas | Urutan jemput kelompok rentan per kendaraan (OR-Tools VRP) |
 | | Pengungsian | Check-in QR, okupansi waktu nyata, pengarahan ke pengungsian yang masih longgar |
-| Pasca-bencana | Pulih | Perkiraan kebutuhan logistik per pengungsian, laporan evaluasi linimasa kejadian |
+| | **Absen Evakuasi** | Saat zona rekomendasi berubah, sistem menghitung dusun, KK, warga rentan, dan pengungsian yang kini di dalam zona, lalu memantau persen yang sudah aman per dusun |
+| Pasca-bencana | Laporan Pelaksanaan Rekomendasi | Rekomendasi dijalankan berapa persen dan berapa lama, dengan linimasa dari kabar terbit sampai warga terakhir aman |
+| | Pulih | Perkiraan kebutuhan logistik per pengungsian |
 
 Arsitektur: [docs/PRD.md § 8](docs/PRD.md#8-arsitektur-sistem).
 
