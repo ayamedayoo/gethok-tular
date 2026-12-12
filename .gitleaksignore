@@ -1,0 +1,2 @@
+# Salah tangkap: baris MAGMA_SECRET_KEY= kosong di commit awal, regex lama melewati baris baru.
+73d9078e6bef0b0e23526e2e7356eced7b2b6a87:.env.example:generic-api-key:5
