@@ -6,7 +6,7 @@
 |---|---|
 | Kompetisi | MAGMA API Hackathon 2026 (PVMBG) |
 | Tim | William · Samuel (Ketua) · Faris |
-| Versi dokumen | 1.1 — 11 Desember 2026 (layer WMS resmi dari panitia) |
+| Versi dokumen | 1.2 — 12 Desember 2026 (tambah F27 Absen Evakuasi) |
 | Masa pengembangan | Jumat 11 – Minggu 13 Desember 2026 |
 | **Batas internal submit** | **Minggu 13 Desember 2026, 21.00 WIB** (batas resmi: sebelum 14 Desember) |
 | Status | Disetujui untuk eksekusi |
@@ -52,17 +52,19 @@ Informasi MAGMA (status gunung api, laporan aktivitas, VONA, gempa, gerakan tana
 ```
  PRA-BENCANA             SAAT STATUS NAIK         TANGGAP DARURAT          PASCA-BENCANA
  (preventif/mitigasi) →  (peringatan)          →  (represif/evakuasi)   →  (kuratif/pemulihan)
-   Gladi Digital           Penerus Kabar +          Evakuasi Cerdas          Pulih
-                           Kentongan Mesh +
-                           Cek Keaslian
+   Gladi Digital           Penerus Kabar +          Evakuasi Cerdas +        Pulih +
+                           Kentongan Mesh +         Absen Evakuasi           Laporan Pelaksanaan
+                           Cek Keaslian                                      Rekomendasi
         ▲                                                                       │
         └────────────── data kejadian nyata mengkalibrasi gladi berikutnya ─────┘
 ```
 
 **Prinsip yang tidak boleh dilanggar:** Gethok Tular **tidak pernah membuat, mengubah, atau memprediksi status resmi**. Gethok Tular hanya *menampilkan apa adanya*, *meneruskan ke orang yang tepat*, dan *membantu merencanakan* berdasarkan zona resmi. Setiap keputusan (sirene, rute, jemput) tetap di tangan manusia (operator BPBD atau perangkat desa).
 
+**Pembeda utama (v1.2):** kebanyakan aplikasi berhenti di menyampaikan kabar (satu arah). Gethok Tular juga **mengabsen pelaksanaannya** (F27 Absen Evakuasi): saat rekomendasi PVMBG memperluas zona, sistem langsung tahu dusun, KK, warga rentan, dan pengungsian mana yang sekarang di dalam zona, lalu memantau berapa persen yang sudah aman sampai keluar Laporan Pelaksanaan Rekomendasi. Ini menjawab pertanyaan yang belum terjawab hari ini: *rekomendasi PVMBG sampai dan dijalankan atau tidak?*
+
 **Kalimat jualan untuk juri:**
-> "Satu panggilan API MAGMA, ribuan warga tahu, bahkan saat sinyal mati. Lalu sistem yang sama menuntun evakuasi, menjemput yang rentan lebih dulu, dan belajar dari setiap kejadian."
+> "Satu panggilan API MAGMA, ribuan warga tahu, bahkan saat sinyal mati. Lalu sistem yang sama menuntun evakuasi, menjemput yang rentan lebih dulu, dan mengabsen sampai semua warga di zona tercatat aman."
 
 ---
 
@@ -80,6 +82,7 @@ Informasi MAGMA (status gunung api, laporan aktivitas, VONA, gempa, gerakan tana
 | M8 | Desa tidak tahu titik macet evakuasi sebelum kejadian | Gladi fisik mahal dan jarang | Pra-bencana |
 | M9 | Kebutuhan logistik pengungsian ditebak, bukan dihitung | Data pengungsi tidak terstruktur | Pasca |
 | M10 | Pelajaran dari satu kejadian tidak masuk ke perencanaan berikutnya | Tidak ada data linimasa evakuasi | Siklus |
+| M11 | Saat rekomendasi PVMBG memperluas zona, tidak ada yang tahu siapa saja yang sekarang harus pergi dan berapa yang sudah aman; pelaksanaan rekomendasi tidak terukur | Lewotobi Laki-laki Nov 2024: radius 7 km lalu ditambah sektoral 8 km dalam 4 hari, 13.240 jiwa terdampak. Marapi Des 2023: rekomendasi radius 3 km sudah ada tetapi tidak tercantum di SOP pendakian (temuan Ombudsman). **Jangan** membingkai sebagai kesalahan status PVMBG | Darurat |
 
 ---
 
@@ -92,6 +95,7 @@ Informasi MAGMA (status gunung api, laporan aktivitas, VONA, gempa, gerakan tana
 - **T4.** Membantu operator mengatur evakuasi: rute yang menghindari zona bahaya, urutan jemput kelompok rentan, dan pemerataan pengungsian.
 - **T5.** Memberi gambaran kebutuhan pemulihan dari data check-in.
 - **T6.** Lolos 100% kepatuhan aturan teknis dan keamanan lomba.
+- **T7.** Membuat pelaksanaan rekomendasi PVMBG terukur: saat zona berubah, langsung tahu siapa yang harus pergi dan berapa persen yang sudah aman per dusun.
 
 ### 3.2 Non-tujuan (tegas tidak dikerjakan)
 - ❌ Memprediksi erupsi, gempa, atau perubahan status gunung.
@@ -110,6 +114,8 @@ Informasi MAGMA (status gunung api, laporan aktivitas, VONA, gempa, gerakan tana
 | Pemakaian kuota API MAGMA per hari | ≤ 3.500 dari 5.000 (≤ 70%) |
 | Rute dihitung ulang setelah jalan ditandai putus | ≤ 5 detik |
 | Rencana jemput untuk 20 warga rentan dan 3 kendaraan | ≤ 10 detik |
+| Daftar dusun/KK/warga rentan terdampak muncul setelah zona disetujui | ≤ 5 detik |
+| Progres dusun di dashboard naik setelah check-in | ≤ 5 detik |
 | Layar yang menampilkan data bencana tanpa atribusi | 0 |
 | Secret/token di riwayat Git | 0 (dicek gitleaks) |
 | Temuan kerentanan kritis di `pip-audit` / `npm audit` | 0 |
@@ -205,6 +211,7 @@ Sumber: Peraturan & Ketentuan, Ketentuan Teknis & Keamanan, pengumuman panitia d
 | F07 | Rute evakuasi dinamis menghindari zona + jalan putus | Darurat | **P0** | Faris |
 | F08 | Pengungsian: kapasitas, check-in QR, okupansi waktu nyata, pengarahan ke pengungsian longgar | Darurat | **P0** | Faris (API), William (UI) |
 | F09 | Jemput prioritas kelompok rentan (VRP) | Darurat | **P0** | Faris |
+| F27 | **Absen Evakuasi**: siapa yang harus pergi saat zona berubah, progres aman per dusun, Laporan Pelaksanaan Rekomendasi | Darurat/Pasca | **P0** | Samuel (API), William (UI) — *usulan, konfirmasi di stand-up* |
 | F10 | Dashboard operator BPBD | Semua | **P0** | William |
 | F11 | Autentikasi & peran (JWT, RBAC) | Fondasi | **P0** | Samuel |
 | F12 | Mode Simulasi berwatermark untuk demo | Demo | **P0** | Samuel (API), William (watermark) |
@@ -216,7 +223,7 @@ Sumber: Peraturan & Ketentuan, Ketentuan Teknis & Keamanan, pengumuman panitia d
 | F18 | Arah abu dari VONA (panah + teks verbatim) | Peringatan | **P1** | William |
 | F19 | Cari keluarga (dengan persetujuan) | Darurat | **P1** | Faris (API), William (UI) |
 | F20 | Pulih: kebutuhan logistik per pengungsian dari komposisi pengungsi | Pasca | **P1** | Samuel |
-| F21 | Laporan evaluasi otomatis (linimasa kejadian) | Siklus | **P1** | Samuel |
+| F21 | ~~Laporan evaluasi otomatis~~ → dilebur ke F27 (Laporan Pelaksanaan Rekomendasi) | Siklus | – | – |
 | F22 | Gladi Digital: simulasi evakuasi berbasis agen | Pra | **P2** | Faris |
 | F23 | Mata Kedua: time-lapse CCTV + penanda perubahan visual (khusus pengamat) | Siklus | **P2** | Samuel |
 | F24 | Laporan kerusakan dengan saran kategori dari OpenCLIP | Pasca | **P2** | Faris |
@@ -426,6 +433,56 @@ Format: *cerita pengguna → perilaku → kriteria penerimaan (AC)*.
 - [ ] Warga prioritas 3 rata-rata dijemput lebih awal dari prioritas 1 (uji pada data contoh).
 - [ ] Data nama tidak muncul di endpoint publik.
 
+### F27 — Absen Evakuasi (P0, Samuel API + William UI) — *baru di v1.2*
+**Cerita:** Sebagai operator BPBD atau perangkat desa, saat PVMBG memperluas rekomendasi, saya langsung tahu siapa yang sekarang harus pergi, siapa yang sudah aman, dan siapa yang masih tertinggal, supaya petugas dikirim ke tempat yang tepat dan pelaksanaan rekomendasi bisa dilaporkan.
+
+**Kenapa:** rencana sebelumnya sudah mencatat yang *datang* (check-in F08, jemput F09) dan sudah mendeteksi radius berubah (F06), tetapi tidak tahu *siapa yang seharusnya pergi*. Tanpa itu tidak ada angka "berapa persen sudah aman", perluasan zona tidak memunculkan daftar warga baru, dan pengungsian yang ikut masuk zona tidak diperingatkan. Analogi: absen saat latihan kebakaran, yaitu daftar satu kelas dibandingkan dengan yang sudah sampai di lapangan. Laporan akhirnya bisa diteruskan BPBD ke PVMBG sebagai umpan balik pelaksanaan rekomendasi.
+
+**Perilaku:**
+1. **Episode.** Setiap kali kumpulan zona aktif sebuah gunung berubah (zona kerja `disetujui`/`ditolak`/`kedaluwarsa`, atau poligon `ga_rek` berubah saat cache diperbarui), backend membuat baris `evac_episodes` baru: gabungan geometri zona aktif, label zona (F06), teks rekomendasi verbatim + waktu terbit sumber, dan tautan ke episode sebelumnya. Zona `draf` tidak memicu apa pun.
+2. **Siapa yang harus pergi.** KK (`households`) yang titiknya di dalam geometri episode, dikelompokkan per desa/dusun. KK yang ada di episode ini tetapi tidak di episode sebelumnya ditandai **baru masuk zona**.
+3. **Status KK** dihitung saat dibaca (query PostGIS), tanpa tabel status terpisah:
+
+   | Status | Aturan |
+   |---|---|
+   | `aman` | Punya check-in aktif (F08) di pengungsian **di luar** zona episode |
+   | `mandiri` | Ditandai petugas `desa`/`bpbd` mengungsi mandiri (ke kerabat di luar zona) |
+   | `perlu_pindah` | Check-in aktif di pengungsian yang **di dalam** zona episode |
+   | `belum` | Selain itu |
+
+   Warga rentan (F09) yang belum dijemput ditampilkan di bawah KK `belum`, prioritas tertinggi di atas.
+4. **Pengungsian di dalam zona** ditandai "harus dikosongkan" beserta jumlah pengungsi yang masih check-in di sana.
+5. **Progres per dusun** = (KK `aman` + `mandiri`) / KK di zona. Ditampilkan juga dalam jumlah jiwa.
+6. **Layar** (panel di dashboard F10 + halaman `/ops/absen`):
+   ```
+   Rekomendasi berubah: radius 5 km → 7 km   (MAGMA Indonesia, PVMBG · VAR 13/12 09.00 WIB)
+   Sekarang di zona: 3 dusun · 420 KK · 37 warga rentan · 1 pengungsian harus dikosongkan
+
+   Dusun A  ████████░░  80%   12 KK belum aman · 3 lansia belum dijemput
+   Dusun B  █████░░░░░  52%   30 KK belum aman · 5 lansia belum dijemput
+   Dusun C  ██████████ 100%   selesai 11.42
+   ```
+   Klik dusun → daftar KK `belum`/`perlu_pindah` (nama hanya untuk peran `desa`/`bpbd`) + tombol "Tandai mengungsi mandiri". Diperbarui tanpa reload (polling backend kita tiap 5 detik).
+7. **Laporan Pelaksanaan Rekomendasi** (menggantikan F21), ekspor Markdown dan cetak PDF dari peramban:
+   - Teks rekomendasi verbatim, sumber "MAGMA Indonesia, PVMBG", waktu terbit, label zona.
+   - Waktu mulai episode dan waktu mencapai 50%, 90%, 100% KK aman (dari `checkins.checked_in_at` dan `households.self_evacuated_at`).
+   - Per dusun: KK, jiwa, persen aman, waktu selesai.
+   - Warga rentan: total, sudah dijemput, waktu jemput terakhir.
+   - Pengungsian yang dikosongkan dan kapan.
+   - Linimasa kabar (dari F21 lama): alert terbit → push terkirim → ACK kentongan (kalau F13 jadi).
+   - Sisa yang belum aman: **jumlah saja**, tanpa nama.
+8. **Label wajib:** "Angka ini dihitung Gethok Tular dari data check-in dan laporan petugas, bukan data resmi PVMBG." + `<SourceBadge>` untuk teks rekomendasi. Saat simulasi aktif: watermark F12 dan episode berflag `simulated`.
+9. **Data demo:** seed sintetis wilayah demo berisi minimal 5 dusun di jarak 3–9 km dari puncak, sehingga skenario simulasi "radius 5 km → 7 km" menambah 2–3 dusun dan ada 1 pengungsian yang ikut masuk zona.
+
+**AC:**
+- [ ] Menyetujui zona kerja 7 km pada skenario simulasi menghasilkan jumlah dusun, KK, warga rentan, dan pengungsian yang sama dengan hitungan manual dari seed (uji otomatis).
+- [ ] KK "baru masuk zona" benar terhadap episode sebelumnya (5 km).
+- [ ] Check-in KK di pengungsian luar zona menaikkan persen dusunnya di dashboard ≤ 5 detik.
+- [ ] Pengungsian di dalam zona baru ditandai "harus dikosongkan" dan KK di sana berstatus `perlu_pindah`.
+- [ ] Zona `draf` tidak mengubah hitungan.
+- [ ] Laporan memuat teks rekomendasi verbatim, sumber, waktu terbit, waktu capai 50/90/100%, dan label bukan data resmi; tidak memuat nama warga.
+- [ ] Endpoint F27 tanpa token → 401, peran lain → 403; operator hanya melihat wilayah dalam `region_scope`-nya.
+
 ### F10 — Dashboard operator BPBD (P0, William)
 **Isi layar (desktop-first, tetap responsif):**
 1. Kartu ringkas: gunung di wilayah dengan level ≥ II, jumlah alert 24 jam, pengungsi terdaftar, warga rentan belum terjemput, node mesh online.
@@ -433,7 +490,8 @@ Format: *cerita pengguna → perilaku → kriteria penerimaan (AC)*.
 3. Panel alert terbaru (verbatim + atribusi) dengan tombol "Umumkan ke kentongan" (F13) dan "Naskah pengumuman" (F17).
 4. Panel zona: daftar draf menunggu persetujuan, tombol setujui/tolak.
 5. Panel jemput (F09) dan okupansi (F08).
-6. Indikator kuota API dan status sistem (`ok` / `degraded` / `stale`).
+6. **Panel Absen Evakuasi (F27):** ringkasan perubahan zona, progres per dusun, pengungsian yang harus dikosongkan, tombol Laporan Pelaksanaan.
+7. Indikator kuota API dan status sistem (`ok` / `degraded` / `stale`).
 
 **AC:**
 - [ ] Semua data diperbarui tanpa reload (SSE atau polling backend kita ≥ 5 detik).
@@ -547,6 +605,8 @@ GT|A1F3|MERAPI L3|Radius 3km dr puncak, sektor S-BD 5km|10/12 12:00|MAGMA-PVMBG 
 - Label: "Perkiraan kebutuhan berdasarkan rasio standar yang dapat diubah BPBD."
 
 ### F21 — Laporan evaluasi otomatis (P1, Samuel)
+> **v1.2:** dilebur ke F27. Linimasa di bawah menjadi bagian Laporan Pelaksanaan Rekomendasi; tidak dikerjakan terpisah.
+
 - Untuk satu kejadian (rentang waktu), susun linimasa: alert terbit → push terkirim (jumlah topik) → konfirmasi kentongan → ACK node → laporan balik → check-in pertama/terakhir per pengungsian → semua rentan terjemput.
 - Metrik: median waktu alert → ACK, waktu evakuasi selesai per desa, titik jalan putus.
 - Ekspor Markdown/PDF dari dashboard.
@@ -784,7 +844,9 @@ shelters(id uuid pk, name text, region_id text fk, geom geometry(Point,4326), ca
          facilities jsonb, is_assembly_point boolean default false)
 
 households(id uuid pk, qr_code text unique /* acak, bukan NIK */, head_name_enc bytea, region_id text fk,
-           geom geometry(Point,4326) /* sintetis */, members int, searchable boolean default false)
+           desa text, dusun text /* sintetis, untuk F27 */,
+           geom geometry(Point,4326) /* sintetis */, members int, searchable boolean default false,
+           self_evacuated_at timestamptz null /* F27: ditandai mengungsi mandiri */)
 
 vulnerable_persons(id uuid pk, household_id uuid fk, name_enc bytea, category text check
                    (category in ('lansia','disabilitas','ibu_hamil','balita','sakit')), priority int,
@@ -796,6 +858,12 @@ checkins(id uuid pk, household_id uuid fk, shelter_id uuid fk, people int, compo
 vehicles(id uuid pk, name text, region_id text, geom geometry(Point,4326), seats int, wheelchair boolean, status text)
 
 pickup_plans(id uuid pk, created_at timestamptz, created_by uuid, solver_ms int, plan jsonb)
+
+-- Absen Evakuasi (F27). Status KK dihitung saat dibaca dari households + checkins + shelters.
+evac_episodes(id uuid pk, volcano_code text, geom geometry(MultiPolygon,4326) /* gabungan zona aktif */,
+              zone_ids uuid[], zone_label text, recommendation_text text /* verbatim */, source_alert_id uuid null,
+              source_issued_at timestamptz, prev_episode_id uuid null, started_at timestamptz,
+              closed_at timestamptz null, simulated boolean default false)
 
 -- Mesh
 mesh_nodes(id text pk /* id Meshtastic */, name text, region_id text, geom geometry(Point,4326),
@@ -871,11 +939,15 @@ Error: `{"error": {"code": "string", "message": "string"}}` dengan status HTTP y
 | `POST /api/ops/checkins` · `POST /api/ops/checkins/{id}/checkout` | posko, bpbd | F08 |
 | `GET /api/ops/vulnerable?region_id=` · `POST /api/ops/vulnerable` | desa, bpbd | F09 |
 | `POST /api/ops/pickups/plan` · `POST /api/ops/pickups/{person_id}/done` | desa, bpbd | F09 |
+| `GET /api/ops/evac-progress?volcano_code=` | desa, bpbd, admin | F27: episode aktif, ringkasan, progres per dusun, pengungsian harus dikosongkan |
+| `GET /api/ops/evac-progress/{episode_id}/households?dusun=&status=` | desa, bpbd | F27: daftar KK (nama hanya untuk peran ini) |
+| `POST /api/ops/households/{id}/self-evacuated` | desa, bpbd | F27: tandai mengungsi mandiri |
+| `GET /api/ops/evac-progress/{episode_id}/report.md` | bpbd, admin | F27: Laporan Pelaksanaan Rekomendasi |
 | `POST /api/ops/announce` body `{alert_id, node_group, confirm: true}` | desa, bpbd | F13 |
 | `GET /api/ops/mesh/nodes` · `GET /api/ops/mesh/reports` | desa, bpbd | F13/F14 |
 | `GET /api/ops/announcement-script?alert_id=&region_id=` | desa, bpbd | F17 |
 | `GET /api/ops/recovery/needs?shelter_id=` | bpbd | F20 |
-| `GET /api/ops/reports/evaluation?from=&to=` | bpbd | F21 |
+| ~~`GET /api/ops/reports/evaluation`~~ | – | F21, dilebur ke laporan F27 |
 | `POST /api/ops/simulation` body `{enabled, scenario}` | admin | F12 |
 | `GET /api/ops/visual/{camera_id}/timelapse` | pengamat, admin | F23 |
 
@@ -1010,8 +1082,8 @@ Pembagian dibuat supaya **tiga orang bisa bekerja paralel tanpa saling menunggu*
 | GitHub | `@ayamedayoo` | `@williamorln` | `@Ambaturizz` |
 | Peran | Platform, data MAGMA, keamanan, submission | Frontend, UX, peta, video | Evakuasi, optimasi, IoT |
 | Folder milik | `backend/app/{core,magma,alerts,auth,recovery}`, `infra/`, `docs/` | `frontend/` | `backend/app/{evac,mesh}`, `iot/` |
-| Fitur P0 | F01, F04, F05, F11, F12 (API), F02/F03 (API) | F02, F03, F10, F12 (watermark), F26, UI F06, UI F08 | F06 (logika), F07, F08 (API), F09 |
-| Fitur P1 | F15 (API), F16, F17, F20, F21 | F15 (UI), F17 (UI), F18, F19 (UI) | F13, F14, F19 (API) |
+| Fitur P0 | F01, F04, F05, F11, F12 (API), F02/F03 (API), **F27 (API)** | F02, F03, F10, F12 (watermark), F26, UI F06, UI F08, **UI F27** | F06 (logika), F07, F08 (API), F09 |
+| Fitur P1 | F15 (API), F16, F17, F20 | F15 (UI), F17 (UI), F18, F19 (UI) | F13, F14, F19 (API) |
 | Fitur P2 | F23 | Audio naskah (UI) | F22, F24, F25 |
 | Tanggung jawab tambahan | Satu-satunya pemegang kredensial MAGMA; deploy staging HTTPS; review PR backend Faris; komunikasi panitia; dokumen submission | Komponen `SourceBadge` & watermark wajib dipakai di semua halaman; screenshot semua halaman untuk cek atribusi; **video demo** | Beli/siapkan perangkat Jumat pagi; dokumentasi wiring & frekuensi; review PR backend Samuel |
 | Reviewer PR-nya | Faris | Samuel | Samuel |
@@ -1107,7 +1179,7 @@ Pembagian dibuat supaya **tiga orang bisa bekerja paralel tanpa saling menunggu*
 ### 18.1 Pengujian
 | Jenis | Alat | Cakupan minimum |
 |---|---|---|
-| Unit backend | pytest | Token & kuota (F01), pencocok (F04), parser zona (F06), VRP kecil (F09), signer & log (F15), format pesan mesh (F13) |
+| Unit backend | pytest | Token & kuota (F01), pencocok (F04), parser zona (F06), VRP kecil (F09), status KK & selisih zona (F27), signer & log (F15), format pesan mesh (F13) |
 | API | pytest + httpx TestClient | 401/403 untuk semua `/api/ops/*`; amplop `attribution` ada di semua respons data bencana |
 | Frontend | Vitest + Testing Library | `SourceBadge` (stale vs segar), watermark simulasi |
 | Kepatuhan | Skrip `scripts/check_attribution.py` | Membandingkan level di fixture vs respons `/api/public/volcanoes` |
@@ -1135,11 +1207,11 @@ Pembagian dibuat supaya **tiga orang bisa bekerja paralel tanpa saling menunggu*
 | 0:30–1:00 | Data **resmi** hari ini: peta status gunung dari MAGMA, atribusi jelas; warga cek lokasinya | F02, F03 |
 | 1:00–1:20 | **Aktifkan Mode Simulasi** (watermark merah terlihat): skenario status naik + VAR baru dengan rekomendasi radius | F12 |
 | 1:20–1:50 | HP warga di kecamatan demo menerima push; HP kecamatan lain tidak | F04, F05 |
-| 1:50–2:20 | Operator melihat saran zona radius, menyetujuinya; menekan "Umumkan ke kentongan" → konfirmasi → **node fisik berbunyi** walau WiFi HP dimatikan | F06, F13 |
+| 1:50–2:20 | Operator melihat saran zona radius, menyetujuinya → **Absen Evakuasi langsung menampilkan dusun, KK, warga rentan, dan pengungsian yang harus dikosongkan**; menekan "Umumkan ke kentongan" → konfirmasi → **node fisik berbunyi** walau WiFi HP dimatikan | F06, F27, F13 |
 | 2:20–2:40 | Warga menerima forward palsu di WhatsApp → `/cek` → ❌; pesan asli → ✅ | F15 |
 | 2:40–3:20 | Warga melihat rute ke pengungsian; operator menandai jembatan putus (atau node melapor) → rute berubah | F07, F14 |
-| 3:20–3:50 | Jemput prioritas: 3 kendaraan, urutan otomatis; check-in QR di posko; pengungsian A penuh → arahkan ke B | F08, F09 |
-| 3:50–4:20 | Pasca: kebutuhan logistik per pengungsian; laporan evaluasi linimasa | F20, F21 |
+| 3:20–3:50 | Jemput prioritas: 3 kendaraan, urutan otomatis; check-in QR di posko → **progres dusun di Absen Evakuasi naik**; pengungsian A penuh → arahkan ke B | F08, F09, F27 |
+| 3:50–4:20 | **Laporan Pelaksanaan Rekomendasi**: "rekomendasi radius 7 km dijalankan 94% dalam 3 jam 20 menit" + linimasa dari kabar terbit sampai warga terakhir aman; kebutuhan logistik kalau F20 jadi | F27, F20 |
 | 4:20–4:50 | Penutup: semua open source, siklus tertutup, siap diadopsi PVMBG/BPBD; matikan simulasi | – |
 
 **Aturan video:** watermark simulasi harus terlihat setiap kali data simulasi tampil; tidak ada logo instansi; sebut "sumber MAGMA Indonesia, PVMBG" saat menampilkan data resmi.
@@ -1181,6 +1253,7 @@ Pembagian dibuat supaya **tiga orang bisa bekerja paralel tanpa saling menunggu*
 | K10 | Salah satu anggota berhalangan | Rendah | Tinggi | Issue jelas + PRD; reviewer silang tahu kode rekannya | Samuel |
 | K11 | Deploy HTTPS gagal di hari terakhir | Sedang | Sedang | Deploy staging sejak Jumat malam | Samuel |
 | K12 | Status di aplikasi berbeda dengan MAGMA saat dicek juri | Rendah | **Tidak memenuhi syarat** | Tampilkan verbatim, tanda stale, test perbandingan | Samuel |
+| K14 | F27 bergantung pada zona (F06) dan check-in (F08); kalau salah satu telat, adegan inti demo hilang | Sedang | Tinggi | Endpoint F27 dibuat lebih dulu di atas data seed (zona 5 km & 7 km + check-in contoh), lalu disambungkan ke F06/F08 asli begitu siap | Samuel |
 
 ---
 
@@ -1265,6 +1338,8 @@ GET  /api/public/cap/feed
 | Check-in/out | ✔ | ✔ | | ✔ | | |
 | Lihat & kelola warga rentan (wilayahnya) | ✔ | ✔ | ✔ | | | |
 | Rencana jemput | ✔ | ✔ | ✔ | | | |
+| Lihat Absen Evakuasi (wilayahnya), tandai mengungsi mandiri | ✔ | ✔ | ✔ | | | |
+| Laporan Pelaksanaan Rekomendasi | ✔ | ✔ | | | | |
 | Umumkan ke kentongan | ✔ | ✔ | ✔ | | | |
 | Kebutuhan logistik, laporan evaluasi | ✔ | ✔ | | | | |
 | Mode simulasi, kuota, akun | ✔ | | | | | |
