@@ -7,7 +7,13 @@ import {
   Route as RouteIcon,
   type LucideIcon,
 } from 'lucide-react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import {
+  Link,
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+} from 'react-router'
 import { Brand } from '../components/Brand'
 import { MockBanner } from '../components/MockBanner'
 
@@ -45,11 +51,21 @@ export default function PublicLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <ScrollRestoration />
       <MockBanner />
-      <header className="sticky top-0 z-30 border-b border-garis bg-kertas">
+      <a
+        className="sr-only focus:not-sr-only focus:bg-kertas focus:p-3"
+        href="#isi"
+      >
+        Lewati navigasi
+      </a>
+      <header className="public-header sticky top-0 z-30 border-b">
         <div className="flex h-14 items-center gap-6 px-4 lg:px-6">
-          <Brand />
-          <nav aria-label="Navigasi utama" className="hidden lg:block">
+          <Brand inverse />
+          <nav
+            aria-label="Navigasi utama"
+            className="public-nav hidden lg:block"
+          >
             <ul className="flex items-center gap-1">
               {NAV.map((item) => (
                 <li key={item.to}>
@@ -57,10 +73,10 @@ export default function PublicLayout() {
                     to={item.to}
                     end={item.end}
                     className={({ isActive }) =>
-                      `rounded-kontrol px-3 py-2 text-[15px] transition-colors duration-150 ${
+                      `nav-option rounded-kontrol px-3 py-2 text-[14px] ${
                         activeFor(item, isActive)
-                          ? 'bg-nila-muda font-semibold text-nila-tua'
-                          : 'text-batu hover:bg-abu hover:text-basal'
+                          ? 'bg-kertas/12 font-extrabold text-kertas'
+                          : 'text-navy-300 hover:bg-kertas/10 hover:text-kertas'
                       }`
                     }
                   >
@@ -72,7 +88,7 @@ export default function PublicLayout() {
           </nav>
           <Link
             to="/masuk"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-kontrol px-3 py-2 text-[15px] text-batu hover:bg-abu hover:text-basal"
+            className="public-login nav-option inline-flex ml-auto gap-1.5 rounded-kontrol px-3 py-2 text-[13px]"
           >
             <LogIn className="size-4" aria-hidden="true" />
             Masuk petugas
@@ -80,11 +96,11 @@ export default function PublicLayout() {
         </div>
       </header>
 
-      <main id="isi" className="flex-1 pb-20 lg:pb-0">
+      <main id="isi" className="flex-1">
         <Outlet />
       </main>
 
-      <footer className="border-t border-garis bg-abu-2 pb-20 lg:pb-0">
+      <footer className="public-footer border-t border-garis bg-abu-2 pb-20 lg:pb-0">
         <div className="space-y-2 px-4 py-6 text-[13px] leading-relaxed text-batu lg:px-6">
           <p>
             Gethok Tular · Sumber MAGMA Indonesia, PVMBG · Bukan kanal
@@ -93,12 +109,20 @@ export default function PublicLayout() {
           <p className="text-xs">
             Peta © OpenStreetMap contributors, OpenMapTiles.
           </p>
+          <div className="flex flex-wrap gap-x-5">
+            <Link className="nav-option inline-flex font-bold" to="/cek">
+              Cek keaslian pesan
+            </Link>
+            <Link className="nav-option inline-flex font-bold" to="/keluarga">
+              Cari keluarga
+            </Link>
+          </div>
         </div>
       </footer>
 
       <nav
         aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-kertas pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-kertas pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {NAV.map((item) => {
@@ -109,7 +133,7 @@ export default function PublicLayout() {
                   to={to}
                   end={end}
                   className={({ isActive }) =>
-                    `flex flex-col items-center gap-0.5 py-2 text-[12px] ${activeFor(item, isActive) ? 'font-semibold text-nila-tua' : 'text-batu'}`
+                    `nav-option flex flex-col items-center justify-center gap-0.5 py-2 text-[11.5px] ${activeFor(item, isActive) ? 'font-extrabold text-navy' : 'text-batu'}`
                   }
                 >
                   {({ isActive }) => (

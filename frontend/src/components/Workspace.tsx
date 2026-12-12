@@ -1,5 +1,25 @@
 import type { ReactNode } from 'react'
-import { House, LoaderCircle, TriangleAlert } from 'lucide-react'
+import {
+  Activity,
+  Bell,
+  Boxes,
+  ClipboardCheck,
+  CloudOff,
+  FlaskConical,
+  House,
+  LayoutDashboard,
+  LoaderCircle,
+  LocateFixed,
+  MapPinned,
+  Radio,
+  Route,
+  ShieldCheck,
+  Tent,
+  Truck,
+  Users,
+  Info,
+  type LucideIcon,
+} from 'lucide-react'
 import { Link } from 'react-router'
 import { SourceBadge } from './SourceBadge'
 import type { Attribution } from '../api/types'
@@ -15,18 +35,39 @@ export function Screen({
   children: ReactNode
   action?: ReactNode
 }) {
+  const icons: Record<string, LucideIcon> = {
+    'Cek lokasi saya': LocateFixed,
+    'Kabar kebencanaan': Activity,
+    'Detail kabar': Activity,
+    'Rute evakuasi': Route,
+    'Langganan kabar': Bell,
+    'Cek keaslian pesan': ShieldCheck,
+    'Cari keluarga': Users,
+    'Ringkasan wilayah': LayoutDashboard,
+    'Zona bahaya': MapPinned,
+    'Absen evakuasi': ClipboardCheck,
+    'Posko pengungsian': Tent,
+    'Kentongan desa': Radio,
+    'Jemput prioritas': Truck,
+    'Kebutuhan logistik': Boxes,
+    'Mode simulasi': FlaskConical,
+  }
+  const Icon = icons[title] ?? MapPinned
   return (
     <div className="workspace">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {title}
-          </h1>
-          {subtitle && <p className="mt-1 text-sm text-batu">{subtitle}</p>}
+      <header className="workspace-header">
+        <div className="workspace-heading">
+          <span className="workspace-symbol">
+            <Icon aria-hidden="true" />
+          </span>
+          <div>
+            <h1>{title}</h1>
+            {subtitle && <p>{subtitle}</p>}
+          </div>
         </div>
         {action}
       </header>
-      {children}
+      <div className="workspace-body">{children}</div>
     </div>
   )
 }
@@ -49,7 +90,7 @@ export function Panel({
 export function Notice({ children }: { children: ReactNode }) {
   return (
     <p role="status" className="notice">
-      <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>
   )
@@ -67,28 +108,43 @@ export function DataState({
 }) {
   if (pending)
     return (
-      <p role="status" className="flex items-center gap-2 py-8 text-batu">
+      <div role="status" className="loading-state">
         <LoaderCircle className="size-4 animate-spin" />
-        Memuat data…
-      </p>
+        <span>Memuat data…</span>
+        <div className="loading-lines" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
     )
   if (error)
     return (
-      <Notice>
-        {error.message}{' '}
-        <button className="underline" onClick={() => window.location.reload()}>
+      <section className="empty-state" role="alert">
+        <span className="empty-state-icon">
+          <CloudOff aria-hidden="true" />
+        </span>
+        <h2>Gagal memuat data</h2>
+        <p>{error.message}</p>
+        <button
+          className="btn-secondary"
+          onClick={() => window.location.reload()}
+        >
           Coba lagi
         </button>
-      </Notice>
+      </section>
     )
   if (empty)
     return (
-      <Panel>
-        <p>Belum ada episode evakuasi aktif.</p>
+      <section className="empty-state">
+        <span className="empty-state-icon">
+          <ClipboardCheck aria-hidden="true" />
+        </span>
+        <h2>Belum ada episode evakuasi aktif.</h2>
         <Link className="btn mt-4" to="/ops/simulasi">
           Buka mode simulasi
         </Link>
-      </Panel>
+      </section>
     )
   return children
 }
@@ -135,7 +191,7 @@ export function Percent({ safe, total }: { safe: number; total: number }) {
 }
 export function Metric({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-panel border border-garis bg-kertas p-4">
+    <div className="metric-card">
       <p className="text-xs text-batu">{label}</p>
       <p className="tabular mt-1 text-3xl font-extrabold">{value}</p>
     </div>
@@ -156,5 +212,38 @@ export function Occupancy({
       <House className="size-4" aria-hidden="true" />
       {occupied}/{capacity} · {Math.round(percent)}%
     </span>
+  )
+}
+
+export function ShelterLoad({
+  name,
+  occupied,
+  capacity,
+  inZone = false,
+}: {
+  name: string
+  occupied: number
+  capacity: number
+  inZone?: boolean
+}) {
+  const percent = capacity > 0 ? (occupied / capacity) * 100 : 0
+  return (
+    <article className="shelter-load">
+      <header>
+        <strong>{name}</strong>
+        <Occupancy occupied={occupied} capacity={capacity} />
+      </header>
+      <div
+        className={`shelter-load-track ${percent > 90 ? 'load-full' : percent >= 70 ? 'load-busy' : 'load-free'}`}
+        role="img"
+        aria-label={`${name}, ${occupied} dari ${capacity} tempat terisi`}
+      >
+        <span style={{ width: `${Math.min(100, Math.max(0, percent))}%` }} />
+      </div>
+      <p>
+        {occupied} / {capacity} tempat terisi
+        {inZone && <b>Harus dikosongkan</b>}
+      </p>
+    </article>
   )
 }

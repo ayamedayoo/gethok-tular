@@ -231,7 +231,8 @@ export function MapView({
     const old = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setExpanded(false)
+      if (event.key === 'Escape' && !document.querySelector('[role="dialog"]'))
+        setExpanded(false)
     }
     window.addEventListener('keydown', escape)
     map?.resize()

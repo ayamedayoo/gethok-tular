@@ -33,18 +33,22 @@ export function MockBanner() {
           <strong className="font-semibold">Data contoh</strong> · latihan
         </p>
         <details className="relative ml-auto">
-          <summary className="cursor-pointer py-1 text-xs">
+          <summary className="flex min-h-11 cursor-pointer items-center py-1 text-xs">
             Pengaturan latihan
           </summary>
           <div className="absolute right-0 top-full z-[70] grid min-w-44 gap-3 rounded-xl border border-garis bg-white p-4 shadow-apung">
             <button
               type="button"
               onClick={toggleStale}
-              className="text-left text-xs"
+              className="min-h-11 text-left text-xs"
             >
               {stale ? 'Kembalikan data segar' : 'Uji data kedaluwarsa'}
             </button>
-            <button type="button" onClick={reset} className="text-left text-xs">
+            <button
+              type="button"
+              onClick={reset}
+              className="min-h-11 text-left text-xs"
+            >
               Atur ulang
             </button>
           </div>

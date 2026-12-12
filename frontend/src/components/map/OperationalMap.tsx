@@ -47,7 +47,7 @@ export function OperationalMap({
           type: 'fill',
           source: id,
           paint: {
-            'fill-color': z.kind === 'official_rek' ? '#5a5f66' : '#7b3fc4',
+            'fill-color': z.kind === 'official_rek' ? '#171614' : '#7b3fc4',
             'fill-opacity': z.status === 'draf' ? 0.06 : 0.12,
           },
         },
@@ -59,7 +59,7 @@ export function OperationalMap({
           type: 'line',
           source: id,
           paint: {
-            'line-color': z.kind === 'official_rek' ? '#5a5f66' : '#7b3fc4',
+            'line-color': z.kind === 'official_rek' ? '#171614' : '#7b3fc4',
             'line-width': 2,
             'line-dasharray':
               z.status === 'draf' || z.kind === 'official_rek'
@@ -86,7 +86,7 @@ export function OperationalMap({
         id: 'op-route-line',
         source: 'op-route',
         type: 'line',
-        paint: { 'line-color': '#2c47b5', 'line-width': 5 },
+        paint: { 'line-color': '#0b1a24', 'line-width': 5 },
       })
     }
     points.forEach((p) => {

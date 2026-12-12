@@ -33,7 +33,10 @@ export function SourceBadge({
 
   if (simulated) {
     return (
-      <div role="note" className={`${frame} text-[12.5px] leading-snug text-sim ${className}`}>
+      <div
+        role="note"
+        className={`${frame} text-[12.5px] leading-snug text-sim ${className}`}
+      >
         <p className="flex items-center gap-1.5 font-semibold">
           <FlaskConical className="size-3.5 shrink-0" aria-hidden="true" />
           Skenario simulasi Gethok Tular, bukan data MAGMA
@@ -55,16 +58,28 @@ export function SourceBadge({
       {stale && (
         <p className="mb-1 flex items-center gap-1.5 font-semibold">
           <Clock3 className="size-3.5 shrink-0" aria-hidden="true" />
-          Data mungkin kedaluwarsa, terakhir diperbarui {fetched ? formatWaktu(fetched) : 'tidak diketahui'}
+          Data mungkin kedaluwarsa, terakhir diperbarui{' '}
+          {fetched ? formatWaktu(fetched) : 'tidak diketahui'}
         </p>
       )}
       <p>
-        Sumber: <span className="font-semibold text-basal">{attribution?.source ?? SOURCE_NAME}</span>
+        Sumber:{' '}
+        <span className="font-semibold text-basal">
+          {attribution?.source ?? SOURCE_NAME}
+        </span>
       </p>
       {updated && (
         <p className="tabular">
           {issuedLabel} {formatWaktu(updated)}
-          {fetched && !stale && <span> (diambil {formatRelatif(fetched)})</span>}
+          {fetched && !stale && (
+            <span> (diambil {formatRelatif(fetched)})</span>
+          )}
+        </p>
+      )}
+      {!updated && (
+        <p className="tabular">
+          {fetched ? `Diambil ${formatWaktu(fetched)}. ` : ''}Waktu terbit
+          sumber belum tersedia.
         </p>
       )}
       <p>{attribution?.disclaimer ?? DISCLAIMER}</p>

@@ -13,7 +13,7 @@ export function ProgressRing({ safe, total }: { safe: number; total: number }) {
           cy="82"
           r="70"
           fill="none"
-          stroke="#e5e9f4"
+          stroke="#e3e8ec"
           strokeWidth="10"
         />
         <circle
@@ -21,7 +21,7 @@ export function ProgressRing({ safe, total }: { safe: number; total: number }) {
           cy="82"
           r="70"
           fill="none"
-          stroke="#2c47b5"
+          stroke="#0b1a24"
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={circumference}
