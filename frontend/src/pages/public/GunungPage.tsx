@@ -14,8 +14,7 @@ import { VolcanoList } from './gunung/VolcanoList'
 import { VolcanoMap } from './gunung/VolcanoMap'
 
 /**
- * F02: status resmi gunung api. Desktop: daftar/detail di kiri, peta menempel di kanan.
- * HP: peta disisipkan di dalam alur halaman supaya teks penting tetap di atas.
+ * Susunan Peta Terang: peta sebagai kepala halaman, lalu kartu dan daftar.
  */
 export default function GunungPage() {
   const { code } = useParams()
@@ -44,11 +43,15 @@ export default function GunungPage() {
     [setParams],
   )
 
-  const select = useCallback((c: string) => navigate(`/gunung/${c}`), [navigate])
+  const select = useCallback(
+    (c: string) => navigate(`/gunung/${c}`),
+    [navigate],
+  )
 
   const volcanoes = list.data?.data ?? []
   const simulated = Boolean(list.data?.simulated)
-  const detailData = detail.data && detail.data.data.code === code ? detail.data.data : null
+  const detailData =
+    detail.data && detail.data.data.code === code ? detail.data.data : null
 
   const map = (
     <VolcanoMap
@@ -59,10 +62,10 @@ export default function GunungPage() {
       attribution={list.data?.attribution ?? null}
       simulated={simulated}
       compact={!desktop}
-      className={desktop ? 'h-full' : 'mt-6 -mx-4 h-[320px] border-y border-garis'}
+      className={'h-full'}
     />
   )
-  const mapSlot = desktop ? null : map
+  const mapSlot = null
 
   let panel
   if (code) {
@@ -73,14 +76,23 @@ export default function GunungPage() {
           attribution={detail.data?.attribution ?? null}
           simulated={Boolean(detail.data?.simulated)}
           mapSlot={mapSlot}
-          bandClassName={desktop ? '-mx-6 -mt-6 px-6 pt-5 pb-6' : '-mx-4 -mt-5 px-4 pt-4 pb-6'}
+          bandClassName={
+            desktop
+              ? '-mx-6 -mt-6 px-6 pt-5 pb-6'
+              : '-mx-4 -mt-5 px-4 pt-4 pb-6'
+          }
         />
       )
     } else if (detail.isError) {
-      const notFound = detail.error instanceof ApiError && detail.error.status === 404
+      const notFound =
+        detail.error instanceof ApiError && detail.error.status === 404
       panel = (
         <Problem
-          title={notFound ? 'Gunung tidak ditemukan' : 'Detail gunung belum bisa dimuat'}
+          title={
+            notFound
+              ? 'Gunung tidak ditemukan'
+              : 'Detail gunung belum bisa dimuat'
+          }
           body={
             notFound
               ? `Tidak ada gunung dengan kode “${code}” di daftar MAGMA Indonesia.`
@@ -93,19 +105,16 @@ export default function GunungPage() {
       panel = <Loading text="Memuat laporan gunung…" />
     }
   } else {
-    const bleed = desktop ? '-mx-6 -mt-6 px-6 pt-6 pb-6' : '-mx-4 -mt-5 px-4 pt-5 pb-6'
+    const bleed = desktop
+      ? '-mx-6 -mt-6 px-6 pt-6 pb-6'
+      : '-mx-4 -mt-5 px-4 pt-5 pb-6'
     panel = list.data ? (
       <>
-        <StatusBoard
-          className={bleed}
-          volcanoes={volcanoes}
-          updatedAt={list.data.attribution?.source_updated_at ?? null}
-          level={level}
-          onLevel={(l) => setParam('level', l ? String(l) : null)}
-        />
         <Highlights className="mt-6" volcanoes={volcanoes} />
-        {mapSlot}
-        <div className="mt-8">
+        <Link to="/lokasi" className="d-primary">
+          Cek lokasi saya
+        </Link>
+        <div className="mt-8" id="semua-gunung">
           <VolcanoList
             volcanoes={volcanoes}
             query={query}
@@ -114,15 +123,28 @@ export default function GunungPage() {
             onLevel={(l) => setParam('level', l ? String(l) : null)}
           />
         </div>
-        <SourceBadge className="mt-8" attribution={list.data.attribution} simulated={simulated} issuedLabel="Status diperbarui" />
+        <SourceBadge
+          className="mt-8"
+          attribution={list.data.attribution}
+          simulated={simulated}
+          issuedLabel="Status diperbarui"
+        />
       </>
     ) : (
       <>
         <div className={`bg-basal text-kertas ${bleed}`}>
-          <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">Status gunung api</h1>
+          <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">
+            Status gunung api
+          </h1>
           {list.isPending && (
-            <p role="status" className="mt-3 flex items-center gap-2 text-[14px] text-kertas/75">
-              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+            <p
+              role="status"
+              className="mt-3 flex items-center gap-2 text-[14px] text-kertas/75"
+            >
+              <LoaderCircle
+                className="size-4 animate-spin"
+                aria-hidden="true"
+              />
               Memuat status dari MAGMA Indonesia, PVMBG…
             </p>
           )}
@@ -140,28 +162,59 @@ export default function GunungPage() {
     )
   }
 
-  if (!desktop) return <div className="px-4 pt-5 pb-8">{panel}</div>
-
   return (
-    <div className="grid grid-cols-[minmax(400px,460px)_1fr]">
-      <div className="border-r border-garis bg-abu px-6 pt-6 pb-10">{panel}</div>
-      <div className="sticky top-[57px] h-[calc(100dvh-57px)]">{map}</div>
+    <div className={code ? 'd-page d-detail' : 'd-page'}>
+      <div className="d-map">
+        {map}
+        {!code && list.data && (
+          <div className="d-levels">
+            <StatusBoard
+              compact
+              volcanoes={volcanoes}
+              updatedAt={list.data.attribution?.source_updated_at ?? null}
+              level={level}
+              onLevel={(l) => setParam('level', l ? String(l) : null)}
+            />
+          </div>
+        )}
+      </div>
+      <section
+        aria-label={code ? 'Detail gunung' : 'Daftar gunung'}
+        className="d-content"
+        key={code}
+      >
+        {panel}
+      </section>
     </div>
   )
 }
 
 function Loading({ text }: { text: string }) {
   return (
-    <p role="status" className="flex items-center gap-2 py-6 text-[15px] text-batu">
+    <p
+      role="status"
+      className="flex items-center gap-2 py-6 text-[15px] text-batu"
+    >
       <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
       {text}
     </p>
   )
 }
 
-function Problem({ title, body, onRetry }: { title: string; body: string; onRetry?: () => void }) {
+function Problem({
+  title,
+  body,
+  onRetry,
+}: {
+  title: string
+  body: string
+  onRetry?: () => void
+}) {
   return (
-    <div role="alert" className="rounded-panel border border-garis-kuat bg-kertas p-5">
+    <div
+      role="alert"
+      className="rounded-panel border border-garis-kuat bg-kertas p-5"
+    >
       <p className="font-semibold">{title}</p>
       <p className="mt-1 text-sm text-batu">{body}</p>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -175,7 +228,10 @@ function Problem({ title, body, onRetry }: { title: string; body: string; onRetr
             Coba lagi
           </button>
         )}
-        <Link to="/" className="rounded-kontrol px-3 py-2 text-sm font-semibold text-nila hover:bg-nila-muda">
+        <Link
+          to="/"
+          className="rounded-kontrol px-3 py-2 text-sm font-semibold text-nila hover:bg-nila-muda"
+        >
           Lihat semua gunung
         </Link>
       </div>
