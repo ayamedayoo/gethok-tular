@@ -48,6 +48,9 @@ async def lifespan(app: FastAPI):
     if st.scheduler_enabled:
         from app.magma.poller import start_scheduler
         sch = start_scheduler()
+    if st.mqtt_enabled:
+        from app.mesh.service import start_listener
+        start_listener()
     yield
     if sch:
         sch.shutdown(wait=False)
