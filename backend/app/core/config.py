@@ -47,6 +47,15 @@ class Settings(BaseSettings):
     mqtt_port: int = 8883
     mqtt_username: str = ""
     mqtt_password: str = ""
+    mqtt_enabled: bool = False
+    mqtt_tls: bool = True
+    mqtt_ca_path: Path | None = None
+
+    # Modul evakuasi (F07/F09)
+    valhalla_url: str = "http://valhalla:8002"
+    valhalla_timeout_s: float = 10.0
+    valhalla_language: str = "en-US"
+    pickup_solver_seconds: int = 5
 
     # F23 Mata Kedua
     visual_dir: Path = Path("./data/frames")
