@@ -1,0 +1,6 @@
+# Hanya fixture contoh yang tercantum berikut yang boleh masuk repositori.
+!src/api/mock/data/
+src/api/mock/data/*
+!src/api/mock/data/volcanoes.ts
+!src/api/mock/data/evacuation.ts
+!src/api/mock/data/roads.json

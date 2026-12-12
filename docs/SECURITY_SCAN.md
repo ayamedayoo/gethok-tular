@@ -34,8 +34,9 @@ menangkap nilai rahasia sungguhan.
 - Klien MAGMA tidak pernah mengirim permintaan ke path di luar whitelist atau layer WMS di luar daftar resmi.
 - Data simulasi tidak pernah keluar lewat endpoint data resmi dan tidak pernah dikirim ke topik `gt-kec-*`.
 
-## Frontend — `npm audit`
-*(diisi William)*
+## Frontend — 13 Desember 2026
+
+npm audit terhadap package-lock.json menghasilkan 0 kerentanan setelah Vitest diperbarui ke 4.1.12. Pembaruan mengatasi temuan pada versi Vitest lama dan dependensi pengujian. Tidak ada temuan kritis pada dependensi frontend dalam hasil ini. Audit backend/IoT dikerjakan pemilik modul masing-masing.
 
 ## IoT — `pip-audit` mesh-gateway
 *(diisi Faris)*
