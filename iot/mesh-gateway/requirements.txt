@@ -1,0 +1,4 @@
+# Gateway Kentongan Mesh. Lisensi tiap paket: lihat docs/DEPENDENCIES.md
+paho-mqtt==2.2.0        # EPL-2.0 / EDL-1.0 (BSD-3)
+meshtastic==2.7.*       # GPL-3.0 (karena itu gateway.py berlisensi GPL-3.0-or-later)
+pypubsub>=4.0           # BSD-2 (dipasang bersama meshtastic)

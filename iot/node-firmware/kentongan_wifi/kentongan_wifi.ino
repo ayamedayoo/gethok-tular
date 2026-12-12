@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: MIT
+// Kentongan Mesh - firmware CADANGAN (ESP32 + WiFi + MQTT), dipakai bila papan LoRa belum tersedia.
+// Jalur utama tetap Meshtastic (lihat ../meshtastic/). Kontrak topik: PRD Bagian 12.
+//
+// Perangkat: ESP32 DevKit, OLED SSD1306 128x64 (I2C), buzzer aktif, relay 1 kanal (pengeras suara),
+//            tombol UMUMKAN, tombol LAPOR (tekan 1x/2x/3x = aman / butuh jemput / jalan putus).
+// Pustaka (Library Manager): PubSubClient (MIT), Adafruit SSD1306 (BSD), Adafruit GFX (BSD), ArduinoJson (MIT).
+//
+// Aturan keselamatan: pesan masuk HANYA ditampilkan + bunyi pendek. Relay pengeras suara aktif bila
+// perangkat desa menekan UMUMKAN, atau bila operator mengirim perintah bunyi (dikonfirmasi di dashboard).
+
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <PubSubClient.h>
+#include <ArduinoJson.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include "secrets.h"   // salin dari secrets.example.h; JANGAN di-commit
+
+#define PIN_BUZZER   25
+#define PIN_RELAY    26
+#define PIN_BTN_ANN  32   // UMUMKAN
+#define PIN_BTN_REP  33   // LAPOR
+#define RELAY_MS     20000UL
+#define TELEMETRY_MS 300000UL
+
+Adafruit_SSD1306 oled(128, 64, &Wire, -1);
+WiFiClientSecure net;
+PubSubClient mqtt(net);
+
+String lastText = "Menunggu kabar...";
+String lastAlertId = "";
+String lastShort = "";
+unsigned long relayUntil = 0, lastTelemetry = 0;
+int repPresses = 0; unsigned long repFirst = 0;
+
+String topic(const char* dir, const char* kind) {
+  return String("gt/v1/") + REGION_ID + "/" + dir + "/" + kind;
+}
+
+void show(const String& s) {
+  oled.clearDisplay(); oled.setTextSize(1); oled.setTextColor(SSD1306_WHITE); oled.setCursor(0, 0);
+  oled.print(s); oled.display();
+}
+
+void beepShort() {               // pola pendek: tiga ketukan
+  for (int i = 0; i < 3; i++) { digitalWrite(PIN_BUZZER, HIGH); delay(120); digitalWrite(PIN_BUZZER, LOW); delay(120); }
+}
+
+void relayOn() { digitalWrite(PIN_RELAY, HIGH); relayUntil = millis() + RELAY_MS; }
+
+void publish(const char* kind, JsonDocument& doc) {
+  doc["node_id"] = NODE_ID;
+  char buf[256]; size_t n = serializeJson(doc, buf);
+  mqtt.publish(topic("up", kind).c_str(), (const uint8_t*)buf, n, false);
+}
+
+void onMessage(char* t, byte* payload, unsigned int len) {
+  JsonDocument doc;
+  if (deserializeJson(doc, payload, len)) return;
+  String tp(t);
+  if (tp.endsWith("/down/alert")) {
+    String txt = doc["mesh_text"] | "";
+    if (txt.indexOf("bukan kanal resmi") < 0) return;     // tolak pesan tanpa atribusi
+    lastText = txt; lastAlertId = doc["alert_id"] | ""; lastShort = doc["short_code"] | "";
+    show(lastText); beepShort();
+    JsonDocument ack; ack["alert_id"] = lastAlertId; publish("ack", ack);
+  } else if (tp.endsWith("/down/sound")) {
+    const char* nid = doc["node_id"] | "";
+    if (strlen(nid) == 0 || String(nid) == NODE_ID) relayOn();
+  }
+}
+
+void sendReport(int code) {
+  JsonDocument d; d["code"] = code; d["people"] = nullptr;
+  d["raw"] = String("GTR|") + NODE_ID + "|" + code + "|";
+#ifdef NODE_LAT
+  d["lat"] = NODE_LAT; d["lng"] = NODE_LNG;
+#endif
+  publish("report", d);
+  const char* lbl[] = {"", "Aman", "Butuh jemput", "Jalan putus"};
+  show(String("Laporan terkirim:\n") + lbl[code] + "\n\n" + lastText);
+}
+
+void connect() {
+  while (WiFi.status() != WL_CONNECTED) { WiFi.begin(WIFI_SSID, WIFI_PASS); delay(3000); }
+  while (!mqtt.connected()) {
+    if (mqtt.connect(NODE_ID, MQTT_USER, MQTT_PASS)) {
+      mqtt.subscribe(topic("down", "#").c_str(), 1);
+      show("Tersambung\n" + lastText);
+    } else delay(5000);
+  }
+}
+
+void setup() {
+  pinMode(PIN_BUZZER, OUTPUT); pinMode(PIN_RELAY, OUTPUT);
+  pinMode(PIN_BTN_ANN, INPUT_PULLUP); pinMode(PIN_BTN_REP, INPUT_PULLUP);
+  Wire.begin(); oled.begin(SSD1306_SWITCHCAPVCC, 0x3C); show("Kentongan Mesh\nMAGMA-PVMBG\nbukan kanal resmi");
+  net.setCACert(MQTT_CA_PEM);     // TLS wajib
+  mqtt.setServer(MQTT_HOST, MQTT_PORT); mqtt.setCallback(onMessage); mqtt.setBufferSize(512);
+  connect();
+}
+
+void loop() {
+  if (!mqtt.connected()) connect();
+  mqtt.loop();
+  unsigned long now = millis();
+  if (relayUntil && now > relayUntil) { digitalWrite(PIN_RELAY, LOW); relayUntil = 0; }
+  if (digitalRead(PIN_BTN_ANN) == LOW) { delay(40); if (digitalRead(PIN_BTN_ANN) == LOW && lastAlertId.length()) relayOn(); while (digitalRead(PIN_BTN_ANN) == LOW) delay(10); }
+  if (digitalRead(PIN_BTN_REP) == LOW) {
+    delay(40);
+    if (digitalRead(PIN_BTN_REP) == LOW) { if (!repPresses) repFirst = now; repPresses++; while (digitalRead(PIN_BTN_REP) == LOW) delay(10); }
+  }
+  if (repPresses && now - repFirst > 1500) { sendReport(constrain(repPresses, 1, 3)); repPresses = 0; }
+  if (now - lastTelemetry > TELEMETRY_MS) {
+    lastTelemetry = now; JsonDocument d; d["battery"] = 100; publish("node", d);   // catu PLN/aki: isi dari ADC bila ada
+  }
+}
