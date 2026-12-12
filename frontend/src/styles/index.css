@@ -93,6 +93,149 @@
   overflow-wrap: anywhere;
 }
 
+/*
+ * Penanda gunung di peta: papan level kecil di atas tiang, kaki tiang tepat di puncak.
+ * Nama gunung muncul saat penanda disorot, difokus, atau dipilih.
+ */
+@layer components {
+  .gt-marker {
+    display: block;
+    padding: 0 0 9px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .gt-marker-tiang {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 2px;
+    height: 10px;
+    background: var(--color-basal);
+    border-radius: 1px;
+  }
+
+  .gt-marker-tiang::after {
+    content: "";
+    position: absolute;
+    left: -1.5px;
+    bottom: -2.5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-basal);
+    box-shadow: 0 0 0 1.5px var(--color-kertas);
+  }
+
+  .gt-marker-papan {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 3px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow:
+      0 0 0 1.5px var(--color-kertas),
+      0 2px 4px -1px rgb(31 35 40 / 0.4);
+    transition:
+      height 180ms var(--ease-keluar),
+      font-size 180ms var(--ease-keluar);
+  }
+
+  .gt-marker[data-level="1"] .gt-marker-papan {
+    height: 17px;
+    font-size: 10.5px;
+  }
+
+  .gt-marker[data-level="1"] {
+    padding-bottom: 7px;
+  }
+
+  .gt-marker[data-level="1"] .gt-marker-tiang {
+    height: 8px;
+  }
+
+  .gt-marker[data-level="1"] .gt-marker-papan { background: var(--color-level-1); color: var(--color-level-1-teks); }
+  .gt-marker[data-level="2"] .gt-marker-papan { background: var(--color-level-2); color: var(--color-level-2-teks); }
+  .gt-marker[data-level="3"] .gt-marker-papan { background: var(--color-level-3); color: var(--color-level-3-teks); }
+  .gt-marker[data-level="4"] .gt-marker-papan { background: var(--color-level-4); color: var(--color-level-4-teks); }
+
+  .gt-marker-nama {
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    font-weight: 700;
+    transition:
+      max-width 220ms var(--ease-keluar),
+      margin 220ms var(--ease-keluar),
+      opacity 120ms linear;
+  }
+
+  .gt-marker:hover,
+  .gt-marker:focus-visible {
+    z-index: 200 !important;
+  }
+
+  .gt-marker:hover .gt-marker-nama,
+  .gt-marker:focus-visible .gt-marker-nama,
+  .gt-marker[aria-current="true"] .gt-marker-nama {
+    max-width: 14rem;
+    margin-left: 6px;
+    opacity: 1;
+  }
+
+  .gt-marker[aria-current="true"] {
+    padding-bottom: 12px;
+  }
+
+  .gt-marker[aria-current="true"] .gt-marker-papan {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 15px;
+    box-shadow:
+      0 0 0 2px var(--color-kertas),
+      0 0 0 3.5px var(--color-basal),
+      0 6px 14px -4px rgb(31 35 40 / 0.45);
+  }
+
+  .gt-marker[aria-current="true"] .gt-marker-tiang {
+    height: 13px;
+  }
+
+  .gt-marker:focus-visible {
+    outline: none;
+  }
+
+  .gt-marker:focus-visible .gt-marker-papan {
+    box-shadow:
+      0 0 0 2px var(--color-kertas),
+      0 0 0 4px var(--color-nila);
+  }
+
+  /* Kontrol MapLibre mengikuti tema. */
+  .maplibregl-ctrl-group {
+    border-radius: var(--radius-kontrol) !important;
+    box-shadow: var(--shadow-apung) !important;
+  }
+
+  .maplibregl-ctrl-attrib {
+    font-family: var(--font-sans);
+    font-size: 11px;
+  }
+
+  .maplibregl-ctrl-scale {
+    font-family: var(--font-sans);
+    border-color: var(--color-batu) !important;
+    color: var(--color-batu);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

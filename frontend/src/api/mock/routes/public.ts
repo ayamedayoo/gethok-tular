@@ -1,14 +1,23 @@
 import type { Health, VolcanoDetail } from '../../types'
 import { MERAPI, VOLCANOES, recommendationFor } from '../data/volcanoes'
+import { circle } from '../geo'
 import { fail, hoursAgo, ok, plain } from '../http'
 import type { MockRoute } from '../router'
 import { getState } from '../store'
+
+const ZONE_KM: Record<string, number> = { LWK: 5 }
+const ZONE_TIM: Record<string, string> = { MER: '2023-04-25Z', LWK: '2024-01-16Z', SMR: '2023-12-04Z' }
+const ZONE_TEXT: Record<string, string> = {
+  LWK: 'Masyarakat di sekitar G. Lewotobi Laki-laki dan pengunjung/wisatawan tidak melakukan aktivitas apa pun dalam radius 5 km dari pusat erupsi G. Lewotobi Laki-laki.',
+}
 
 function detail(code: string): VolcanoDetail | null {
   const v = VOLCANOES.find((x) => x.code === code)
   if (!v) return null
   const rec = recommendationFor(v.code, v.name, v.level)
   const issued = hoursAgo(v.code === MERAPI.code ? 5 : 11)
+  // Contoh F06: zona resmi Lewotobi masih 5 km (TIM 2024) sementara VAR terbaru menyebut 6 km.
+  const zoneKm = ZONE_KM[v.code] ?? rec.radius_km
   return {
     ...v,
     var_latest: {
@@ -41,17 +50,18 @@ function detail(code: string): VolcanoDetail | null {
           }
         : null,
     official_zone:
-      rec.radius_km > 0
+      zoneKm > 0
         ? {
             NAMOBJ: v.name.toUpperCase(),
-            REKOM: rec.text,
-            RADUM: rec.radius_km * 1000,
-            TIM: '2024-01-16Z',
-            THNREK: 2024,
+            REKOM: zoneKm === rec.radius_km ? rec.text : ZONE_TEXT[v.code] ?? rec.text,
+            RADUM: zoneKm * 1000,
+            TIM: ZONE_TIM[v.code] ?? '2024-01-16Z',
+            THNREK: Number((ZONE_TIM[v.code] ?? '2024').slice(0, 4)),
             STSAPI: v.level,
           }
         : null,
-    zone_mismatch: null,
+    official_zone_geometry: zoneKm > 0 ? circle(v.lat, v.lng, zoneKm) : null,
+    zone_mismatch: zoneKm > 0 && zoneKm !== rec.radius_km ? { var_radius_km: rec.radius_km, zone_radius_km: zoneKm } : null,
     magma_url: 'https://magma.esdm.go.id',
   }
 }

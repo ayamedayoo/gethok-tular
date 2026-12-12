@@ -51,3 +51,8 @@ export function formatDurasi(detik: number) {
   if (j === 0) return `${m} menit`
   return m === 0 ? `${j} jam` : `${j} jam ${m} menit`
 }
+
+/** Tanggal penetapan zona dari properti TIM, mis. "2024-01-16Z" menjadi "16 Jan 2024". */
+export function formatTanggalZona(tim: string) {
+  return /^\d{4}-\d{2}-\d{2}/.test(tim) ? formatTanggal(`${tim.slice(0, 10)}T00:00:00Z`) : tim
+}
