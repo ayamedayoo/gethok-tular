@@ -13,6 +13,12 @@ export const LEVEL_STYLE: Record<VolcanoLevel, { fill: string; soft: string; rin
   4: { fill: 'bg-level-4 text-level-4-teks', soft: 'bg-level-4-muda', ring: 'border-level-4', hex: '#c62828' },
 }
 
+/**
+ * Nama tingkat aktivitas baku (Permen ESDM 15/2011), hanya untuk legenda dan tombol saring.
+ * Teks level tiap gunung tetap diambil verbatim dari API.
+ */
+export const LEVEL_NAME: Record<VolcanoLevel, string> = { 1: 'Normal', 2: 'Waspada', 3: 'Siaga', 4: 'Awas' }
+
 export function isLevel(n: number): n is VolcanoLevel {
   return n === 1 || n === 2 || n === 3 || n === 4
 }

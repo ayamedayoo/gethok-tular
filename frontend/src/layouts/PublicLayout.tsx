@@ -1,5 +1,5 @@
 import { BellRing, LocateFixed, LogIn, Mountain, Route as RouteIcon, type LucideIcon } from 'lucide-react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Brand } from '../components/Brand'
 import { MockBanner } from '../components/MockBanner'
 
@@ -13,11 +13,15 @@ const NAV: NavItem[] = [
 ]
 
 export default function PublicLayout() {
+  const { pathname } = useLocation()
+  // Detail gunung (/gunung/:kode) tetap bagian dari menu "Gunung api".
+  const activeFor = (item: NavItem, isActive: boolean) => isActive || (item.to === '/' && pathname.startsWith('/gunung/'))
+
   return (
     <div className="flex min-h-dvh flex-col">
       <MockBanner />
       <header className="sticky top-0 z-30 border-b border-garis bg-kertas">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
+        <div className="flex h-14 items-center gap-6 px-4 lg:px-6">
           <Brand />
           <nav aria-label="Navigasi utama" className="hidden md:block">
             <ul className="flex items-center gap-1">
@@ -28,7 +32,7 @@ export default function PublicLayout() {
                     end={item.end}
                     className={({ isActive }) =>
                       `rounded-kontrol px-3 py-2 text-[15px] transition-colors duration-150 ${
-                        isActive ? 'bg-nila-muda font-semibold text-nila-tua' : 'text-batu hover:bg-abu hover:text-basal'
+                        activeFor(item, isActive) ? 'bg-nila-muda font-semibold text-nila-tua' : 'text-batu hover:bg-abu hover:text-basal'
                       }`
                     }
                   >
@@ -53,7 +57,7 @@ export default function PublicLayout() {
       </main>
 
       <footer className="border-t border-garis bg-abu-2 pb-20 md:pb-0">
-        <div className="mx-auto max-w-7xl space-y-2 px-4 py-6 text-[13px] leading-relaxed text-batu">
+        <div className="space-y-2 px-4 py-6 text-[13px] leading-relaxed text-batu lg:px-6">
           <p className="max-w-[70ch]">
             Data bencana di Gethok Tular bersumber dari MAGMA Indonesia, PVMBG dan ditampilkan apa adanya.{' '}
             <strong className="font-semibold text-basal">Gethok Tular bukan kanal peringatan resmi PVMBG.</strong> Saat keadaan
@@ -68,26 +72,29 @@ export default function PublicLayout() {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-kertas pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="grid grid-cols-4">
-          {NAV.map(({ to, short, icon: Icon, end }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  `flex flex-col items-center gap-0.5 py-2 text-[12px] ${isActive ? 'font-semibold text-nila-tua' : 'text-batu'}`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <span className={`rounded-full px-4 py-1 transition-colors duration-150 ${isActive ? 'bg-nila-muda' : ''}`}>
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    {short}
-                  </>
-                )}
-              </NavLink>
-            </li>
-          ))}
+          {NAV.map((item) => {
+            const { to, short, icon: Icon, end } = item
+            return (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={end}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center gap-0.5 py-2 text-[12px] ${activeFor(item, isActive) ? 'font-semibold text-nila-tua' : 'text-batu'}`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className={`rounded-full px-4 py-1 transition-colors duration-150 ${activeFor(item, isActive) ? 'bg-nila-muda' : ''}`}>
+                        <Icon className="size-5" aria-hidden="true" />
+                      </span>
+                      {short}
+                    </>
+                  )}
+                </NavLink>
+              </li>
+            )
+          })}
         </ul>
       </nav>
     </div>

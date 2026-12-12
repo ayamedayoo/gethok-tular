@@ -105,6 +105,8 @@ export type VolcanoDetail = VolcanoSummary & {
   ven_latest: VenReport | null
   vona_latest: VonaReport | null
   official_zone: OfficialZoneProps | null
+  /** Poligon zona resmi dari GetFeatureInfo `ga_rek` (cache backend 24 jam), untuk digambar di peta. */
+  official_zone_geometry: Polygon | MultiPolygon | null
   /** Peringatan F06 bila radius VAR terbaru berbeda dengan zona resmi. */
   zone_mismatch: { var_radius_km: number; zone_radius_km: number } | null
   magma_url: string

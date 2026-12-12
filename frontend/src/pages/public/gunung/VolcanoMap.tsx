@@ -1,0 +1,152 @@
+import type { Map as MlMap } from 'maplibre-gl'
+import { Layers } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Attribution, VolcanoDetail, VolcanoSummary } from '../../../api/types'
+import { useZoneLayer, useWmsLayers } from '../../../components/map/layers'
+import { INDONESIA } from '../../../components/map/bounds'
+import { MapView } from '../../../components/map/MapView'
+import { useVolcanoMarkers } from '../../../components/map/volcanoMarkers'
+import { SourceBadge } from '../../../components/SourceBadge'
+import { LEVEL_STYLE } from '../../../lib/levels'
+import { formatTanggalZona } from '../../../lib/time'
+import { prefersReducedMotion } from '../../../lib/useMediaQuery'
+import { currentMonthWib, type WmsLayerId, type YearMonth } from '../../../lib/wms'
+import { LayerPanel } from './LayerPanel'
+
+type Props = {
+  volcanoes: VolcanoSummary[]
+  selectedCode: string | null
+  detail: VolcanoDetail | null
+  onSelect: (code: string) => void
+  attribution: Attribution | null
+  simulated: boolean
+  /** Tata letak HP: peta di tengah halaman, lebih pendek, gestur kooperatif. */
+  compact: boolean
+  className?: string
+}
+
+/** Lapisan yang menyala di halaman gunung (PRD F26). Tile tetap hanya diminta di zoom ≥ 8. */
+const DEFAULT_LAYERS: WmsLayerId[] = ['ga_rek', 'KRB_GA_2023_KSP']
+
+function bounds(geometry: NonNullable<VolcanoDetail['official_zone_geometry']>): [[number, number], [number, number]] {
+  const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
+  const xs = rings.flatMap((ring) => ring.map((p) => p[0]))
+  const ys = rings.flatMap((ring) => ring.map((p) => p[1]))
+  return [
+    [Math.min(...xs), Math.min(...ys)],
+    [Math.max(...xs), Math.max(...ys)],
+  ]
+}
+
+export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribution, simulated, compact, className = '' }: Props) {
+  const [map, setMap] = useState<MlMap | null>(null)
+  const [zoom, setZoom] = useState(0)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [active, setActive] = useState<WmsLayerId[]>(DEFAULT_LAYERS)
+  const [thisMonth] = useState(currentMonthWib)
+  const [month, setMonth] = useState<YearMonth>(thisMonth)
+  const [wmsFailed, setWmsFailed] = useState(false)
+  const layerButton = useRef<HTMLButtonElement>(null)
+
+  const geometry = detail?.code === selectedCode ? detail.official_zone_geometry : null
+  const selected = volcanoes.find((v) => v.code === selectedCode) ?? null
+
+  useVolcanoMarkers(map, volcanoes, selectedCode, onSelect)
+  useZoneLayer(map, geometry, selected ? LEVEL_STYLE[selected.level].hex : '#1f2328')
+  useWmsLayers(map, active, month)
+
+  useEffect(() => {
+    if (!map) return
+    const update = () => setZoom(map.getZoom())
+    // Tile WMS yang gagal (server PVMBG sibuk atau diblokir) dicatat supaya panel bisa menjelaskan.
+    const onError = (e: { sourceId?: string }) => {
+      if (e.sourceId?.startsWith('wms-')) setWmsFailed(true)
+    }
+    map.on('zoomend', update)
+    map.on('error', onError)
+    return () => {
+      map.off('zoomend', update)
+      map.off('error', onError)
+    }
+  }, [map])
+
+  // Kamera: ke zona resmi kalau ada, ke puncak kalau belum, kembali ke Indonesia kalau tidak ada pilihan.
+  const hadSelection = useRef(false)
+  useEffect(() => {
+    if (!map) return
+    const duration = prefersReducedMotion() ? 0 : 1100
+    const padding = compact ? 28 : 72
+    if (geometry) {
+      map.fitBounds(bounds(geometry), { padding, maxZoom: 12.5, duration })
+      hadSelection.current = true
+    } else if (selected) {
+      map.flyTo({ center: [selected.lng, selected.lat], zoom: 10.5, duration })
+      hadSelection.current = true
+    } else if (hadSelection.current) {
+      map.fitBounds(INDONESIA, { padding: 24, duration })
+      hadSelection.current = false
+    }
+  }, [map, geometry, selected, compact])
+
+  const toggle = useCallback(
+    (id: WmsLayerId) => setActive((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id])),
+    [],
+  )
+  const closePanel = useCallback(() => {
+    setPanelOpen(false)
+    layerButton.current?.focus()
+  }, [])
+
+  const zoneDate = detail?.official_zone?.TIM
+
+  return (
+    <MapView
+      onMap={setMap}
+      cooperative={compact}
+      label="Peta gunung api Indonesia dengan penanda level"
+      className={className}
+    >
+      <button
+        ref={layerButton}
+        type="button"
+        aria-expanded={panelOpen}
+        onClick={() => setPanelOpen((o) => !o)}
+        className="absolute top-3 right-3 z-10 inline-flex h-9 items-center gap-2 rounded-kontrol bg-kertas px-3 text-sm font-semibold shadow-apung hover:bg-abu"
+      >
+        <Layers className="size-4" aria-hidden="true" />
+        Lapisan
+        <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-nila px-1 text-[11px] text-kertas">
+          {active.length}
+        </span>
+      </button>
+
+      {panelOpen && (
+        <LayerPanel
+          active={active}
+          onToggle={toggle}
+          month={month}
+          currentMonth={thisMonth}
+          onMonthFallback={setMonth}
+          zoom={map ? zoom || map.getZoom() : 0}
+          failed={wmsFailed}
+          onClose={closePanel}
+          sheet={compact}
+        />
+      )}
+
+      {!compact && (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex max-w-[340px] flex-col items-start gap-2">
+          {geometry && zoneDate && selected && (
+            <p className="pointer-events-auto inline-flex items-center gap-2 rounded-kontrol bg-kertas/95 px-3 py-1.5 text-[12.5px] font-semibold shadow-apung">
+              <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
+                <rect x="1" y="1" width="20" height="10" rx="2" fill={LEVEL_STYLE[selected.level].hex} fillOpacity="0.16" stroke={LEVEL_STYLE[selected.level].hex} strokeWidth="2" strokeDasharray="4 2.5" />
+              </svg>
+              Zona Rekomendasi PVMBG per {formatTanggalZona(zoneDate)}
+            </p>
+          )}
+          <SourceBadge variant="overlay" attribution={attribution} simulated={simulated} className="pointer-events-auto" />
+        </div>
+      )}
+    </MapView>
+  )
+}

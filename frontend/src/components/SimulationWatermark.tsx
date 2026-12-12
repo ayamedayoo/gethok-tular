@@ -20,7 +20,7 @@ export function SimulationWatermark() {
     <>
       <div
         role="alert"
-        className="sticky top-0 z-[60] flex items-center justify-center gap-2 bg-sim px-4 py-1.5 text-center text-[13px] font-semibold text-kertas"
+        className="relative z-[60] flex items-center justify-center gap-2 bg-sim px-4 py-1.5 text-center text-[13px] font-semibold text-kertas"
       >
         <FlaskConical className="size-4 shrink-0" aria-hidden="true" />
         Mode simulasi aktif. Data latihan, bukan data resmi MAGMA.

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import { setSimulationFromHealth } from './simulation'
 import type { Envelope, Health, VolcanoDetail, VolcanoSummary } from './types'
@@ -39,5 +39,16 @@ export function useVolcano(code: string | undefined) {
     queryFn: () => api.get<Envelope<VolcanoDetail>>(`/api/public/volcanoes/${encodeURIComponent(code!)}`),
     enabled: Boolean(code),
     refetchInterval: 60_000,
+  })
+}
+
+/** Detail beberapa gunung sekaligus (mis. yang berstatus Siaga/Awas), berbagi cache dengan useVolcano. */
+export function useVolcanoDetails(codes: string[]) {
+  return useQueries({
+    queries: codes.map((code) => ({
+      queryKey: qk.volcano(code),
+      queryFn: () => api.get<Envelope<VolcanoDetail>>(`/api/public/volcanoes/${encodeURIComponent(code)}`),
+      refetchInterval: 60_000,
+    })),
   })
 }

@@ -1,23 +1,184 @@
-import { useVolcanoes } from '../../api/queries'
-import { PageHeader } from '../../components/PageHeader'
-import { byLevelThenName } from '../../lib/levels'
+import { LoaderCircle, RotateCw } from 'lucide-react'
+import { useCallback } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useVolcano, useVolcanoes } from '../../api/queries'
+import type { VolcanoLevel } from '../../api/types'
+import { ApiError } from '../../api/client'
+import { SourceBadge } from '../../components/SourceBadge'
+import { isLevel } from '../../lib/levels'
+import { useMediaQuery } from '../../lib/useMediaQuery'
+import { Highlights } from './gunung/Highlights'
+import { StatusBoard } from './gunung/StatusBoard'
+import { VolcanoDetailPanel } from './gunung/VolcanoDetailPanel'
+import { VolcanoList } from './gunung/VolcanoList'
+import { VolcanoMap } from './gunung/VolcanoMap'
 
+/**
+ * F02: status resmi gunung api. Desktop: daftar/detail di kiri, peta menempel di kanan.
+ * HP: peta disisipkan di dalam alur halaman supaya teks penting tetap di atas.
+ */
 export default function GunungPage() {
-  const { data, isPending, isError } = useVolcanoes()
-  const list = data ? [...data.data].sort(byLevelThenName) : []
+  const { code } = useParams()
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const desktop = useMediaQuery('(min-width: 1024px)')
+
+  const list = useVolcanoes()
+  const detail = useVolcano(code)
+
+  const query = params.get('cari') ?? ''
+  const levelParam = Number(params.get('level'))
+  const level: VolcanoLevel | null = isLevel(levelParam) ? levelParam : null
+
+  const setParam = useCallback(
+    (key: string, value: string | null) =>
+      setParams(
+        (p) => {
+          const next = new URLSearchParams(p)
+          if (value) next.set(key, value)
+          else next.delete(key)
+          return next
+        },
+        { replace: true },
+      ),
+    [setParams],
+  )
+
+  const select = useCallback((c: string) => navigate(`/gunung/${c}`), [navigate])
+
+  const volcanoes = list.data?.data ?? []
+  const simulated = Boolean(list.data?.simulated)
+  const detailData = detail.data && detail.data.data.code === code ? detail.data.data : null
+
+  const map = (
+    <VolcanoMap
+      volcanoes={volcanoes}
+      selectedCode={code ?? null}
+      detail={detailData}
+      onSelect={select}
+      attribution={list.data?.attribution ?? null}
+      simulated={simulated}
+      compact={!desktop}
+      className={desktop ? 'h-full' : 'mt-6 -mx-4 h-[320px] border-y border-garis'}
+    />
+  )
+  const mapSlot = desktop ? null : map
+
+  let panel
+  if (code) {
+    if (detailData) {
+      panel = (
+        <VolcanoDetailPanel
+          volcano={detailData}
+          attribution={detail.data?.attribution ?? null}
+          simulated={Boolean(detail.data?.simulated)}
+          mapSlot={mapSlot}
+          bandClassName={desktop ? '-mx-6 -mt-6 px-6 pt-5 pb-6' : '-mx-4 -mt-5 px-4 pt-4 pb-6'}
+        />
+      )
+    } else if (detail.isError) {
+      const notFound = detail.error instanceof ApiError && detail.error.status === 404
+      panel = (
+        <Problem
+          title={notFound ? 'Gunung tidak ditemukan' : 'Detail gunung belum bisa dimuat'}
+          body={
+            notFound
+              ? `Tidak ada gunung dengan kode “${code}” di daftar MAGMA Indonesia.`
+              : 'Periksa koneksi internet, lalu coba lagi.'
+          }
+          onRetry={notFound ? undefined : () => detail.refetch()}
+        />
+      )
+    } else {
+      panel = <Loading text="Memuat laporan gunung…" />
+    }
+  } else {
+    const bleed = desktop ? '-mx-6 -mt-6 px-6 pt-6 pb-6' : '-mx-4 -mt-5 px-4 pt-5 pb-6'
+    panel = list.data ? (
+      <>
+        <StatusBoard
+          className={bleed}
+          volcanoes={volcanoes}
+          updatedAt={list.data.attribution?.source_updated_at ?? null}
+          level={level}
+          onLevel={(l) => setParam('level', l ? String(l) : null)}
+        />
+        <Highlights className="mt-6" volcanoes={volcanoes} />
+        {mapSlot}
+        <div className="mt-8">
+          <VolcanoList
+            volcanoes={volcanoes}
+            query={query}
+            onQuery={(q) => setParam('cari', q || null)}
+            level={level}
+            onLevel={(l) => setParam('level', l ? String(l) : null)}
+          />
+        </div>
+        <SourceBadge className="mt-8" attribution={list.data.attribution} simulated={simulated} issuedLabel="Status diperbarui" />
+      </>
+    ) : (
+      <>
+        <div className={`bg-basal text-kertas ${bleed}`}>
+          <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">Status gunung api</h1>
+          {list.isPending && (
+            <p role="status" className="mt-3 flex items-center gap-2 text-[14px] text-kertas/75">
+              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+              Memuat status dari MAGMA Indonesia, PVMBG…
+            </p>
+          )}
+        </div>
+        {list.isError && (
+          <div className="mt-6">
+            <Problem
+              title="Status gunung api belum bisa dimuat"
+              body="Periksa koneksi internet, lalu coba lagi."
+              onRetry={() => list.refetch()}
+            />
+          </div>
+        )}
+      </>
+    )
+  }
+
+  if (!desktop) return <div className="px-4 pt-5 pb-8">{panel}</div>
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      <PageHeader title="Gunung api hari ini" description="Status resmi gunung api di Indonesia dari MAGMA Indonesia, PVMBG." />
-      {isPending && <p className="mt-6 text-batu">Memuat status gunung api…</p>}
-      {isError && <p className="mt-6 text-level-4">Status gunung api belum bisa dimuat.</p>}
-      <ul className="mt-6 divide-y divide-garis">
-        {list.map((v) => (
-          <li key={v.code} className="py-2">
-            {v.name}: {v.level_text}
-          </li>
-        ))}
-      </ul>
+    <div className="grid grid-cols-[minmax(400px,460px)_1fr]">
+      <div className="border-r border-garis bg-abu px-6 pt-6 pb-10">{panel}</div>
+      <div className="sticky top-[57px] h-[calc(100dvh-57px)]">{map}</div>
+    </div>
+  )
+}
+
+function Loading({ text }: { text: string }) {
+  return (
+    <p role="status" className="flex items-center gap-2 py-6 text-[15px] text-batu">
+      <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+      {text}
+    </p>
+  )
+}
+
+function Problem({ title, body, onRetry }: { title: string; body: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="rounded-panel border border-garis-kuat bg-kertas p-5">
+      <p className="font-semibold">{title}</p>
+      <p className="mt-1 text-sm text-batu">{body}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1.5 rounded-kontrol bg-nila px-3 py-2 text-sm font-semibold text-kertas hover:bg-nila-tua"
+          >
+            <RotateCw className="size-4" aria-hidden="true" />
+            Coba lagi
+          </button>
+        )}
+        <Link to="/" className="rounded-kontrol px-3 py-2 text-sm font-semibold text-nila hover:bg-nila-muda">
+          Lihat semua gunung
+        </Link>
+      </div>
     </div>
   )
 }

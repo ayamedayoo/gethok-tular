@@ -7,9 +7,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { port: 5173 },
   build: {
+    // Satu-satunya chunk di atas 500 kB adalah MapLibre, dan itu disengaja.
+    chunkSizeWarningLimit: 1100,
     rollupOptions: {
       output: {
-        // MapLibre besar; dipisah supaya halaman tanpa peta tetap ringan di HP.
+        // MapLibre besar (±285 kB gzip); dipisah supaya halaman tanpa peta tetap ringan di HP.
         manualChunks: { maplibre: ['maplibre-gl'] },
       },
     },
