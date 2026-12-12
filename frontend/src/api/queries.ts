@@ -1,0 +1,43 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from './client'
+import { setSimulationFromHealth } from './simulation'
+import type { Envelope, Health, VolcanoDetail, VolcanoSummary } from './types'
+
+/**
+ * Semua permintaan ke backend Gethok Tular, bukan ke MAGMA. Backend yang mengatur
+ * cache dan kuota MAGMA; interval di sini hanya ke server kita sendiri.
+ */
+export const qk = {
+  health: ['health'] as const,
+  volcanoes: ['volcanoes'] as const,
+  volcano: (code: string) => ['volcano', code] as const,
+}
+
+export function useHealth() {
+  return useQuery({
+    queryKey: qk.health,
+    queryFn: async () => {
+      const h = await api.get<Health>('/api/public/health')
+      setSimulationFromHealth(h.simulation)
+      return h
+    },
+    refetchInterval: 15_000,
+  })
+}
+
+export function useVolcanoes() {
+  return useQuery({
+    queryKey: qk.volcanoes,
+    queryFn: () => api.get<Envelope<VolcanoSummary[]>>('/api/public/volcanoes'),
+    refetchInterval: 60_000,
+  })
+}
+
+export function useVolcano(code: string | undefined) {
+  return useQuery({
+    queryKey: qk.volcano(code ?? ''),
+    queryFn: () => api.get<Envelope<VolcanoDetail>>(`/api/public/volcanoes/${encodeURIComponent(code!)}`),
+    enabled: Boolean(code),
+    refetchInterval: 60_000,
+  })
+}
