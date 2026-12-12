@@ -1,0 +1,91 @@
+{
+ "data": [
+  {
+   "id": "65e862d6-9f63-4bca-9e76-f2088a01c3dc",
+   "judul": "Laporan Pemeriksaan Lahan Relokasi  di Kecamatan Batahan, Kabupaten Mandailing Natal,  Provinsi Sumatera Utara",
+   "pelapor": "Iskandar, S.T.",
+   "local_datetime": "2026-11-25 12:21:00",
+   "updated_at": "2026-11-25 13:27:02",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-11-25T12:21:00+07:00",
+   "latitude": 0.347016,
+   "longitude": 99.196242,
+   "provinsi": "SUMATERA UTARA",
+   "kabupaten_kota": "KABUPATEN MANDAILING NATAL",
+   "kecamatan": "BATAHAN",
+   "kelurahan": "BATAHAN III",
+   "deskripsi": "Bersama ini kami sampaikan laporan hasil penyelidikan calon lahan relokasi/huntap di Kecamatan Batahan, Kabupaten Mandailing Natal, Provinsi Sumatera Utara berdasarkan surat dari Dinas Perumahan Rakyat dan Kawasan Permukiman Serta Pertanahan Kabupaten Mandailing Natal nomor…",
+   "kerentanan": "Kondisi Daerah Calon Relokasi: Morfologi Wilayah calon relokasi/hunian tetap di Desa Batahan III, Kecamatan Batahan, Kabupaten Mandailing Natal secara umum merupakan bagian dari bentang alam dataran rendah. Berdasarkan hasil pengamatan lapangan dan interpretasi foto udara, morfologi daerah calon…",
+   "rekomendasi": "Kesimpulan dan Rekomendasi Kesimpulan Berdasarkan hasil penelaahan terhadap kondisi morfologi, geologi, hidrologi, tata guna lahan, dan zona kerentanan gerakan tanah pada calon lahan relokasi/hunian tetap di Desa Batahan III, Kecamatan Batahan, Kabupaten Mandailing Natal, dapat disampaikan…",
+   "url": "https://vsi.esdm.go.id/data/api/v2/ground-movement/65e862d6-9f63-4bca-9e76-f2088a01c3dc",
+   "thumbnail": "https://vsi.esdm.go.id/data/api/files/d552f00f-a125-454d-a9b2-29071971d82d",
+   "share": {
+    "url": "https://magma.esdm.go.id/landslide/investigation/65e862d6-9f63-4bca-9e76-f2088a01c3dc/detail",
+    "description": "Bersama ini kami sampaikan laporan hasil penyelidikan calon lahan relokasi/huntap di Kecamatan Batahan, Kabupaten Mandailing Natal, Provinsi Sumatera Utara berdasarkan surat dari Dinas Perumahan Rakyat dan Kawasan Permukiman Serta Pertanahan Kabupaten Mandailing Natal nomor…"
+   }
+  },
+  {
+   "id": "f193f627-0c47-425f-b862-862fbcc3db07",
+   "judul": "Laporan Penyelidikan Kajian Rencana Lahan Relokasi di Kecamatan Singajaya, Kabupaten Garut, Provinsi Jawa Barat ",
+   "pelapor": "Kibar Muhammad Suryadana, S.T.",
+   "local_datetime": "2026-11-03 07:35:00",
+   "updated_at": "2026-11-03 10:13:04",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-11-03T07:35:00+07:00",
+   "latitude": -7.467332,
+   "longitude": 107.886408,
+   "provinsi": "JAWA BARAT",
+   "kabupaten_kota": "KABUPATEN GARUT",
+   "kecamatan": "SINGAJAYA",
+   "kelurahan": "GIRIMUKTI",
+   "deskripsi": "Bersama ini kami sampaikan laporan hasil penyelidikan lapangan terkait rencana lahan relokasi di Kecamatan Singajaya, Kabupaten Garut, Provinsi Jawa Barat berdasarkan surat permohonan dari Badan Penanggulangan Bencana Daerah Kabupaten Garut dengan Nomor: 300.2.1/3678/BPBD pada tanggal 28 September…",
+   "kerentanan": null,
+   "rekomendasi": "Kesimpulan dan Rekomendasi Teknis Kesimpulan Lokasi A Kampung Ciudian, Desa Giri Mukti Berdasarkan Peta Zona Kerentanan Gerakan Tanah Kabupaten Garut, calon lahan di Kp. Ciudian, Desa Girimukti ini terletak pada Zona Kerentanan Gerakan Tanah Menengah hingga Tinggi; Secara teknis, lahan tersebut…",
+   "url": "https://vsi.esdm.go.id/data/api/v2/ground-movement/f193f627-0c47-425f-b862-862fbcc3db07",
+   "thumbnail": "https://vsi.esdm.go.id/data/api/files/48bb5579-ea24-418c-845e-f7233d21ef89",
+   "share": {
+    "url": "https://magma.esdm.go.id/landslide/investigation/f193f627-0c47-425f-b862-862fbcc3db07/detail",
+    "description": "Bersama ini kami sampaikan laporan hasil penyelidikan lapangan terkait rencana lahan relokasi di Kecamatan Singajaya, Kabupaten Garut, Provinsi Jawa Barat berdasarkan surat permohonan dari Badan Penanggulangan Bencana Daerah Kabupaten Garut dengan Nomor: 300.2.1/3678/BPBD pada tanggal 28 September…"
+   }
+  },
+  {
+   "id": "eb40f8ef-a9fe-458f-8e1d-15d9d1b11fd3",
+   "judul": "Laporan Penyelidikan Kajian Rencana Lahan Relokasi di Kecamatan Pakenjeng, Kabupaten Garut, Provinsi Jawa Barat",
+   "pelapor": "Kibar Muhammad Suryadana, S.T.",
+   "local_datetime": "2026-10-22 15:13:00",
+   "updated_at": "2026-10-22 15:25:40",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-10-22T15:13:00+07:00",
+   "latitude": -7.4432483,
+   "longitude": 107.7029283,
+   "provinsi": "JAWA BARAT",
+   "kabupaten_kota": "KABUPATEN GARUT",
+   "kecamatan": "PAKENJENG",
+   "kelurahan": "TALAGAWANGI",
+   "deskripsi": "Bersama ini kami sampaikan laporan hasil penyelidikan lapangan terkait rencana lahan relokasi di Kecamatan Pakenjeng, Kabupaten Garut, Provinsi Jawa Barat berdasarkan surat permohonan dari Badan Penanggulangan Bencana Daerah Kabupaten Garut dengan Nomor: 300.2.1/3678/BPBD pada tanggal 28 September…",
+   "kerentanan": "Morfologi Secara umum, morfologi lokasi rencana lahan relokasi dan sekitarnya berupa perbukitan bergelombang dengan relief sedang. Berdasarkan informasi pengamatan lapangan, kemiringan lereng bervariasi dari sangat landai hingga curam, dengan nilai yang dilaporkan berkisar antara 3° hingga 27% dalam…",
+   "rekomendasi": "Sebagai langkah mitigasi dan mengurangi Risiko bencana Gerakan tanah / tanah longsor maka pembangunan lahan relokasi sebaiknya mengikuti beberapa rekomendasi teknis sebagai berikut: Memastikan kesesuaian penggunaan lahan. Status kepemilikan, batas bidang, persetujuan pemanfaatan, dan kesesuaian tata…",
+   "url": "https://vsi.esdm.go.id/data/api/v2/ground-movement/eb40f8ef-a9fe-458f-8e1d-15d9d1b11fd3",
+   "thumbnail": "https://vsi.esdm.go.id/data/api/files/e9c86ce7-80cd-4557-a499-23330e3857e2",
+   "share": {
+    "url": "https://magma.esdm.go.id/landslide/investigation/eb40f8ef-a9fe-458f-8e1d-15d9d1b11fd3/detail",
+    "description": "Bersama ini kami sampaikan laporan hasil penyelidikan lapangan terkait rencana lahan relokasi di Kecamatan Pakenjeng, Kabupaten Garut, Provinsi Jawa Barat berdasarkan surat permohonan dari Badan Penanggulangan Bencana Daerah Kabupaten Garut dengan Nomor: 300.2.1/3678/BPBD pada tanggal 28 September…"
+   }
+  }
+ ],
+ "links": {
+  "first": "https://vsi.esdm.go.id/data/api/v2/ground-movement?page=1",
+  "last": "https://vsi.esdm.go.id/data/api/v2/ground-movement?page=15",
+  "prev": null,
+  "next": "https://vsi.esdm.go.id/data/api/v2/ground-movement?page=2"
+ },
+ "meta": {
+  "from": 1,
+  "path": "https://vsi.esdm.go.id/data/api/v2/ground-movement",
+  "to": 15,
+  "total": 214,
+  "current_page": 1,
+  "last_page": 15,
+  "per_page": 15
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "success": true,
+ "data": {
+  "total": 78,
+  "offset": 0,
+  "limit": 10,
+  "data": [
+   {
+    "id": "AMB:PAMB:CCTV:0",
+    "volcano_code": "AMB",
+    "volcano_name": "Ambang",
+    "station": "PAMB",
+    "sensor": "CCTV",
+    "hit": 6,
+    "captured_at": "2026-08-03T07:16:10Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-08-03_15-16-10_224.jpg"
+    ]
+   },
+   {
+    "id": "KRA:LV93:CCTV:0",
+    "volcano_code": "KRA",
+    "volcano_name": "Anak Krakatau",
+    "station": "LV93",
+    "sensor": "CCTV",
+    "hit": 4,
+    "captured_at": "2026-08-03T07:24:24Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-08-03_14-24-24_191.jpg"
+    ]
+   },
+   {
+    "id": "KRA:PKRA:CCTV:0",
+    "volcano_code": "KRA",
+    "volcano_name": "Anak Krakatau",
+    "station": "PKRA",
+    "sensor": "CCTV",
+    "hit": 2,
+    "captured_at": "2026-08-03T07:24:14Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-08-03_14-24-14_117.jpg"
+    ]
+   },
+   {
+    "id": "KRA:SRTS:CCTV:0",
+    "volcano_code": "KRA",
+    "volcano_name": "Anak Krakatau",
+    "station": "SRTS",
+    "sensor": "CCTV",
+    "hit": 2,
+    "captured_at": "2026-08-03T07:23:54Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-08-03_14-23-54_688.jpg"
+    ]
+   },
+   {
+    "id": "KRA:SRTS:IRCAM:0",
+    "volcano_code": "KRA",
+    "volcano_name": "Anak Krakatau",
+    "station": "SRTS",
+    "sensor": "IRCAM",
+    "hit": 4,
+    "captured_at": "2026-08-03T07:24:36Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-08-03_14-24-36_402.jpg"
+    ]
+   },
+   {
+    "id": "WEL:PWEL:CCTV:0",
+    "volcano_code": "WEL",
+    "volcano_name": "Arjuno Welirang",
+    "station": "PWEL",
+    "sensor": "CCTV",
+    "hit": 1,
+    "captured_at": "2026-08-03T07:24:54Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-08-03_14-24-54_492.jpg"
+    ]
+   },
+   {
+    "id": "AWU:KWAH:CCTV:1",
+    "volcano_code": "AWU",
+    "volcano_name": "Awu",
+    "station": "KWAH",
+    "sensor": "CCTV",
+    "hit": 1,
+    "captured_at": "2026-04-27T01:27:53Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-04-27_09-27-53_180.jpg"
+    ]
+   },
+   {
+    "id": "AWU:LNGN:CCTV:0",
+    "volcano_code": "AWU",
+    "volcano_name": "Awu",
+    "station": "LNGN",
+    "sensor": "CCTV",
+    "hit": 7,
+    "captured_at": "2026-06-20T22:11:15Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-06-21_06-11-15_535.jpg"
+    ]
+   },
+   {
+    "id": "AWU:MALA:CCTV:0",
+    "volcano_code": "AWU",
+    "volcano_name": "Awu",
+    "station": "MALA",
+    "sensor": "CCTV",
+    "hit": 2,
+    "captured_at": "2026-06-20T22:09:07Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-06-21_06-09-07_296.jpg"
+    ]
+   },
+   {
+    "id": "AWU:PAWU:CCTV:0",
+    "volcano_code": "AWU",
+    "volcano_name": "Awu",
+    "station": "PAWU",
+    "sensor": "CCTV",
+    "hit": 2,
+    "captured_at": "2026-06-20T22:10:52Z",
+    "urls": [
+     "https://vsi.esdm.go.id/outpost-hub/visual-images/render/2026-06-21_06-10-52_323.jpg"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,323 @@
+{
+ "gunung_api": {
+  "exception": null,
+  "headers": {},
+  "original": [
+   {
+    "level": 1,
+    "status": "Level I (Normal)",
+    "jumlah": 43,
+    "daftar_gunungapi": [
+     {
+      "name": "Agung",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Ambang",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Anak Ranakah",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Arjuno Welirang",
+      "date": "13-07-2026"
+     },
+     {
+      "name": "Batur",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Batutara",
+      "date": "21-12-2025"
+     },
+     {
+      "name": "Ciremai",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Colo",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Dieng",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Ebulobo",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Egon",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Galunggung",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Gamkonora",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Gede",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Guntur",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Hobal",
+      "date": "05-08-2025"
+     },
+     {
+      "name": "Ijen",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Ile Werung",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Ili Boleng",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Inielika",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Inierie",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Kaba",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Kelimutu",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Kelud",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Kie Besi",
+      "date": "13-07-2026"
+     },
+     {
+      "name": "Lamongan",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Lereboleng",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Lewotobi Perempuan",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Mahawu",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Papandayan",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Peut Sague",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Rokatenda",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Ruang",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Salak",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Seulawah Agam",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Sirung",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Sumbing",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Sundoro",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Talang",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Tandikat",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Tangkoko",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Tangkuban Parahu",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Wurlali",
+      "date": "14-07-2026"
+     }
+    ]
+   },
+   {
+    "level": 2,
+    "status": "Level II (Waspada)",
+    "jumlah": 22,
+    "daftar_gunungapi": [
+     {
+      "name": "Awu",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Banda Api",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Bromo",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Bur Ni Telong",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Dempo",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Dukono",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Gamalama",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Ibu",
+      "date": "03-07-2026"
+     },
+     {
+      "name": "Ili Lewotolok",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Iya",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Karangetang",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Kerinci",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Lokon",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Marapi",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Raung",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Rinjani",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Sangeangapi",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Sinabung",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Slamet",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Soputan",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Sorikmarapi",
+      "date": "14-07-2026"
+     },
+     {
+      "name": "Tambora",
+      "date": "14-07-2026"
+     }
+    ]
+   },
+   {
+    "level": 3,
+    "status": "Level III (Siaga)",
+    "jumlah": 4,
+    "daftar_gunungapi": [
+     {
+      "name": "Anak Krakatau",
+      "date": "15-07-2026"
+     },
+     {
+      "name": "Lewotobi Laki-laki",
+      "date": "15-07-2026"
+     },
+     {
+      "name": "Merapi",
+      "date": "15-07-2026"
+     },
+     {
+      "name": "Semeru",
+      "date": "15-07-2026"
+     }
+    ]
+   },
+   {
+    "level": 4,
+    "status": "Level IV (Awas)",
+    "jumlah": 0,
+    "daftar_gunungapi": []
+   }
+  ]
+ },
+ "gerakan_tanah": {
+  "lokasi": "Laporan Penyelidikan Gerakan Tanah di Kecamatan Talaga, Kabupaten Majalengka, Provinsi Jawa Barat",
+  "date": "2026-04-18 10:09:00",
+  "url": "https://vsi.esdm.go.id/tanggapan-kejadian/laporan-penyelidikan-gerakan-tanah-di-kecamatan-talaga-kabupaten-majalengka-provinsi-jawa-barat",
+  "zone": "WIB"
+ },
+ "gempa_bumi": {
+  "lokasi": "TAHUNA-KEP.SANGIHE-SULUT, 6.2SR",
+  "date": "2026-07-15 05:49:37",
+  "url": "https://vsi.esdm.go.id/kajian-kejadian",
+  "zone": "WIB"
+ }
+}

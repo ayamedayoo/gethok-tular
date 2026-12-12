@@ -1,0 +1,10 @@
+{
+ "success": true,
+ "data": {
+  "workspaces": [
+   "pmbgi",
+   "stakeholder_pvmbg"
+  ],
+  "layers": []
+ }
+}
