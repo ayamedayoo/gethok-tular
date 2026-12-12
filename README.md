@@ -56,15 +56,44 @@ Python 3.12 + FastAPI, PostgreSQL + PostGIS, Valkey, Valhalla, OR-Tools, ntfy, E
 
 ## 6. Petunjuk instalasi dan penggunaan
 
-> Akan dilengkapi saat skeleton selesai (Jumat 11 Des). Ringkasnya:
+### Menjalankan lokal (tanpa kredensial MAGMA)
+Prasyarat: Docker Engine/Podman, Python 3.12, Node.js 20.
 
 ```bash
-cp .env.example .env          # isi nilai; MAGMA_MODE=fixture untuk lokal
-docker compose -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up
-# backend: http://localhost:8000/docs   frontend: http://localhost:5173
+git clone https://github.com/ayamedayoo/gethok-tular && cd gethok-tular
+cp .env.example .env                                   # MAGMA_MODE=fixture
+python scripts/gen_keys.py secrets/                    # salin FERNET_KEY & SEED_DEMO_PASSWORD ke .env
+docker compose -f infra/docker-compose.dev.yml up -d db valkey ntfy
+cd backend && python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+alembic upgrade head && python -m app.seed --hazards
+uvicorn app.main:app --reload                          # API: http://localhost:8000/docs
 ```
+Frontend: lihat [frontend/README.md](frontend/README.md). Deploy server (HTTPS, `MAGMA_MODE=live`):
+[infra/README.md](infra/README.md).
 
-Akun demo dan langkah penggunaan per peran (warga, perangkat desa, operator BPBD, petugas posko) akan ditulis di bagian ini.
+### Akun demo
+Password semua akun = nilai `SEED_DEMO_PASSWORD` di `.env`.
+
+| Akun | Peran | Bisa apa |
+|---|---|---|
+| `admin` | admin | Kuota API, Mode Simulasi, semua fitur |
+| `bpbd.sleman`, `bpbd.magelang` | bpbd | Dashboard, setujui zona & jalan putus, pengungsian, logistik, laporan evaluasi |
+| `desa.cangkringan` | desa | Warga rentan & jemput, umumkan ke kentongan, naskah pengumuman |
+| `posko.pakem` | posko | Check-in / check-out pengungsian |
+| `pengamat` | pengamat | Time-lapse CCTV (Mata Kedua) |
+
+### Penggunaan singkat
+1. **Warga** (tanpa akun): buka beranda → *Cek lokasi saya* → lihat zona bahaya dan kabar resmi terbaru → *Langganan
+   kabar kecamatan ini* (aplikasi ntfy versi F-Droid, tanpa akun). Pesan yang diterima bisa dicek di halaman **/cek**.
+2. **Perangkat desa**: terima kabar → *Naskah pengumuman* untuk dibacakan → *Umumkan ke kentongan* (konfirmasi dulu).
+3. **Operator BPBD**: dashboard ringkas, setujui zona kerja, pantau okupansi pengungsian, ekspor kebutuhan logistik
+   (CSV) dan laporan evaluasi (Markdown).
+4. **Latihan**: admin menyalakan *Mode Simulasi* (skenario fiktif Merapi Level IV). Semua layar diberi watermark
+   "SIMULASI — BUKAN DATA RESMI" dan push hanya ke topik latihan.
+
+### Feed terbuka per kecamatan
+`/api/public/feeds/{id_kecamatan}.rss`, `.geojson`, `.cap.xml` (CAP 1.2, lolos validasi skema OASIS).
+Log transparansi bisa diverifikasi siapa pun: `python scripts/verify_log.py https://<server>`.
 
 ## 7. Tautan repository dan video
 
