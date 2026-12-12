@@ -1,7 +1,11 @@
 import type { Map as MlMap } from 'maplibre-gl'
 import { Layers } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Attribution, VolcanoDetail, VolcanoSummary } from '../../../api/types'
+import type {
+  Attribution,
+  VolcanoDetail,
+  VolcanoSummary,
+} from '../../../api/types'
 import { useZoneLayer, useWmsLayers } from '../../../components/map/layers'
 import { INDONESIA } from '../../../components/map/bounds'
 import { MapView } from '../../../components/map/MapView'
@@ -10,7 +14,11 @@ import { SourceBadge } from '../../../components/SourceBadge'
 import { LEVEL_STYLE } from '../../../lib/levels'
 import { formatTanggalZona } from '../../../lib/time'
 import { prefersReducedMotion } from '../../../lib/useMediaQuery'
-import { currentMonthWib, type WmsLayerId, type YearMonth } from '../../../lib/wms'
+import {
+  currentMonthWib,
+  type WmsLayerId,
+  type YearMonth,
+} from '../../../lib/wms'
 import { LayerPanel } from './LayerPanel'
 
 type Props = {
@@ -28,8 +36,13 @@ type Props = {
 /** Lapisan yang menyala di halaman gunung (PRD F26). Tile tetap hanya diminta di zoom ≥ 8. */
 const DEFAULT_LAYERS: WmsLayerId[] = ['ga_rek', 'KRB_GA_2023_KSP']
 
-function bounds(geometry: NonNullable<VolcanoDetail['official_zone_geometry']>): [[number, number], [number, number]] {
-  const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
+function bounds(
+  geometry: NonNullable<VolcanoDetail['official_zone_geometry']>,
+): [[number, number], [number, number]] {
+  const rings =
+    geometry.type === 'Polygon'
+      ? geometry.coordinates
+      : geometry.coordinates.flat()
   const xs = rings.flatMap((ring) => ring.map((p) => p[0]))
   const ys = rings.flatMap((ring) => ring.map((p) => p[1]))
   return [
@@ -38,7 +51,16 @@ function bounds(geometry: NonNullable<VolcanoDetail['official_zone_geometry']>):
   ]
 }
 
-export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribution, simulated, compact, className = '' }: Props) {
+export function VolcanoMap({
+  volcanoes,
+  selectedCode,
+  detail,
+  onSelect,
+  attribution,
+  simulated,
+  compact,
+  className = '',
+}: Props) {
   const [map, setMap] = useState<MlMap | null>(null)
   const [zoom, setZoom] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
@@ -48,11 +70,16 @@ export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribut
   const [wmsFailed, setWmsFailed] = useState(false)
   const layerButton = useRef<HTMLButtonElement>(null)
 
-  const geometry = detail?.code === selectedCode ? detail.official_zone_geometry : null
+  const geometry =
+    detail?.code === selectedCode ? detail.official_zone_geometry : null
   const selected = volcanoes.find((v) => v.code === selectedCode) ?? null
 
   useVolcanoMarkers(map, volcanoes, selectedCode, onSelect)
-  useZoneLayer(map, geometry, selected ? LEVEL_STYLE[selected.level].hex : '#1f2328')
+  useZoneLayer(
+    map,
+    geometry,
+    selected ? LEVEL_STYLE[selected.level].hex : '#1f2328',
+  )
   useWmsLayers(map, active, month)
 
   useEffect(() => {
@@ -74,7 +101,7 @@ export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribut
   const hadSelection = useRef(false)
   useEffect(() => {
     if (!map) return
-    const duration = prefersReducedMotion() ? 0 : 1100
+    const duration = prefersReducedMotion() ? 0 : 180
     const padding = compact ? 28 : 72
     if (geometry) {
       map.fitBounds(bounds(geometry), { padding, maxZoom: 12.5, duration })
@@ -89,7 +116,10 @@ export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribut
   }, [map, geometry, selected, compact])
 
   const toggle = useCallback(
-    (id: WmsLayerId) => setActive((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id])),
+    (id: WmsLayerId) =>
+      setActive((cur) =>
+        cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
+      ),
     [],
   )
   const closePanel = useCallback(() => {
@@ -102,7 +132,7 @@ export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribut
   return (
     <MapView
       onMap={setMap}
-      cooperative={compact}
+      cooperative={false}
       label="Peta gunung api Indonesia dengan penanda level"
       className={className}
     >
@@ -135,16 +165,37 @@ export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribut
       )}
 
       {!compact && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex max-w-[340px] flex-col items-start gap-2">
+        <div className="pointer-events-none absolute bottom-3 right-3 z-10 flex max-w-[310px] flex-col items-start gap-2">
           {geometry && zoneDate && selected && (
             <p className="pointer-events-auto inline-flex items-center gap-2 rounded-kontrol bg-kertas/95 px-3 py-1.5 text-[12.5px] font-semibold shadow-apung">
-              <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
-                <rect x="1" y="1" width="20" height="10" rx="2" fill={LEVEL_STYLE[selected.level].hex} fillOpacity="0.16" stroke={LEVEL_STYLE[selected.level].hex} strokeWidth="2" strokeDasharray="4 2.5" />
+              <svg
+                width="22"
+                height="12"
+                viewBox="0 0 22 12"
+                aria-hidden="true"
+              >
+                <rect
+                  x="1"
+                  y="1"
+                  width="20"
+                  height="10"
+                  rx="2"
+                  fill={LEVEL_STYLE[selected.level].hex}
+                  fillOpacity="0.16"
+                  stroke={LEVEL_STYLE[selected.level].hex}
+                  strokeWidth="2"
+                  strokeDasharray="4 2.5"
+                />
               </svg>
               Zona Rekomendasi PVMBG per {formatTanggalZona(zoneDate)}
             </p>
           )}
-          <SourceBadge variant="overlay" attribution={attribution} simulated={simulated} className="pointer-events-auto" />
+          <SourceBadge
+            variant="overlay"
+            attribution={attribution}
+            simulated={simulated}
+            className="pointer-events-auto"
+          />
         </div>
       )}
     </MapView>

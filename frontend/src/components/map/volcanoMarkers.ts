@@ -19,9 +19,19 @@ function markerElement(v: VolcanoSummary) {
   nama.textContent = v.name
   papan.append(angka, nama)
 
+  const symbol = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  symbol.setAttribute('viewBox', '0 0 32 28')
+  symbol.setAttribute('width', String(15 + 4 * v.level))
+  symbol.setAttribute('height', String(15 + 4 * v.level))
+  const triangle = document.createElementNS(symbol.namespaceURI, 'path')
+  triangle.setAttribute('d', 'M16 2 30 25H2Z')
+  triangle.setAttribute('fill', `var(--color-level-${v.level})`)
+  triangle.setAttribute('stroke', '#fff')
+  triangle.setAttribute('stroke-width', '2')
+  symbol.append(triangle)
   const tiang = document.createElement('span')
   tiang.className = 'gt-marker-tiang'
-  el.append(papan, tiang)
+  el.append(symbol, papan)
   return el
 }
 
@@ -35,7 +45,9 @@ export function useVolcanoMarkers(
   selectedCode: string | null,
   onSelect: (code: string) => void,
 ) {
-  const markers = useRef(new Map<string, { marker: Marker; el: HTMLButtonElement; level: number }>())
+  const markers = useRef(
+    new Map<string, { marker: Marker; el: HTMLButtonElement; level: number }>(),
+  )
   const onSelectRef = useRef(onSelect)
 
   useEffect(() => {
@@ -52,7 +64,9 @@ export function useVolcanoMarkers(
         e.stopPropagation()
         onSelectRef.current(v.code)
       })
-      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom-left' }).setLngLat([v.lng, v.lat]).addTo(map)
+      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+        .setLngLat([v.lng, v.lat])
+        .addTo(map)
       current.set(v.code, { marker, el, level: v.level })
     }
     return () => {

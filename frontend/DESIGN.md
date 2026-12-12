@@ -18,23 +18,11 @@ Dokumen ini menjelaskan kenapa tampilan Gethok Tular seperti ini, supaya siapa p
 4. **Warna tidak pernah berdiri sendiri.** Setiap warna level selalu ditemani teks level dari sumber, supaya tetap terbaca oleh pengguna buta warna.
 5. **Simulasi tidak bisa disangka data resmi.** Saat mode simulasi aktif, seluruh layar diberi watermark merah tua bergaris diagonal.
 
-## Warna
+## Peta Terang
 
-| Nama token | Hex | Dipakai untuk |
-|---|---|---|
-| `abu` | `#F3F4F1` | Latar halaman (abu vulkanik muda) |
-| `kertas` | `#FFFFFF` | Permukaan panel |
-| `basal` | `#1F2328` | Teks utama |
-| `batu` | `#5B6058` | Teks sekunder (kontras 5,9 : 1 di atas `abu`) |
-| `garis` | `#D7DAD3` | Garis pemisah dan border |
-| `nila` | `#2B3E7A` | Aksi utama, pilihan aktif, tautan. Dari warna nila batik; sengaja jauh dari warna level |
-| `level-1` … `level-4` | `#2E7D32`, `#F2C230`, `#EF7D1F`, `#C62828` | Hanya untuk Level I–IV |
-| `sim` | `#B0103F` | Watermark dan banner simulasi |
-| `basi` | `#8A5A00` | Peringatan data kedaluwarsa |
+Beranda mengikuti arah D Peta Terang: peta interaktif di atas, ringkasan level di atas peta, lalu kartu Siaga & Awas dan aksi Cek lokasi. Detail memakai susunan peta dan panel yang sama. Peta terang menjadi tampilan awal. Pilihan Peta/Satelit mempertahankan lokasi dan layer. Citra Blue Marble merupakan citra latar historis. Penanda gunung berbentuk segitiga dan mengikuti warna level sumber.
 
-## Huruf
-
-**Plus Jakarta Sans** (Tokotype, lisensi OFL), di-*self-host* lewat `@fontsource`, tanpa layanan font pihak ketiga. Satu keluarga huruf untuk seluruh antarmuka. Angka memakai *tabular numerals* (`tabular`) supaya jam dan jumlah sejajar. Tidak memakai huruf kapital semua untuk label, kecuali watermark simulasi yang memang harus berteriak.
+Latar abu vulkanik, panel putih, teks basal, aksi nila, zona kerja ungu dan kentongan jati. Figtree untuk teks dan angka tabular, JetBrains Mono untuk kode. Keduanya disajikan dari aplikasi (OFL). Daftar progres memisahkan dusun yang baru masuk zona dan zona sebelumnya.
 
 ## Komponen wajib
 
