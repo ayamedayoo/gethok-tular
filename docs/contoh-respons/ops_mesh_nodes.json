@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id": "!kalitengah",
+      "name": "!kalitengah",
+      "region_id": "3404170",
+      "online": true,
+      "battery": null,
+      "last_seen": "2026-12-12T20:24:43.595169Z",
+      "ack": true,
+      "last_alert_id": "000165f8-cfdb-4ca0-bb2b-d73d3bd9a339"
+    },
+    {
+      "id": "!srunen",
+      "name": "!srunen",
+      "region_id": "3404170",
+      "online": true,
+      "battery": 71,
+      "last_seen": "2026-12-12T20:24:43.552488Z",
+      "ack": false,
+      "last_alert_id": "000165f8-cfdb-4ca0-bb2b-d73d3bd9a339"
+    }
+  ],
+  "attribution": null,
+  "simulated": false
+}

@@ -1,0 +1,88 @@
+{
+  "data": {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          110.472,
+          -7.592
+        ],
+        [
+          110.475649,
+          -7.59774
+        ],
+        [
+          110.43,
+          -7.618
+        ]
+      ]
+    },
+    "distance_m": 2000,
+    "duration_s": 1200,
+    "mode": "foot",
+    "origin_in_zone": true,
+    "exit_point": {
+      "lat": -7.59774,
+      "lng": 110.475649
+    },
+    "instructions": [
+      {
+        "text": "Anda berada di dalam zona. Segera keluar menjauhi zona lewat rute ini.",
+        "distance_m": 0
+      },
+      {
+        "text": "Belok kiri.",
+        "distance_m": 400
+      },
+      {
+        "text": "Tiba di tujuan.",
+        "distance_m": 0
+      },
+      {
+        "text": "Anda sudah keluar dari zona. Lanjutkan ke tujuan.",
+        "distance_m": 0
+      },
+      {
+        "text": "Belok kiri.",
+        "distance_m": 400
+      },
+      {
+        "text": "Tiba di tujuan.",
+        "distance_m": 0
+      }
+    ],
+    "note": "Usulan rute. Ikuti arahan petugas di lapangan.",
+    "reenters_zone": false,
+    "engine": "valhalla",
+    "destination": {
+      "shelter_id": "d43684bc-da33-41f4-95e0-a78fd152da49",
+      "name": "Masjid Umbulharjo (sintetis)",
+      "occupancy_pct": 0.0
+    },
+    "zones_avoided": [
+      {
+        "id": "ec8174c2-3fa5-4dab-9532-c0f86ee0297c",
+        "label": "Zona Rekomendasi PVMBG per 16 Jan 2024"
+      },
+      {
+        "id": "276a1586-e45b-4f29-aed2-fc0fb807a867",
+        "label": "Zona Rekomendasi PVMBG per 25 Apr 2023"
+      },
+      {
+        "id": "847a5aa0-1d05-45ba-ba46-5bc44748eeb8",
+        "label": "[SIMULASI] Zona kerja operator, turunan dari rekomendasi VAR 13/12/2026 03.24 WIB, bukan peta resmi"
+      }
+    ],
+    "road_blocks_avoided": 0,
+    "attribution_map": "© OpenStreetMap contributors"
+  },
+  "attribution": {
+    "source": "MAGMA Indonesia, PVMBG",
+    "fetched_at": "2026-12-12T20:24:35.519122Z",
+    "source_updated_at": null,
+    "stale": false,
+    "disclaimer": "Gethok Tular bukan kanal peringatan resmi PVMBG.",
+    "note": "Zona resmi dari layer Zona Rekomendasi PVMBG (pmbgi:ga_rek). Zona kerja operator adalah turunan teks rekomendasi, bukan peta resmi."
+  },
+  "simulated": true
+}

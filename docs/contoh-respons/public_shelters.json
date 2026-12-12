@@ -1,0 +1,226 @@
+{
+  "data": [
+    {
+      "id": "76903aef-7acd-452d-a0cc-8fc60836ae0b",
+      "name": "Balai Desa Argomulyo (sintetis)",
+      "region_id": "3404170",
+      "lat": -7.7,
+      "lng": 110.47,
+      "capacity": 250,
+      "occupied": 0,
+      "remaining": 250,
+      "occupancy_pct": 0.0,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": true,
+        "toilet_count": 6,
+        "dapur": true,
+        "ramah_disabilitas": true
+      },
+      "is_assembly_point": false,
+      "in_zone": false,
+      "synthetic": true,
+      "alternatives": []
+    },
+    {
+      "id": "17dca41a-b7f5-4606-a00e-e46f2dc48ba5",
+      "name": "Balai Desa Srumbung (sintetis)",
+      "region_id": "3308050",
+      "lat": -7.61,
+      "lng": 110.32,
+      "capacity": 200,
+      "occupied": 0,
+      "remaining": 200,
+      "occupancy_pct": 0.0,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": true,
+        "toilet_count": 5,
+        "dapur": true,
+        "ramah_disabilitas": false
+      },
+      "is_assembly_point": false,
+      "in_zone": false,
+      "synthetic": true,
+      "alternatives": []
+    },
+    {
+      "id": "704671d6-9f8f-461e-9711-1208855adcb9",
+      "name": "Balai Desa Supiturang (sintetis)",
+      "region_id": "3508020",
+      "lat": -8.24,
+      "lng": 112.93,
+      "capacity": 300,
+      "occupied": 0,
+      "remaining": 300,
+      "occupancy_pct": 0.0,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": true,
+        "toilet_count": 6,
+        "dapur": true,
+        "ramah_disabilitas": true
+      },
+      "is_assembly_point": false,
+      "in_zone": false,
+      "synthetic": true,
+      "alternatives": []
+    },
+    {
+      "id": "16a0fe72-ae2d-43bc-9d13-29e836e06a6f",
+      "name": "Barak Pengungsian Glagaharjo (sintetis)",
+      "region_id": "3404170",
+      "lat": -7.595,
+      "lng": 110.468,
+      "capacity": 180,
+      "occupied": 0,
+      "remaining": 180,
+      "occupancy_pct": 0.0,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": true,
+        "toilet_count": 6,
+        "dapur": true,
+        "ramah_disabilitas": true
+      },
+      "is_assembly_point": false,
+      "in_zone": true,
+      "synthetic": true,
+      "alternatives": [
+        {
+          "id": "d43684bc-da33-41f4-95e0-a78fd152da49",
+          "name": "Masjid Umbulharjo (sintetis)",
+          "remaining": 60,
+          "occupancy_pct": 0.0,
+          "distance_m": 4907
+        },
+        {
+          "id": "f9324402-1e10-4fc2-a878-1769252cd592",
+          "name": "Barak Pengungsian Wukirsari (sintetis)",
+          "remaining": 300,
+          "occupancy_pct": 0.0,
+          "distance_m": 7368
+        },
+        {
+          "id": "76903aef-7acd-452d-a0cc-8fc60836ae0b",
+          "name": "Balai Desa Argomulyo (sintetis)",
+          "remaining": 250,
+          "occupancy_pct": 0.0,
+          "distance_m": 11678
+        }
+      ]
+    },
+    {
+      "id": "f9324402-1e10-4fc2-a878-1769252cd592",
+      "name": "Barak Pengungsian Wukirsari (sintetis)",
+      "region_id": "3404170",
+      "lat": -7.66,
+      "lng": 110.455,
+      "capacity": 300,
+      "occupied": 0,
+      "remaining": 300,
+      "occupancy_pct": 0.0,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": true,
+        "toilet_count": 8,
+        "dapur": true,
+        "ramah_disabilitas": true
+      },
+      "is_assembly_point": false,
+      "in_zone": false,
+      "synthetic": true,
+      "alternatives": []
+    },
+    {
+      "id": "24046715-1632-4c52-888b-8fee1283cae0",
+      "name": "GOR Pakem (sintetis)",
+      "region_id": "3404160",
+      "lat": -7.69,
+      "lng": 110.418,
+      "capacity": 400,
+      "occupied": 0,
+      "remaining": 400,
+      "occupancy_pct": 0.0,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": true,
+        "toilet_count": 10,
+        "dapur": true,
+        "ramah_disabilitas": true
+      },
+      "is_assembly_point": false,
+      "in_zone": false,
+      "synthetic": true,
+      "alternatives": []
+    },
+    {
+      "id": "3c997eb1-4ebb-4f02-97cd-84fb29863ca2",
+      "name": "Lapangan Dukun - titik kumpul (sintetis)",
+      "region_id": "3308060",
+      "lat": -7.575,
+      "lng": 110.36,
+      "capacity": 500,
+      "occupied": 0,
+      "remaining": 500,
+      "occupancy_pct": 0.0,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": false,
+        "toilet_count": null,
+        "dapur": false,
+        "ramah_disabilitas": false
+      },
+      "is_assembly_point": true,
+      "in_zone": false,
+      "synthetic": true,
+      "alternatives": []
+    },
+    {
+      "id": "d43684bc-da33-41f4-95e0-a78fd152da49",
+      "name": "Masjid Umbulharjo (sintetis)",
+      "region_id": "3404170",
+      "lat": -7.618,
+      "lng": 110.43,
+      "capacity": 60,
+      "occupied": 0,
+      "remaining": 60,
+      "occupancy_pct": 0.0,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": true,
+        "toilet_count": 2,
+        "dapur": false,
+        "ramah_disabilitas": false
+      },
+      "is_assembly_point": false,
+      "in_zone": false,
+      "synthetic": true,
+      "alternatives": []
+    },
+    {
+      "id": "abe33dc6-dd7b-4296-b2d1-c529f2a16d12",
+      "name": "SD Turi 1 (sintetis)",
+      "region_id": "3404150",
+      "lat": -7.68,
+      "lng": 110.372,
+      "capacity": 150,
+      "occupied": 0,
+      "remaining": 150,
+      "occupancy_pct": 0.0,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": true,
+        "toilet_count": 4,
+        "dapur": false,
+        "ramah_disabilitas": false
+      },
+      "is_assembly_point": false,
+      "in_zone": false,
+      "synthetic": true,
+      "alternatives": []
+    }
+  ],
+  "attribution": null,
+  "simulated": true
+}

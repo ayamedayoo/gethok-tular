@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "49e0e579-ec68-4092-8537-9d21f7ad7871",
+      "name": "Ambulans Desa Kepuharjo",
+      "seats": 4,
+      "wheelchair": true,
+      "status": "siap",
+      "region_id": "3404170",
+      "lat": -7.622,
+      "lng": 110.456
+    },
+    {
+      "id": "8807357b-c548-428c-a5bc-e6bac2fadff5",
+      "name": "Mobil Siaga Umbulharjo",
+      "seats": 7,
+      "wheelchair": false,
+      "status": "siap",
+      "region_id": "3404170",
+      "lat": -7.624,
+      "lng": 110.438
+    },
+    {
+      "id": "c4280e65-c407-4baa-9502-c95a39eff189",
+      "name": "Pikap Desa Glagaharjo",
+      "seats": 6,
+      "wheelchair": false,
+      "status": "siap",
+      "region_id": "3404170",
+      "lat": -7.618,
+      "lng": 110.468
+    }
+  ],
+  "attribution": null,
+  "simulated": false
+}

@@ -1,0 +1,876 @@
+{
+  "data": {
+    "note": "Usulan urutan jemput. Keputusan tetap pada petugas di lapangan.",
+    "simulated": true,
+    "created_at": "2026-12-12T20:24:36.765535Z",
+    "destination": {
+      "shelter_id": "d43684bc-da33-41f4-95e0-a78fd152da49",
+      "name": "Masjid Umbulharjo (sintetis)"
+    },
+    "vehicles": [
+      {
+        "vehicle_id": "c4280e65-c407-4baa-9502-c95a39eff189",
+        "name": "Pikap Desa Glagaharjo",
+        "seats": 6,
+        "wheelchair": false,
+        "load": 6,
+        "stops": [
+          {
+            "order": 1,
+            "household_id": "77afbe92-c976-4716-88ad-b45b560647bd",
+            "household_code": "KK-UYZUUB",
+            "dusun": "Kalitengah Kidul",
+            "lat": -7.593234,
+            "lng": 110.471364,
+            "eta_s": 397,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "a9005e5d-0ada-4b79-8b24-72854119e628",
+                "name": "Marsinah Utomo (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 2,
+            "household_id": "7cd79521-e719-400f-9245-7995b45bc94e",
+            "household_code": "KK-MXNFVG",
+            "dusun": "Kalitengah Kidul",
+            "lat": -7.593294,
+            "lng": 110.472328,
+            "eta_s": 532,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "83959faa-53a4-429f-b0d8-9e3a376c7325",
+                "name": "Paijo Wulandari (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 3,
+            "household_id": "a4f9d354-6f08-47de-9eab-7b3f436ef05b",
+            "household_code": "KK-KM9XUR",
+            "dusun": "Kalitengah Kidul",
+            "lat": -7.592289,
+            "lng": 110.473369,
+            "eta_s": 675,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "6fb28877-db38-4c2b-b758-6bca62e408f2",
+                "name": "Marsinah Pratama (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 4,
+            "household_id": "5702e1ed-34b9-4595-835c-72559e4f11ee",
+            "household_code": "KK-AQKAFN",
+            "dusun": "Kalitengah Kidul",
+            "lat": -7.592134,
+            "lng": 110.470907,
+            "eta_s": 834,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "2f7e50a1-1d48-4040-b7d7-39d34043d382",
+                "name": "Yanto Utomo (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 5,
+            "household_id": "68331914-76ca-4532-8fbb-7295eef246c3",
+            "household_code": "KK-H4RFMJ",
+            "dusun": "Kalitengah Lor",
+            "lat": -7.58122,
+            "lng": 110.46819,
+            "eta_s": 1132,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "18604de0-d698-4c30-aed7-aea615ffeab3",
+                "name": "Budi Pratama (sintetis)",
+                "category": "disabilitas",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 6,
+            "household_id": "24b171b1-284d-473c-9de3-105d5b2bfe2a",
+            "household_code": "KK-R9NHLX",
+            "dusun": "Srunen",
+            "lat": -7.573196,
+            "lng": 110.478648,
+            "eta_s": 1461,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "2a4a047a-7ff5-4ec7-b360-5537bcd1f0eb",
+                "name": "Sutrisno Wulandari (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          }
+        ],
+        "duration_s": 2626,
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              110.468,
+              -7.618
+            ],
+            [
+              110.471364,
+              -7.593234
+            ],
+            [
+              110.472328,
+              -7.593294
+            ],
+            [
+              110.473369,
+              -7.592289
+            ],
+            [
+              110.470907,
+              -7.592134
+            ],
+            [
+              110.46819,
+              -7.58122
+            ],
+            [
+              110.478648,
+              -7.573196
+            ],
+            [
+              110.43,
+              -7.618
+            ]
+          ],
+          "source": "valhalla"
+        }
+      },
+      {
+        "vehicle_id": "49e0e579-ec68-4092-8537-9d21f7ad7871",
+        "name": "Ambulans Desa Kepuharjo",
+        "seats": 4,
+        "wheelchair": true,
+        "load": 4,
+        "stops": [
+          {
+            "order": 1,
+            "household_id": "9175b7a5-c8b2-4301-8926-45af44eb6526",
+            "household_code": "KK-5HKJDQ",
+            "dusun": "Kopeng",
+            "lat": -7.59779,
+            "lng": 110.455889,
+            "eta_s": 385,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "61e7eb5c-5fa8-4839-8e21-30380c842ffb",
+                "name": "Lestari Saputra (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 2,
+            "household_id": "fbd8c6d5-3b5b-4ffb-a184-f9d9d96daaa3",
+            "household_code": "KK-7NQEVE",
+            "dusun": "Kopeng",
+            "lat": -7.596031,
+            "lng": 110.455532,
+            "eta_s": 533,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "4a27775a-518b-4b99-8d9a-aa356cee7c26",
+                "name": "Joko Utomo (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 3,
+            "household_id": "a7c6cf2b-e3b4-47a5-a09f-115de2ef198c",
+            "household_code": "KK-T6CVCV",
+            "dusun": "Kopeng",
+            "lat": -7.596476,
+            "lng": 110.453206,
+            "eta_s": 690,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "222cf837-e3cf-400f-a662-7c91ae0b6e8c",
+                "name": "Wartini Sumarto (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 4,
+            "household_id": "5f26d30b-b12e-4e03-8f08-c5c028a2d660",
+            "household_code": "KK-EC7ZCR",
+            "dusun": "Pangukrejo",
+            "lat": -7.593863,
+            "lng": 110.437918,
+            "eta_s": 1055,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "d58a86fa-94c5-4c7d-bec0-e8bf26bb1923",
+                "name": "Joko Utomo (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          }
+        ],
+        "duration_s": 1578,
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              110.456,
+              -7.622
+            ],
+            [
+              110.455889,
+              -7.59779
+            ],
+            [
+              110.455532,
+              -7.596031
+            ],
+            [
+              110.453206,
+              -7.596476
+            ],
+            [
+              110.437918,
+              -7.593863
+            ],
+            [
+              110.43,
+              -7.618
+            ]
+          ],
+          "source": "valhalla"
+        }
+      },
+      {
+        "vehicle_id": "8807357b-c548-428c-a5bc-e6bac2fadff5",
+        "name": "Mobil Siaga Umbulharjo",
+        "seats": 7,
+        "wheelchair": false,
+        "load": 7,
+        "stops": [
+          {
+            "order": 1,
+            "household_id": "6d3fd81f-c195-45b8-a205-099e9eeaae82",
+            "household_code": "KK-BJGDN9",
+            "dusun": "Plosorejo",
+            "lat": -7.604638,
+            "lng": 110.441044,
+            "eta_s": 311,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "2e61c77c-0e97-4e55-9626-f99d6a438e4f",
+                "name": "Wagiyem Sumarto (sintetis)",
+                "category": "disabilitas",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 2,
+            "household_id": "137ce372-fa38-4543-9db7-9462cf5183f7",
+            "household_code": "KK-JYC8P6",
+            "dusun": "Plosorejo",
+            "lat": -7.604141,
+            "lng": 110.440737,
+            "eta_s": 441,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "dc10318b-172f-489d-902c-04ecfbb426d9",
+                "name": "Wartini Wiyono (sintetis)",
+                "category": "disabilitas",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              },
+              {
+                "id": "308d9e26-8fa2-4438-b2f9-db9c6671bd49",
+                "name": "Yanto Pratama (sintetis)",
+                "category": "ibu_hamil",
+                "priority": 2,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              },
+              {
+                "id": "abb705b0-8cdd-4a31-bdb4-4f80f954e89a",
+                "name": "Ngatini Utomo (sintetis)",
+                "category": "balita",
+                "priority": 2,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 3,
+            "household_id": "9b27ab5d-0246-44b0-811c-65c2ee8f35f8",
+            "household_code": "KK-WEB929",
+            "dusun": "Pangukrejo",
+            "lat": -7.597269,
+            "lng": 110.43541,
+            "eta_s": 698,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "4a0e0d7f-047d-4df7-924a-3bd3bed371a9",
+                "name": "Paijo Sumarto (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 4,
+            "household_id": "3fc6b63e-a56f-45e2-8b97-bead9a5a66c9",
+            "household_code": "KK-LV2UWQ",
+            "dusun": "Pangukrejo",
+            "lat": -7.596839,
+            "lng": 110.434822,
+            "eta_s": 830,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "de562126-807b-4392-bfd1-17678fa9c95f",
+                "name": "Marsinah Wiyono (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          },
+          {
+            "order": 5,
+            "household_id": "bdb20065-7849-420c-82ff-373c5b9d98dc",
+            "household_code": "KK-6V9VRQ",
+            "dusun": "Pangukrejo",
+            "lat": -7.593789,
+            "lng": 110.435274,
+            "eta_s": 999,
+            "priority": 3,
+            "persons": [
+              {
+                "id": "ee491d4a-fef1-41f9-aaed-e6425218f3ec",
+                "name": "Parjiyem Rahayu (sintetis)",
+                "category": "lansia",
+                "priority": 3,
+                "needs_wheelchair": false,
+                "picked_up_at": null
+              }
+            ]
+          }
+        ],
+        "duration_s": 1512,
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              110.438,
+              -7.624
+            ],
+            [
+              110.441044,
+              -7.604638
+            ],
+            [
+              110.440737,
+              -7.604141
+            ],
+            [
+              110.43541,
+              -7.597269
+            ],
+            [
+              110.434822,
+              -7.596839
+            ],
+            [
+              110.435274,
+              -7.593789
+            ],
+            [
+              110.43,
+              -7.618
+            ]
+          ],
+          "source": "valhalla"
+        }
+      }
+    ],
+    "unassigned": [
+      {
+        "household_code": "KK-2SUXB5",
+        "dusun": "Srunen",
+        "persons": [
+          {
+            "id": "bf2bef3c-277f-455e-a8d4-14be083475c7",
+            "name": "Yanto Sumarto (sintetis)",
+            "category": "lansia",
+            "priority": 3,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          },
+          {
+            "id": "b67e629c-7de5-464e-aaed-e7c63d8a847c",
+            "name": "Lestari Sudarmo (sintetis)",
+            "category": "disabilitas",
+            "priority": 3,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-FHBH59",
+        "dusun": "Srunen",
+        "persons": [
+          {
+            "id": "1e58f93d-0071-4ee4-9145-12c22acdbdaf",
+            "name": "Sukirno Purnomo (sintetis)",
+            "category": "lansia",
+            "priority": 3,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-JW5V5N",
+        "dusun": "Plosorejo",
+        "persons": [
+          {
+            "id": "de96ad65-de42-4706-a42e-bf655726f605",
+            "name": "Sutrisno Wibowo (sintetis)",
+            "category": "disabilitas",
+            "priority": 3,
+            "needs_wheelchair": true,
+            "picked_up_at": null
+          },
+          {
+            "id": "d513a833-c179-4ed9-924c-4862ddcc543b",
+            "name": "Ponirah Wiyono (sintetis)",
+            "category": "sakit",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-M7KL43",
+        "dusun": "Pangukrejo",
+        "persons": [
+          {
+            "id": "e961b120-3a91-40ed-8f64-68c7403b586c",
+            "name": "Ngatini Sudarmo (sintetis)",
+            "category": "disabilitas",
+            "priority": 3,
+            "needs_wheelchair": true,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-P8CAK9",
+        "dusun": "Kalitengah Lor",
+        "persons": [
+          {
+            "id": "0cb9a762-1359-41d5-a789-41d79402bacc",
+            "name": "Rahmat Wulandari (sintetis)",
+            "category": "lansia",
+            "priority": 3,
+            "needs_wheelchair": true,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-QVZDYX",
+        "dusun": "Kopeng",
+        "persons": [
+          {
+            "id": "79731fd0-9735-4795-bc08-6fffe6891430",
+            "name": "Paijo Prawiro (sintetis)",
+            "category": "disabilitas",
+            "priority": 3,
+            "needs_wheelchair": true,
+            "picked_up_at": null
+          },
+          {
+            "id": "a7fb4a51-5879-4b53-90c9-960c65817018",
+            "name": "Budi Susilo (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-SAUDWT",
+        "dusun": "Srunen",
+        "persons": [
+          {
+            "id": "f1815c4b-142a-44d5-9ac6-a1dc350b04fb",
+            "name": "Siti Hartono (sintetis)",
+            "category": "lansia",
+            "priority": 3,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          },
+          {
+            "id": "376b9c07-6f21-4306-903c-3e077e96811c",
+            "name": "Darmaji Sumarto (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-XSLAGA",
+        "dusun": "Kalitengah Lor",
+        "persons": [
+          {
+            "id": "496c268b-8bbe-4b78-891c-cfea2f7643f1",
+            "name": "Ngatini Sudarmo (sintetis)",
+            "category": "lansia",
+            "priority": 3,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          },
+          {
+            "id": "cbf8ed73-4c9f-4b08-ab92-567b3f2eb78f",
+            "name": "Siti Wibowo (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-YCTEJA",
+        "dusun": "Kalitengah Lor",
+        "persons": [
+          {
+            "id": "b2110662-d19d-4754-9302-7c7d86cebd65",
+            "name": "Ngatini Wibowo (sintetis)",
+            "category": "lansia",
+            "priority": 3,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          },
+          {
+            "id": "e4808d31-35c9-450a-80f2-c69d18f023e0",
+            "name": "Suparmi Wibowo (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-3M6TZM",
+        "dusun": "Kopeng",
+        "persons": [
+          {
+            "id": "96d15907-12a4-4552-9e06-3c91380b2dfb",
+            "name": "Tukiyem Wiyono (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-4GZ5RH",
+        "dusun": "Kalitengah Lor",
+        "persons": [
+          {
+            "id": "6bfbb00c-98f7-490b-a602-2c1588e8d986",
+            "name": "Marsinah Lestari (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-5HPR3Q",
+        "dusun": "Srunen",
+        "persons": [
+          {
+            "id": "6e60bdc1-6225-45da-9628-c6d95d32160f",
+            "name": "Parjiyem Sumarto (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-5TA3DQ",
+        "dusun": "Srunen",
+        "persons": [
+          {
+            "id": "57dbc402-6dd5-41f3-a716-85460191ec21",
+            "name": "Siti Prawiro (sintetis)",
+            "category": "sakit",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-8A975A",
+        "dusun": "Pangukrejo",
+        "persons": [
+          {
+            "id": "86ba99f3-cf0c-4202-8238-2aa5c4edfb7c",
+            "name": "Sutrisno Wiyono (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-8RNLYL",
+        "dusun": "Srunen",
+        "persons": [
+          {
+            "id": "27d73186-3124-4041-965c-ce64d8a69ca9",
+            "name": "Parjiyem Wulandari (sintetis)",
+            "category": "ibu_hamil",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-B26QPT",
+        "dusun": "Kalitengah Lor",
+        "persons": [
+          {
+            "id": "6a2062cf-6f92-4499-aa45-5dbc091bad44",
+            "name": "Ngatini Purnomo (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-CK5LEC",
+        "dusun": "Kalitengah Lor",
+        "persons": [
+          {
+            "id": "31e35462-c85f-4e6a-8f16-c5cd877a4c7d",
+            "name": "Sutrisno Sudarmo (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-EDC5VV",
+        "dusun": "Kalitengah Lor",
+        "persons": [
+          {
+            "id": "842ebf92-5fff-4600-a272-7fb31a9502e7",
+            "name": "Sri Lestari (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-EGF9Y3",
+        "dusun": "Srunen",
+        "persons": [
+          {
+            "id": "605ae424-92da-4486-8cef-ce7392ed493a",
+            "name": "Rahmat Prawiro (sintetis)",
+            "category": "ibu_hamil",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-FBXST6",
+        "dusun": "Pangukrejo",
+        "persons": [
+          {
+            "id": "2d409e06-a43f-4066-afad-0bc14d42a8ca",
+            "name": "Parjiyem Handayani (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-SKFKD8",
+        "dusun": "Kalitengah Lor",
+        "persons": [
+          {
+            "id": "11184cbb-07b8-4d47-b2aa-20becff8f3a9",
+            "name": "Tukiyem Susilo (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-SZLFXM",
+        "dusun": "Srunen",
+        "persons": [
+          {
+            "id": "575827ea-2205-4087-ac0c-2bc86909f638",
+            "name": "Joko Prawiro (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-U2TGKH",
+        "dusun": "Kopeng",
+        "persons": [
+          {
+            "id": "6b8f845f-e986-4719-a4fd-da5db122ac5d",
+            "name": "Lestari Rahayu (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      },
+      {
+        "household_code": "KK-U6D2V7",
+        "dusun": "Kopeng",
+        "persons": [
+          {
+            "id": "f09b015f-6d30-43f0-a4c0-73d0bb4a20a6",
+            "name": "Tukiyem Saputra (sintetis)",
+            "category": "balita",
+            "priority": 2,
+            "needs_wheelchair": false,
+            "picked_up_at": null
+          }
+        ],
+        "reason": "kursi kendaraan tidak cukup; perlu putaran kedua"
+      }
+    ],
+    "solver_ms": 6771,
+    "matrix_source": "valhalla",
+    "plan_id": "a103e5da-3a5c-4ab9-bc88-6521ad90db99"
+  },
+  "attribution": null,
+  "simulated": true
+}
