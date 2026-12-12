@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/*
+ * Token desain Gethok Tular. Penjelasan pilihan ada di frontend/DESIGN.md.
+ * Warna level (I–IV) mengikuti konvensi MAGMA dan hanya dipakai untuk level.
+ * Aksen nila tidak boleh dipakai untuk menandai bahaya.
+ */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-abu: #f3f4f1;
+  --color-abu-2: #e8eae4;
+  --color-garis: #d7dad3;
+  --color-garis-kuat: #b4b9af;
+  --color-batu: #5b6058;
+  --color-basal: #1f2328;
+  --color-kertas: #ffffff;
+
+  --color-nila: #2b3e7a;
+  --color-nila-tua: #1f2d5c;
+  --color-nila-muda: #e5e9f4;
+
+  --color-level-1: #2e7d32;
+  --color-level-1-teks: #ffffff;
+  --color-level-1-muda: #e3f0e4;
+  --color-level-2: #f2c230;
+  --color-level-2-teks: #2b2400;
+  --color-level-2-muda: #fbf1cf;
+  --color-level-3: #ef7d1f;
+  --color-level-3-teks: #2a1200;
+  --color-level-3-muda: #fce5d1;
+  --color-level-4: #c62828;
+  --color-level-4-teks: #ffffff;
+  --color-level-4-muda: #f8dcdc;
+
+  --color-sim: #b0103f;
+  --color-sim-muda: #fbe3ea;
+
+  --color-basi: #8a5a00;
+  --color-basi-muda: #fff2d4;
+
+  --radius-kecil: 4px;
+  --radius-kontrol: 8px;
+  --radius-panel: 12px;
+
+  --shadow-apung: 0 6px 20px -6px rgb(31 35 40 / 0.22), 0 1px 3px rgb(31 35 40 / 0.08);
+
+  --ease-keluar: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-abu);
+    color: var(--color-basal);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-nila-muda);
+    color: var(--color-basal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-nila);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility teks-verbatim {
+  /* Teks resmi ditampilkan apa adanya: jaga baris baru dari sumber. */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
