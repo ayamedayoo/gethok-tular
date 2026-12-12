@@ -1,0 +1,56 @@
+{
+  "title": "Latihan: Merapi naik ke Level IV (Awas) — FIKTIF",
+  "catatan": "Semua teks di skenario ini dikarang untuk latihan. Bukan laporan PVMBG. Selalu tampil dengan watermark SIMULASI.",
+  "status_override": {"MER": {"level": 4, "status": "Level IV (Awas)"}},
+  "events": [
+    {
+      "offset_s": 0,
+      "kind": "VAR",
+      "payload": {
+        "gunung_api": {"code": "MER", "nama": "Merapi", "status": 4},
+        "laporan_terakhir": {
+          "noticenumber": "202612131200",
+          "tanggal": "2026-12-13",
+          "rekomendasi": "[SIMULASI] 1. Masyarakat tidak melakukan aktivitas apa pun dalam radius 7 km dari puncak Gunung Merapi. 2. Warga di Kecamatan Cangkringan, Pakem, Turi, Dukun, dan Srumbung yang berada di dalam radius tersebut segera menuju titik kumpul dan pengungsian sesuai arahan BPBD. 3. Masyarakat agar tenang dan tidak mempercayai isu yang tidak jelas sumbernya."
+        },
+        "share": {"url": null}
+      }
+    },
+    {
+      "offset_s": 90,
+      "kind": "VEN",
+      "payload": {
+        "data": {
+          "id": "ven-latihan-1",
+          "code_ga": "MER",
+          "nama_gunung_api": "Merapi",
+          "local_datetime": "2026-12-13 12:15:00",
+          "time_zone": "WIB",
+          "iso_datetime": "2026-12-13T05:15:00Z",
+          "tingkat_aktivitas": "Level IV (Awas)",
+          "rekomendasi": "[SIMULASI] Ikuti rekomendasi radius 7 km.",
+          "deskripsi": {"visual": "[SIMULASI] Terjadi awan panas guguran dengan jarak luncur 3 km ke arah barat daya. Kolom abu teramati 1.000 m di atas puncak."},
+          "share": {"url": null}
+        }
+      }
+    },
+    {
+      "offset_s": 150,
+      "kind": "VONA",
+      "payload": {
+        "data": {
+          "uuid": "vona-latihan-1",
+          "noticenumber": "2026MERSIM1",
+          "issued_utc": "2026-12-13T05:20:00Z",
+          "code_id": "MER",
+          "volcano": "Merapi",
+          "cu_code": "RED",
+          "prev_code": "ORANGE",
+          "type": "EXERCISE",
+          "description": "[SIMULASI] Eruption with ash cloud at 05:15 UTC. Ash cloud moving to west-southwest.",
+          "share": {"url": null}
+        }
+      }
+    }
+  ]
+}
