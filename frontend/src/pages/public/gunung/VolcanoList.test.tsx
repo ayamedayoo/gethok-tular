@@ -19,13 +19,13 @@ describe('VolcanoList', () => {
       const link = screen.getByRole('link', { name: new RegExp(`^${v.name}, `) })
       expect(link).toHaveAccessibleName(expect.stringContaining(`${v.name}, ${v.level_text},`))
       const section = link.closest('section')!
-      expect(within(section).getByRole('heading', { level: 2 })).toHaveTextContent(v.level_text)
+      expect(within(section).getByRole('heading', { level: 3 })).toHaveTextContent(v.level_text)
     }
   })
 
   it('mengurutkan kelompok dari level tertinggi', () => {
     renderList()
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(headings).toEqual(['Level III (Siaga)', 'Level II (Waspada)', 'Level I (Normal)'])
   })
 

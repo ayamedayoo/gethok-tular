@@ -2,6 +2,7 @@ const TZ = 'Asia/Jakarta'
 
 const tanggal = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: TZ })
 const tanggalPendek = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: TZ })
+const hari = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })
 const jam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: TZ })
 
 function toDate(iso: string) {
@@ -16,6 +17,11 @@ export function formatJam(iso: string) {
 /** "12 Des 2026" */
 export function formatTanggal(iso: string) {
   return tanggal.format(toDate(iso))
+}
+
+/** "Sabtu, 12 Desember 2026" */
+export function formatHari(d: Date = new Date()) {
+  return hari.format(d)
 }
 
 /** "12 Des 2026, 19.40 WIB" */

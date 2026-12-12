@@ -6,8 +6,9 @@ import type { VolcanoLevel } from '../../api/types'
 import { ApiError } from '../../api/client'
 import { SourceBadge } from '../../components/SourceBadge'
 import { isLevel } from '../../lib/levels'
-import { formatJam } from '../../lib/time'
 import { useMediaQuery } from '../../lib/useMediaQuery'
+import { Highlights } from './gunung/Highlights'
+import { StatusBoard } from './gunung/StatusBoard'
 import { VolcanoDetailPanel } from './gunung/VolcanoDetailPanel'
 import { VolcanoList } from './gunung/VolcanoList'
 import { VolcanoMap } from './gunung/VolcanoMap'
@@ -58,7 +59,7 @@ export default function GunungPage() {
       attribution={list.data?.attribution ?? null}
       simulated={simulated}
       compact={!desktop}
-      className={desktop ? 'h-full' : 'mt-5 -mx-4 h-[300px] border-y border-garis'}
+      className={desktop ? 'h-full' : 'mt-6 -mx-4 h-[320px] border-y border-garis'}
     />
   )
   const mapSlot = desktop ? null : map
@@ -72,6 +73,7 @@ export default function GunungPage() {
           attribution={detail.data?.attribution ?? null}
           simulated={Boolean(detail.data?.simulated)}
           mapSlot={mapSlot}
+          bandClassName={desktop ? '-mx-6 -mt-6 px-6 pt-5 pb-6' : '-mx-4 -mt-5 px-4 pt-4 pb-6'}
         />
       )
     } else if (detail.isError) {
@@ -91,36 +93,49 @@ export default function GunungPage() {
       panel = <Loading text="Memuat laporan gunung…" />
     }
   } else {
-    panel = (
+    const bleed = desktop ? '-mx-6 -mt-6 px-6 pt-6 pb-6' : '-mx-4 -mt-5 px-4 pt-5 pb-6'
+    panel = list.data ? (
       <>
-        <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">Gunung api hari ini</h1>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-batu">
-          Level aktivitas resmi dari MAGMA Indonesia, PVMBG.
-          {list.data?.attribution?.source_updated_at && (
-            <> Diperbarui pukul <span className="tabular">{formatJam(list.data.attribution.source_updated_at)}</span>.</>
+        <StatusBoard
+          className={bleed}
+          volcanoes={volcanoes}
+          updatedAt={list.data.attribution?.source_updated_at ?? null}
+          level={level}
+          onLevel={(l) => setParam('level', l ? String(l) : null)}
+        />
+        <Highlights className="mt-6" volcanoes={volcanoes} />
+        {mapSlot}
+        <div className="mt-8">
+          <VolcanoList
+            volcanoes={volcanoes}
+            query={query}
+            onQuery={(q) => setParam('cari', q || null)}
+            level={level}
+            onLevel={(l) => setParam('level', l ? String(l) : null)}
+          />
+        </div>
+        <SourceBadge className="mt-8" attribution={list.data.attribution} simulated={simulated} issuedLabel="Status diperbarui" />
+      </>
+    ) : (
+      <>
+        <div className={`bg-basal text-kertas ${bleed}`}>
+          <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">Status gunung api</h1>
+          {list.isPending && (
+            <p role="status" className="mt-3 flex items-center gap-2 text-[14px] text-kertas/75">
+              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+              Memuat status dari MAGMA Indonesia, PVMBG…
+            </p>
           )}
-        </p>
-        <div className="mt-5">
-          {list.isPending ? (
-            <Loading text="Memuat status gunung api…" />
-          ) : list.isError ? (
+        </div>
+        {list.isError && (
+          <div className="mt-6">
             <Problem
               title="Status gunung api belum bisa dimuat"
               body="Periksa koneksi internet, lalu coba lagi."
               onRetry={() => list.refetch()}
             />
-          ) : (
-            <VolcanoList
-              volcanoes={volcanoes}
-              query={query}
-              onQuery={(q) => setParam('cari', q || null)}
-              level={level}
-              onLevel={(l) => setParam('level', l ? String(l) : null)}
-              mapSlot={mapSlot}
-            />
-          )}
-        </div>
-        {list.data && <SourceBadge className="mt-8" attribution={list.data.attribution} simulated={simulated} issuedLabel="Status diperbarui" />}
+          </div>
+        )}
       </>
     )
   }

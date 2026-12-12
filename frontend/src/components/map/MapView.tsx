@@ -2,6 +2,7 @@ import maplibregl, { type Map as MlMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { BASEMAP_STYLE } from '../../api/config'
+import { applyBasemapTheme } from './basemap'
 import { INDONESIA } from './bounds'
 
 const LOCALE = {
@@ -79,6 +80,7 @@ export function MapView({ onMap, cooperative = false, label, className = '', chi
     map.once('style.load', () => {
       if (!alive) return
       applyIndonesianLabels(map)
+      applyBasemapTheme(map)
       onMapRef.current(map)
     })
     return () => {
@@ -89,7 +91,7 @@ export function MapView({ onMap, cooperative = false, label, className = '', chi
   }, [cooperative, label])
 
   return (
-    <div className={`relative isolate overflow-hidden bg-abu-2 ${className}`}>
+    <div className={`relative isolate overflow-hidden bg-[#f1f0ea] ${className}`}>
       <div ref={ref} className="h-full w-full" />
       {children}
     </div>

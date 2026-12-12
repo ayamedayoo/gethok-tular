@@ -13,39 +13,43 @@ type Props = {
   simulated: boolean
   /** Peta di HP disisipkan setelah rekomendasi. */
   mapSlot?: ReactNode
+  /** Kelas untuk pita kepala gelap supaya bisa selebar panel. */
+  bandClassName?: string
 }
 
 /** Warna titik untuk kode penerbangan VONA; teks kodenya tetap ditampilkan apa adanya. */
 const VONA_DOT: Record<string, string> = { GREEN: '#2f8f46', YELLOW: '#e0b100', ORANGE: '#e3701b', RED: '#c01f1f' }
 
-export function VolcanoDetailPanel({ volcano: v, attribution, simulated, mapSlot }: Props) {
+export function VolcanoDetailPanel({ volcano: v, attribution, simulated, mapSlot, bandClassName = '' }: Props) {
   const var_ = v.var_latest
   const zone = v.official_zone
   const style = LEVEL_STYLE[v.level]
 
   return (
     <article aria-labelledby="judul-gunung">
-      <Link
-        to="/"
-        className="-ml-2 inline-flex items-center gap-1 rounded-kontrol px-2 py-1.5 text-sm font-semibold text-nila hover:bg-nila-muda"
-      >
-        <ChevronLeft className="size-4" aria-hidden="true" />
-        Semua gunung
-      </Link>
+      <div className={`bg-basal text-kertas ${bandClassName}`}>
+        <Link
+          to="/"
+          className="-ml-2 inline-flex items-center gap-1 rounded-kontrol px-2 py-1.5 text-sm font-semibold text-kertas/80 hover:bg-kertas/10 hover:text-kertas"
+        >
+          <ChevronLeft className="size-4" aria-hidden="true" />
+          Semua gunung
+        </Link>
 
-      <header className="mt-4 flex items-start gap-4">
-        <LevelBlock level={v.level} size="lg" />
-        <div className="min-w-0 pt-0.5">
-          <h1 id="judul-gunung" className="text-[28px] leading-tight font-bold tracking-[-0.02em]">
-            {v.name}
-          </h1>
-          <p className="mt-1 text-[17px] font-semibold">{v.level_text}</p>
-          <p className="mt-0.5 text-sm text-batu">
-            Berlaku sejak <span className="tabular">{formatTanggal(v.status_since)}</span>
-            {v.province && <>. {v.province}</>}
-          </p>
-        </div>
-      </header>
+        <header className="mt-4 flex items-start gap-4">
+          <LevelBlock level={v.level} size="lg" />
+          <div className="min-w-0 pt-0.5">
+            <h1 id="judul-gunung" className="text-[28px] leading-tight font-bold tracking-[-0.02em]">
+              {v.name}
+            </h1>
+            <p className="mt-1 text-[17px] font-semibold">{v.level_text}</p>
+            <p className="mt-0.5 text-sm text-kertas/70">
+              Berlaku sejak <span className="tabular">{formatTanggal(v.status_since)}</span>
+              {v.province && <>. {v.province}</>}
+            </p>
+          </div>
+        </header>
+      </div>
 
       {v.zone_mismatch && var_ && (
         <div role="alert" className="mt-6 rounded-panel border border-level-3 bg-level-3-muda p-4">

@@ -1,11 +1,11 @@
 import { ChevronRight, Search, X } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { useId } from 'react'
 import { Link } from 'react-router'
 import type { VolcanoLevel, VolcanoSummary } from '../../../api/types'
 import { LevelBlock } from '../../../components/LevelBadge'
-import { LEVEL_STYLE, ROMAWI } from '../../../lib/levels'
+import { LEVEL_NAME, ROMAWI } from '../../../lib/levels'
 import { formatTanggal } from '../../../lib/time'
-import { countByLevel, groupByLevel, matchVolcano } from './grouping'
+import { groupByLevel, matchVolcano } from './grouping'
 
 type Props = {
   volcanoes: VolcanoSummary[]
@@ -13,20 +13,33 @@ type Props = {
   onQuery: (q: string) => void
   level: VolcanoLevel | null
   onLevel: (l: VolcanoLevel | null) => void
-  /** Peta di HP disisipkan di antara filter dan daftar. */
-  mapSlot?: ReactNode
 }
 
-export function VolcanoList({ volcanoes, query, onQuery, level, onLevel, mapSlot }: Props) {
+/** Semua gunung, dikelompokkan per level. Saring level dilakukan lewat papan status di atasnya. */
+export function VolcanoList({ volcanoes, query, onQuery, level, onLevel }: Props) {
   const searchId = useId()
-  const counts = countByLevel(volcanoes)
-  const levels = ([4, 3, 2, 1] as const).filter((l) => counts[l] > 0)
   const shown = volcanoes.filter((v) => (level === null || v.level === level) && matchVolcano(v, query))
   const groups = groupByLevel(shown)
 
   return (
-    <div>
-      <div className="space-y-3">
+    <section aria-labelledby="judul-semua">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="judul-semua" className="text-[17px] font-bold tracking-[-0.01em]">
+          Semua gunung
+        </h2>
+        {level !== null && (
+          <button
+            type="button"
+            onClick={() => onLevel(null)}
+            className="inline-flex items-center gap-1 rounded-kontrol px-2 py-1 text-[13px] font-semibold text-nila hover:bg-nila-muda"
+          >
+            Level {ROMAWI[level]} ({LEVEL_NAME[level]}) saja
+            <X className="size-3.5" aria-hidden="true" />
+            <span className="sr-only">, hapus saringan</span>
+          </button>
+        )}
+      </div>
+      <div className="mt-3">
         <label htmlFor={searchId} className="sr-only">
           Cari gunung api
         </label>
@@ -53,27 +66,7 @@ export function VolcanoList({ volcanoes, query, onQuery, level, onLevel, mapSlot
             </button>
           )}
         </div>
-
-        <div role="group" aria-label="Saring menurut level" className="flex flex-wrap gap-1.5">
-          <FilterButton pressed={level === null} onClick={() => onLevel(null)}>
-            Semua <span className="tabular text-batu">{volcanoes.length}</span>
-          </FilterButton>
-          {levels.map((l) => (
-            <FilterButton key={l} pressed={level === l} onClick={() => onLevel(level === l ? null : l)}>
-              <span
-                aria-hidden="true"
-                className={`inline-grid h-5 min-w-7 place-items-center rounded-[3px] px-1 text-[11px] font-extrabold ${LEVEL_STYLE[l].fill}`}
-              >
-                {ROMAWI[l]}
-              </span>
-              <span className="sr-only">Level {ROMAWI[l]}</span>
-              <span className="tabular">{counts[l]}</span>
-            </FilterButton>
-          ))}
-        </div>
       </div>
-
-      {mapSlot}
 
       {groups.length === 0 ? (
         <div className="mt-8 rounded-panel border border-dashed border-garis-kuat px-4 py-6 text-center">
@@ -99,28 +92,13 @@ export function VolcanoList({ volcanoes, query, onQuery, level, onLevel, mapSlot
           </button>
         </div>
       ) : (
-        <div className="mt-6 space-y-7">
+        <div className="mt-5 space-y-7">
           {groups.map((g) => (
             <LevelSection key={`${g.level}-${g.levelText}`} level={g.level} levelText={g.levelText} items={g.items} />
           ))}
         </div>
       )}
-    </div>
-  )
-}
-
-function FilterButton({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[13.5px] font-semibold transition-colors duration-150 ${
-        pressed ? 'border-basal bg-basal text-kertas [&_.text-batu]:text-kertas/70' : 'border-garis-kuat bg-kertas text-basal hover:border-batu'
-      }`}
-    >
-      {children}
-    </button>
+    </section>
   )
 }
 
@@ -131,9 +109,9 @@ function LevelSection({ level, levelText, items }: { level: VolcanoLevel; levelT
       <div className="flex items-center gap-3">
         <LevelBlock level={level} size="sm" />
         <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3 border-b border-garis pb-2">
-          <h2 id={headingId} className="text-[17px] font-bold tracking-[-0.01em]">
+          <h3 id={headingId} className="text-[17px] font-bold tracking-[-0.01em]">
             {levelText}
-          </h2>
+          </h3>
           <span className="tabular shrink-0 text-[13px] text-batu">{items.length} gunung</span>
         </div>
       </div>

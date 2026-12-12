@@ -129,6 +129,25 @@
     box-shadow: 0 0 0 1.5px var(--color-kertas);
   }
 
+  /* Satu-satunya gerak berulang di peta: denyut pelan di kaki gunung berstatus Siaga dan Awas. */
+  .gt-marker[data-level="3"] .gt-marker-tiang::before,
+  .gt-marker[data-level="4"] .gt-marker-tiang::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    bottom: -12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--color-level-3);
+    opacity: 0;
+    animation: gt-denyut 2.6s var(--ease-keluar) infinite;
+  }
+
+  .gt-marker[data-level="4"] .gt-marker-tiang::before {
+    border-color: var(--color-level-4);
+  }
+
   .gt-marker-papan {
     display: inline-flex;
     align-items: center;
@@ -233,6 +252,17 @@
     font-family: var(--font-sans);
     border-color: var(--color-batu) !important;
     color: var(--color-batu);
+  }
+}
+
+@keyframes gt-denyut {
+  from {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(2.3);
+    opacity: 0;
   }
 }
 
