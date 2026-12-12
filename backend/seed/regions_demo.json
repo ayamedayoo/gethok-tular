@@ -1,0 +1,113 @@
+{
+ "_catatan": "Data wilayah demo. Nama dan ID mengikuti format API wilayah MAGMA (kode BPS). Titik referensi = perkiraan pusat kecamatan, ditetapkan manual (PRD F04). Jalankan scripts/sync_regions.py di staging untuk menyelaraskan ID dengan API wilayah asli.",
+ "provinces": [
+  {
+   "id": "33",
+   "name": "JAWA TENGAH"
+  },
+  {
+   "id": "34",
+   "name": "DI YOGYAKARTA"
+  },
+  {
+   "id": "35",
+   "name": "JAWA TIMUR"
+  }
+ ],
+ "cities": [
+  {
+   "id": "3308",
+   "parent_id": "33",
+   "name": "KABUPATEN MAGELANG"
+  },
+  {
+   "id": "3404",
+   "parent_id": "34",
+   "name": "KABUPATEN SLEMAN"
+  },
+  {
+   "id": "3508",
+   "parent_id": "35",
+   "name": "KABUPATEN LUMAJANG"
+  }
+ ],
+ "districts": [
+  {
+   "id": "3404170",
+   "parent_id": "3404",
+   "name": "CANGKRINGAN",
+   "ref": [
+    -7.66,
+    110.46
+   ],
+   "volcano": "MERAPI",
+   "indga": 3
+  },
+  {
+   "id": "3404160",
+   "parent_id": "3404",
+   "name": "PAKEM",
+   "ref": [
+    -7.667,
+    110.42
+   ],
+   "volcano": "MERAPI",
+   "indga": 2
+  },
+  {
+   "id": "3404150",
+   "parent_id": "3404",
+   "name": "TURI",
+   "ref": [
+    -7.649,
+    110.38
+   ],
+   "volcano": "MERAPI",
+   "indga": 2
+  },
+  {
+   "id": "3404070",
+   "parent_id": "3404",
+   "name": "DEPOK",
+   "ref": [
+    -7.76,
+    110.4
+   ],
+   "volcano": null,
+   "indga": null
+  },
+  {
+   "id": "3308060",
+   "parent_id": "3308",
+   "name": "DUKUN",
+   "ref": [
+    -7.556,
+    110.375
+   ],
+   "volcano": "MERAPI",
+   "indga": 3
+  },
+  {
+   "id": "3308050",
+   "parent_id": "3308",
+   "name": "SRUMBUNG",
+   "ref": [
+    -7.59,
+    110.34
+   ],
+   "volcano": "MERAPI",
+   "indga": 2
+  },
+  {
+   "id": "3508020",
+   "parent_id": "3508",
+   "name": "PRONOJIWO",
+   "ref": [
+    -8.21,
+    112.94
+   ],
+   "volcano": "SEMERU",
+   "indga": 2
+  }
+ ]
+}

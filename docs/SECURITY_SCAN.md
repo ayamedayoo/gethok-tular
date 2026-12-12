@@ -1,6 +1,41 @@
 # Hasil Pemindaian Kerentanan Dependensi
 
-Diisi pada Minggu 13 Des 2026 (PRD Bagian 16) dengan keluaran:
-- `pip-audit` (backend, iot/mesh-gateway)
-- `npm audit` (frontend)
-- `gitleaks detect` (seluruh riwayat Git)
+Dijalankan ulang otomatis di CI (`.github/workflows/ci.yml`) pada setiap push/PR. Hasil terakhir dijalankan manual
+oleh Samuel. Pemindaian frontend (`npm audit`) dan `iot/mesh-gateway` ditambahkan pemiliknya sebelum submit.
+
+## Backend — `pip-audit` (12–13 Des 2026)
+
+```
+$ cd backend && pip-audit --skip-editable
+No known vulnerabilities found
+```
+
+Catatan: pemindaian pertama (versi awal yang dikunci) menemukan CVE pada `starlette 0.41.3`, `PyJWT 2.10.1`, dan
+`PyNaCl 1.5.0`. Semua dependensi dinaikkan ke versi terbaru (`backend/pyproject.toml`), 68 test lulus ulang, dan
+pemindaian ulang bersih. Paket `qrcode` diganti `segno` (BSD-3) karena metadata `qrcode` mencantumkan klasifier
+lisensi "Other/Proprietary".
+
+## Rahasia — `gitleaks` v8.21.2, seluruh riwayat Git
+
+```
+$ docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 detect --source /repo --config /repo/.gitleaks.toml --redact
+INF no leaks found
+```
+
+Satu temuan diperiksa manual dan dinyatakan salah tangkap, dicatat di `.gitleaksignore`: baris `MAGMA_SECRET_KEY=`
+**kosong** di `.env.example` commit `73d9078`. Aturan generik membaca baris berikutnya (`MAGMA_DAILY_SOFT_LIMIT=4500`)
+sebagai nilai. Aturan khusus `magma-secret-key` sudah diperbaiki supaya tidak melewati baris baru, dan diuji tetap
+menangkap nilai rahasia sungguhan.
+
+## Kontrol lain yang diuji otomatis
+- Endpoint `/api/ops/*` tanpa token → 401, peran salah → 403, akun desa di luar wilayahnya → 403.
+- Password hanya tersimpan sebagai hash Argon2id; akun terkunci 15 menit setelah 10 gagal; login 5/menit/IP.
+- Koordinat warga tidak muncul di log (disamarkan) dan hanya tersimpan sebagai titik bulat 3 desimal di cache.
+- Klien MAGMA tidak pernah mengirim permintaan ke path di luar whitelist atau layer WMS di luar daftar resmi.
+- Data simulasi tidak pernah keluar lewat endpoint data resmi dan tidak pernah dikirim ke topik `gt-kec-*`.
+
+## Frontend — `npm audit`
+*(diisi William)*
+
+## IoT — `pip-audit` mesh-gateway
+*(diisi Faris)*

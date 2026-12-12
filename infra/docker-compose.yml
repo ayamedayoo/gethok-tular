@@ -1,0 +1,101 @@
+# Server pusat Gethok Tular (staging/produksi). Jalankan dari folder repo:
+#   docker compose -f infra/docker-compose.yml --env-file .env up -d --build
+# Semua image open source. Runtime: Docker Engine atau Podman (bukan Docker Desktop).
+name: gethok-tular
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gethok}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}
+      POSTGRES_DB: ${POSTGRES_DB:-gethok}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gethok}"]
+      interval: 10s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--save", "60", "1", "--appendonly", "no"]
+    volumes:
+      - valkeydata:/data
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-gethok}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-gethok}
+      VALKEY_URL: redis://valkey:6379/0
+      ED25519_PRIVATE_KEY_PATH: /app/secrets/ed25519.key
+      VISUAL_DIR: /app/data/frames
+      NTFY_BASE_URL: http://ntfy:80
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+    volumes:
+      - ../secrets:/app/secrets:ro
+      - frames:/app/data/frames
+    depends_on:
+      db: {condition: service_healthy}
+      valkey: {condition: service_started}
+
+  ntfy:
+    image: binwiederhier/ntfy:v2.11.0
+    restart: unless-stopped
+    command: ["serve"]
+    environment:
+      NTFY_BASE_URL: https://ntfy.${DOMAIN:?isi DOMAIN di .env}
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+      NTFY_CACHE_DURATION: 24h
+      NTFY_ENABLE_LOGIN: "false"
+      NTFY_UPSTREAM_BASE_URL: ""      # tanpa relay Firebase/ntfy.sh; aplikasi versi F-Droid
+    volumes:
+      - ntfycache:/var/cache/ntfy
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    restart: unless-stopped
+    ports:
+      - "8883:8883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - ../secrets/mosquitto:/mosquitto/secrets:ro
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/dist:/srv/frontend:ro
+      - caddydata:/data
+    depends_on: [backend, ntfy]
+
+  # Rute evakuasi (modul evac, Faris). Aktifkan: --profile routing
+  valhalla:
+    profiles: ["routing"]
+    image: ghcr.io/gis-ops/docker-valhalla/valhalla:latest
+    restart: unless-stopped
+    environment:
+      tile_urls: ${VALHALLA_PBF_URL:-}
+      use_tiles_ignore_pbf: "True"
+    volumes:
+      - ./valhalla:/custom_files
+
+volumes:
+  pgdata:
+  valkeydata:
+  ntfycache:
+  caddydata:
+  frames:

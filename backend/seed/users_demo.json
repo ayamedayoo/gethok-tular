@@ -1,0 +1,43 @@
+{
+ "_catatan": "Akun demo. Password diambil dari env SEED_DEMO_PASSWORD, tidak pernah ditulis di repo.",
+ "users": [
+  {
+   "username": "admin",
+   "role": "admin",
+   "region_scope": []
+  },
+  {
+   "username": "bpbd.sleman",
+   "role": "bpbd",
+   "region_scope": [
+    "3404"
+   ]
+  },
+  {
+   "username": "bpbd.magelang",
+   "role": "bpbd",
+   "region_scope": [
+    "3308"
+   ]
+  },
+  {
+   "username": "desa.cangkringan",
+   "role": "desa",
+   "region_scope": [
+    "3404170"
+   ]
+  },
+  {
+   "username": "posko.pakem",
+   "role": "posko",
+   "region_scope": [
+    "3404160"
+   ]
+  },
+  {
+   "username": "pengamat",
+   "role": "pengamat",
+   "region_scope": []
+  }
+ ]
+}

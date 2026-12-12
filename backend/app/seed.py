@@ -1,0 +1,87 @@
+"""Isi data sintetis wilayah demo + akun demo.  Jalankan: python -m app.seed
+
+Password akun demo diambil dari env SEED_DEMO_PASSWORD (tidak pernah ditulis di repo).
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+from geoalchemy2.shape import from_shape
+from shapely.geometry import Point
+from sqlalchemy import select
+
+from app.auth.security import hash_password
+from app.core.config import BACKEND_DIR, get_settings
+from app.core.db import session_scope
+from app.core.models import Region, Shelter, User
+
+SEED = BACKEND_DIR / "seed"
+
+
+def _load(name: str) -> dict:
+    return json.loads((SEED / name).read_text(encoding="utf-8"))
+
+
+def seed_regions(db) -> int:
+    d = _load("regions_demo.json")
+    n = 0
+    for p in d["provinces"]:
+        db.merge(Region(id=p["id"], level="province", parent_id=None, name=p["name"]))
+        n += 1
+    for c in d["cities"]:
+        db.merge(Region(id=c["id"], level="city", parent_id=c["parent_id"], name=c["name"]))
+        n += 1
+    for k in d["districts"]:
+        lat, lng = k["ref"]
+        existing = db.get(Region, k["id"])
+        r = existing or Region(id=k["id"])
+        r.level, r.parent_id, r.name = "district", k["parent_id"], k["name"]
+        r.ref_point = from_shape(Point(lng, lat), srid=4326)
+        db.add(r)
+        n += 1
+    return n
+
+
+def seed_shelters(db) -> int:
+    n = 0
+    for s in _load("shelters_demo.json")["shelters"]:
+        if db.scalar(select(Shelter).where(Shelter.name == s["name"])):
+            continue
+        db.add(Shelter(name=s["name"], region_id=s["region_id"], capacity=s["capacity"],
+                       geom=from_shape(Point(s["lng"], s["lat"]), srid=4326), facilities=s.get("facilities", {}),
+                       is_assembly_point=s.get("is_assembly_point", False)))
+        n += 1
+    return n
+
+
+def seed_users(db) -> int:
+    pw = get_settings().seed_demo_password or os.environ.get("SEED_DEMO_PASSWORD", "")
+    if len(pw) < 12:
+        print("SEED_DEMO_PASSWORD belum diisi (min. 12 karakter); akun demo dilewati.", file=sys.stderr)
+        return 0
+    n = 0
+    for u in _load("users_demo.json")["users"]:
+        if db.scalar(select(User).where(User.username == u["username"])):
+            continue
+        db.add(User(username=u["username"], role=u["role"], region_scope=u["region_scope"],
+                    password_hash=hash_password(pw), failed_logins=0))
+        n += 1
+    return n
+
+
+def main() -> None:
+    with session_scope() as db:
+        r = seed_regions(db)
+        db.flush()
+        s = seed_shelters(db)
+        u = seed_users(db)
+    print(f"seed: {r} wilayah, {s} pengungsian, {u} akun")
+    if "--hazards" in sys.argv:
+        from app.magma.poller import refresh_region_hazards
+        print(f"hazard titik referensi: {refresh_region_hazards()} kecamatan")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,74 @@
+{
+ "_catatan": "Pengungsian SINTETIS untuk demo (bukan data resmi). Modul evac (Faris) boleh menambah.",
+ "shelters": [
+  {
+   "name": "Balai Desa Argomulyo (sintetis)",
+   "region_id": "3404170",
+   "lat": -7.7,
+   "lng": 110.47,
+   "capacity": 250,
+   "facilities": {
+    "toilet": 6,
+    "dapur": true,
+    "ramah_disabilitas": true
+   }
+  },
+  {
+   "name": "GOR Pakem (sintetis)",
+   "region_id": "3404160",
+   "lat": -7.69,
+   "lng": 110.418,
+   "capacity": 400,
+   "facilities": {
+    "toilet": 10,
+    "dapur": true,
+    "ramah_disabilitas": true
+   }
+  },
+  {
+   "name": "SD Turi 1 (sintetis)",
+   "region_id": "3404150",
+   "lat": -7.68,
+   "lng": 110.372,
+   "capacity": 150,
+   "facilities": {
+    "toilet": 4,
+    "dapur": false,
+    "ramah_disabilitas": false
+   }
+  },
+  {
+   "name": "Lapangan Dukun - titik kumpul (sintetis)",
+   "region_id": "3308060",
+   "lat": -7.575,
+   "lng": 110.36,
+   "capacity": 500,
+   "facilities": {},
+   "is_assembly_point": true
+  },
+  {
+   "name": "Balai Desa Srumbung (sintetis)",
+   "region_id": "3308050",
+   "lat": -7.61,
+   "lng": 110.32,
+   "capacity": 200,
+   "facilities": {
+    "toilet": 5,
+    "dapur": true,
+    "ramah_disabilitas": false
+   }
+  },
+  {
+   "name": "Balai Desa Supiturang (sintetis)",
+   "region_id": "3508020",
+   "lat": -8.24,
+   "lng": 112.93,
+   "capacity": 300,
+   "facilities": {
+    "toilet": 6,
+    "dapur": true,
+    "ramah_disabilitas": true
+   }
+  }
+ ]
+}

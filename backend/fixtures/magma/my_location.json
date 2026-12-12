@@ -1,0 +1,13 @@
+{
+ "success": true,
+ "data": {
+  "_fixture": "SINTETIS: titik tanpa fixture",
+  "provinsi": null,
+  "kab_kota": null,
+  "volcano": null,
+  "volcano_advisory": null,
+  "ground_movement": null,
+  "earthquake": null,
+  "tsunami": null
+ }
+}

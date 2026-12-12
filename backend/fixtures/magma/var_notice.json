@@ -1,0 +1,40 @@
+{
+ "gunung_api": {
+  "code": "KRA",
+  "nama": "Anak Krakatau",
+  "deskripsi": "Terletak di Kab/Kota KABUPATEN LAMPUNG SELATAN, Lampung dengan posisi geografis di Latitude -6.102°LU, Longitude 105.423°BT dan memiliki ketinggian 157.0 mdpl",
+  "status": 3,
+  "koordinat": {
+   "latitude": -6.102,
+   "longitude": 105.423
+  },
+  "elevation": 157.0
+ },
+ "laporan_terakhir": {
+  "noticenumber": "202607141200",
+  "tanggal": "2026-07-14",
+  "dibuat_oleh": "Deny Mardiono, A.Md.",
+  "visual": {
+   "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-III.  Teramati asap kawah utama berwarna putih dengan intensitas tipis tinggi sekitar 10-50 meter dari puncak. ",
+   "lainnya": "Ombak laut tenang",
+   "foto": "https://magma.vsi.esdm.go.id/img/ga/KRA/KRA202607141200.png"
+  },
+  "klimatologi": {
+   "deskripsi": "Cuaca berawan, angin lemah ke arah barat. Suhu udara sekitar 28.0-31.0&deg;C. "
+  },
+  "gempa": {
+   "deskripsi": [
+    "4 kali gempa Hembusan dengan amplitudo 7.0-19.0 mm dan lama gempa 25.0-47.0 detik. ",
+    "1 kali gempa Tremor Menerus dengan amplitudo 1.0-18.0 mm, dominan 3.0 mm. "
+   ],
+   "grafik": ""
+  },
+  "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif."
+ },
+ "url": "https://vsi.esdm.go.id/data/api/v2/volcano/var/KRA/202607141200/KRA/202607141200",
+ "share": {
+  "url": "https://magma.esdm.go.id/volcano/activity-report/08793a33-c738-4dee-b326-b29fa3eabb49/detail",
+  "description": "Laporan 6 Jam Aktivitas Gunung Api Anak Krakatau. Tanggal 2026-07-14 pukul 12:00-18:00 WIB. https://magma.esdm.go.id/volcano/activity-report/08793a33-c738-4dee-b326-b29fa3eabb49/detail",
+  "photo": "https://magma.vsi.esdm.go.id/img/ga/KRA/KRA202607141200.png"
+ }
+}

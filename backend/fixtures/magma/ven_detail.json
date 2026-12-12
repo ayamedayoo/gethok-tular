@@ -1,0 +1,29 @@
+{
+ "success": true,
+ "data": {
+  "id": "c15c0382-667f-47fe-8398-e6d5592a656f",
+  "code_ga": "SMR",
+  "nama_gunung_api": "Semeru",
+  "latitude": -8.108,
+  "longitude": 112.92,
+  "elevation": 3676.0,
+  "local_date": "2026-07-14",
+  "local_time": "20:15",
+  "local_datetime": "2026-07-14 20:15:00",
+  "time_zone": "WIB",
+  "iso_datetime": "2026-07-14T13:15:00Z",
+  "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_SMR20260714201423.png",
+  "tingkat_aktivitas": "Level III (Siaga)",
+  "rekomendasi": "Rekomendasi\n1. Tidak melakukan aktivitas apapun di sektor tenggara di sepanjang Besuk Kobokan, sejauh 13 km dari puncak (pusat erupsi). Di luar jarak tersebut, masyarakat tidak melakukan aktivitas pada jarak 500 meter dari tepi sungai (sempadan sungai) di sepanjang Besuk Kobokan karena berpotensi terlanda perluasan awan panas dan aliran lahar hingga jarak 17 km dari puncak.\n2. Tidak beraktivitas dalam radius 5 Km dari kawah/puncak Gunung Api Semeru karena rawan terhadap bahaya lontaran batu (pijar).\n3. Mewaspadai potensi awan panas, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak Gunung Api Semeru, terutama sepanjang Besuk Kobokan, Besuk Bang, Besuk Kembar, dan Besuk Sat serta potensi lahar pada sungai-sungai kecil yang merupakan anak sungai dari Besuk Kobokan.",
+  "deskripsi": {
+   "visual": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Selasa, 14 Juli 2026, pukul 20:15 WIB dengan tinggi kolom abu teramati ± 1000 m di atas puncak (± 4676.0 m di atas permukaan laut). Kolom abu teramati berwarna putih hingga kelabu dengan intensitas tebal ke arah timur laut dan timur. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 23.0 mm dan durasi sementara +/- 135.0 detik.",
+   "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 23.0 mm dan durasi 135.0 detik."
+  },
+  "pelapor": "Sigit Rian Alfian",
+  "share": {
+   "url": "https://magma.esdm.go.id/volcano/eruption-notice/c15c0382-667f-47fe-8398-e6d5592a656f/detail",
+   "description": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Selasa, 14 Juli 2026, pukul 20:15 WIB dengan tinggi kolom abu teramati ± 1000 m di atas puncak (± 4676.0 m di atas permukaan laut). Kolom abu teramati berwarna putih hingga kelabu dengan intensitas tebal ke arah timur laut dan timur. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 23.0 mm dan durasi sementara +/- 135.0 detik.",
+   "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_SMR20260714201423.png"
+  }
+ }
+}

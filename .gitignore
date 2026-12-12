@@ -23,6 +23,7 @@ dist/
 
 # Data (jangan commit dump API MAGMA, frame CCTV, tile)
 data/
+!backend/tests/data/
 *.osm.pbf
 infra/valhalla/tiles/
 uploads/

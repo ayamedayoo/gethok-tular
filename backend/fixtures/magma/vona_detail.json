@@ -1,0 +1,34 @@
+{
+ "success": true,
+ "data": {
+  "uuid": "1d608c43-73cd-4bc8-9652-5c898176da26",
+  "noticenumber": "2026SMR1415",
+  "issued": "2026-07-14 19:48:00",
+  "issued_utc": "2026-07-14T12:48:00Z",
+  "code_id": "SMR",
+  "smithsonian_id": 263300,
+  "volcano": "Semeru",
+  "cu_code": "ORANGE",
+  "prev_code": "ORANGE",
+  "location": "S 08 deg 06 min 29 sec E 112 deg 55 min 12 sec",
+  "vas": "Eruption with volcanic ash cloud at 1248 UTC (1948 local).",
+  "vch_summit": 2776.0,
+  "vch_asl": 900,
+  "vch_other": "Ash cloud moving to east.",
+  "remarks": null,
+  "type": "REAL",
+  "sent": true,
+  "volcano_information": {
+   "code": "SMR",
+   "name": "Semeru",
+   "latitude": -8.108,
+   "longitude": 112.92,
+   "elevation": 3676.0
+  },
+  "description": "Eruption with volcanic ash cloud at 1248 UTC (1948 local). Best estimate of ash-cloud top is around 14643 FT (4576 M) above sea level or 2880 FT (900 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to east.",
+  "share": {
+   "url": "https://magma.esdm.go.id/volcano/vona/issued/1d608c43-73cd-4bc8-9652-5c898176da26/detail",
+   "description": "Eruption with volcanic ash cloud at 1248 UTC (1948 local). Best estimate of ash-cloud top is around 14643 FT (4576 M) above sea level or 2880 FT (900 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to east."
+  }
+ }
+}

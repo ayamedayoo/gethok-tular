@@ -1,0 +1,68 @@
+"""Konfigurasi dari environment. Tidak ada nilai rahasia default di kode."""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # MAGMA
+    magma_base_url: str = "https://vsi.esdm.go.id/data"
+    magma_mode: Literal["fixture", "live"] = "fixture"
+    magma_app_id: str = ""
+    magma_secret_key: str = ""
+    magma_daily_soft_limit: int = 4500
+    magma_per_minute: int = 50
+    magma_timeout_s: float = 15.0
+    fixtures_dir: Path = BACKEND_DIR / "fixtures" / "magma"
+    simulation_dir: Path = BACKEND_DIR / "fixtures" / "simulation"
+
+    # Backend
+    app_env: Literal["development", "test", "staging", "production"] = "development"
+    app_base_url: str = "http://localhost:8000"
+    frontend_origin: str = "http://localhost:5173"
+    database_url: str = "postgresql+psycopg://gethok:gethok@localhost:5432/gethok"
+    valkey_url: str = "redis://localhost:6379/0"
+    jwt_secret: str = ""
+    fernet_key: str = ""
+    ed25519_private_key_path: Path = Path("./secrets/ed25519.key")
+    seed_demo_password: str = ""
+    simulation_enabled: bool = False
+    scheduler_enabled: bool = False
+
+    # Layanan
+    ntfy_base_url: str = "http://ntfy:80"
+    ntfy_public_url: str = "https://ntfy.sh"
+    ntfy_topic_prefix: str = "gt-kec-"
+    ntfy_sim_topic_prefix: str = "gt-sim-"
+    mqtt_host: str = "mosquitto"
+    mqtt_port: int = 8883
+    mqtt_username: str = ""
+    mqtt_password: str = ""
+
+    # F23 Mata Kedua
+    visual_dir: Path = Path("./data/frames")
+    visual_cameras: str = ""  # id kamera dipisah koma, maks 3
+    visual_retention_h: int = 72
+
+    # Lainnya
+    logistics_config: Path = BACKEND_DIR / "config" / "logistik.yaml"
+    sender_domain: str = "gethok-tular.local"
+    trust_proxy_headers: bool = Field(default=False)
+
+    @property
+    def is_dev(self) -> bool:
+        return self.app_env in ("development", "test")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

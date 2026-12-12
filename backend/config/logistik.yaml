@@ -1,0 +1,55 @@
+# Rasio kebutuhan harian pengungsian (PRD F20). Dapat diubah BPBD.
+# Satuan per orang per hari kecuali disebut lain. Angka awal mengacu praktik umum (mis. standar Sphere:
+# air minum ±2,5 L/orang/hari); BPBD menyesuaikan dengan kondisi setempat.
+label: "Perkiraan kebutuhan berdasarkan rasio standar yang dapat diubah BPBD."
+items:
+  - key: air_minum
+    nama: Air minum
+    satuan: liter
+    per: semua
+    rasio: 2.5
+  - key: beras
+    nama: Beras
+    satuan: kg
+    per: semua
+    rasio: 0.4
+  - key: selimut
+    nama: Selimut / tikar
+    satuan: lembar
+    per: semua
+    rasio: 1
+    sekali: true
+  - key: popok
+    nama: Popok bayi
+    satuan: buah
+    per: balita
+    rasio: 6
+  - key: susu_formula
+    nama: Susu/MP-ASI
+    satuan: paket
+    per: balita
+    rasio: 1
+  - key: obat_lansia
+    nama: Paket obat rutin lansia
+    satuan: paket
+    per: lansia
+    rasio: 1
+    sekali: true
+  - key: pembalut_ibu_hamil
+    nama: Paket kesehatan ibu hamil
+    satuan: paket
+    per: ibu_hamil
+    rasio: 1
+    sekali: true
+  - key: kursi_roda
+    nama: Alat bantu mobilitas
+    satuan: unit
+    per: disabilitas
+    rasio: 1
+    sekali: true
+  - key: masker
+    nama: Masker
+    satuan: buah
+    per: semua
+    rasio: 2
+    syarat: vona_aktif
