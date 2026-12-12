@@ -1,0 +1,42 @@
+# Lingkungan dev lokal: MAGMA_MODE=fixture, tanpa Caddy/TLS, port dibuka ke localhost.
+#   docker compose -f infra/docker-compose.dev.yml up -d db valkey ntfy
+#   cd backend && .venv/Scripts/uvicorn app.main:app --reload     (atau service backend di bawah)
+name: gethok-tular-dev
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment: {POSTGRES_USER: gethok, POSTGRES_PASSWORD: gethok, POSTGRES_DB: gethok}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdev:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U gethok"], interval: 5s, retries: 20}
+  valkey:
+    image: valkey/valkey:8-alpine
+    ports: ["127.0.0.1:6379:6379"]
+  ntfy:
+    image: binwiederhier/ntfy:v2.11.0
+    command: ["serve"]
+    environment: {NTFY_BASE_URL: "http://localhost:8090", NTFY_UPSTREAM_BASE_URL: ""}
+    ports: ["127.0.0.1:8090:80"]
+  backend:
+    profiles: ["backend"]
+    build: ../backend
+    environment:
+      APP_ENV: development
+      MAGMA_MODE: fixture
+      DATABASE_URL: postgresql+psycopg://gethok:gethok@db:5432/gethok
+      VALKEY_URL: redis://valkey:6379/0
+      NTFY_BASE_URL: http://ntfy:80
+      NTFY_PUBLIC_URL: http://localhost:8090
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+      FERNET_KEY: ${FERNET_KEY:-}
+      SCHEDULER_ENABLED: "true"
+      ED25519_PRIVATE_KEY_PATH: /tmp/ed25519.key
+    ports: ["127.0.0.1:8000:8000"]
+    restart: on-failure
+    depends_on:
+      db: {condition: service_healthy}
+      valkey: {condition: service_started}
+      ntfy: {condition: service_started}
+volumes:
+  pgdev:
