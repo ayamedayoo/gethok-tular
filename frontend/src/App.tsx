@@ -2,8 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
+import { useHealth } from './api/queries'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth } from './auth/RequireAuth'
+import { SimulationWatermark } from './components/SimulationWatermark'
 import OpsLayout from './layouts/OpsLayout'
 import PublicLayout from './layouts/PublicLayout'
 import MasukPage from './pages/MasukPage'
@@ -33,6 +35,13 @@ function Page({ children }: { children: ReactNode }) {
       {children}
     </Suspense>
   )
+}
+
+// Status simulasi dibaca dari /api/public/health di tingkat aplikasi, supaya watermark
+// ikut tampil di halaman tanpa layout seperti /masuk.
+function SimulationGuard() {
+  useHealth()
+  return <SimulationWatermark />
 }
 
 const router = createBrowserRouter([
@@ -77,6 +86,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <SimulationGuard />
         <RouterProvider router={router} />
       </AuthProvider>
     </QueryClientProvider>

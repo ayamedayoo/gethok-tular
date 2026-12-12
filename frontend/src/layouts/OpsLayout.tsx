@@ -8,7 +8,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { useHealth } from '../api/queries'
 import type { Role } from '../api/types'
 import { ROLE_LABEL, useAuth } from '../auth/context'
 import { Brand } from '../components/Brand'
@@ -25,7 +24,6 @@ const NAV: NavItem[] = [
 ]
 
 export default function OpsLayout() {
-  useHealth()
   const { user, can, logout } = useAuth()
   const navigate = useNavigate()
   const items = NAV.filter((n) => can(...n.roles))

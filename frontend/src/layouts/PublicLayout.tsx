@@ -1,6 +1,5 @@
 import { BellRing, LocateFixed, LogIn, Mountain, Route as RouteIcon, type LucideIcon } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
-import { useHealth } from '../api/queries'
 import { Brand } from '../components/Brand'
 import { MockBanner } from '../components/MockBanner'
 
@@ -14,8 +13,6 @@ const NAV: NavItem[] = [
 ]
 
 export default function PublicLayout() {
-  useHealth()
-
   return (
     <div className="flex min-h-dvh flex-col">
       <MockBanner />
