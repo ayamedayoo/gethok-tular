@@ -123,6 +123,13 @@ def run_visual() -> int:
         return n
 
 
+def refresh_official_zones() -> int:
+    """F06: satu GetFeatureInfo ga_rek per gunung relevan per hari (cache 24 jam)."""
+    from app.evac.zones import refresh_all
+    with session_scope() as db:
+        return refresh_all(db)
+
+
 def start_scheduler():
     from apscheduler.schedulers.background import BackgroundScheduler
 
@@ -139,6 +146,8 @@ def start_scheduler():
     sch.add_job(refresh_region_hazards, "interval", hours=24, id="hazards",
                 next_run_time=datetime.now(timezone.utc) + _delta(3))
     sch.add_job(run_simulation_tick, "interval", seconds=30, id="simulation")
+    sch.add_job(refresh_official_zones, "interval", hours=24, id="zones_official",
+                next_run_time=datetime.now(timezone.utc) + _delta(20))
     if cameras():
         sch.add_job(run_visual, "interval", minutes=10, id="visual")
     sch.start()

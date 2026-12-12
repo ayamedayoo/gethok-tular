@@ -96,7 +96,7 @@ def check_wms_params(params: dict[str, str]) -> None:
     req = params.get("request") or params.get("REQUEST")
     if req not in WMS_REQUESTS:
         raise EndpointNotAllowed(f"WMS request {req!r} tidak diizinkan")
-    layers = params.get("layers") or params.get("LAYERS") or params.get("layer") or ""
+    layers = ",".join(params.get(k) or "" for k in ("layers", "LAYERS", "layer", "query_layers", "QUERY_LAYERS"))
     for full in filter(None, layers.split(",")):
         ws, _, name = full.partition(":")
         if ws != "pmbgi" or not (name in WMS_LAYERS_STATIC or _PRAKIRAAN.match(name)):

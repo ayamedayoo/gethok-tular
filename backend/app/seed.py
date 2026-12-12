@@ -77,7 +77,9 @@ def main() -> None:
         db.flush()
         s = seed_shelters(db)
         u = seed_users(db)
-    print(f"seed: {r} wilayah, {s} pengungsian, {u} akun")
+        from app.evac.seed_demo import seed_households
+        h = seed_households(db)
+    print(f"seed: {r} wilayah, {s} pengungsian, {u} akun, {h} KK sintetis")
     if "--hazards" in sys.argv:
         from app.magma.poller import refresh_region_hazards
         print(f"hazard titik referensi: {refresh_region_hazards()} kecamatan")

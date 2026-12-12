@@ -116,6 +116,14 @@ def ingest(db: Session, candidates: list[Candidate], *, simulated: bool = False,
         if c.source_type not in baseline_types:
             new_alerts.append((alert, targets))
     db.commit()
+    created_var = [a for a, _ in new_alerts if a.source_type == "VAR"]
+    if created_var:
+        try:  # modul evakuasi: VAR yang lebih luas dari zona resmi -> draf zona kerja (F06)
+            from app.evac.zones import on_new_alerts
+            on_new_alerts(db, created_var)
+        except Exception as exc:  # noqa: BLE001 - kegagalan saran zona tidak boleh menghentikan penerusan kabar
+            log.error("saran zona gagal: %s", exc)
+            db.rollback()
     if deliver:
         for alert, targets in new_alerts:
             res.pushed += deliver_alert(db, alert, [rid for rid, _ in targets], dist_by_id)

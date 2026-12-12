@@ -102,8 +102,23 @@ def volcano_detail(code: str, db: Session = Depends(get_db)):
         "ven_latest": ven if ven and ven.get("code_ga") == code else None,
         "vona_latest": vona if vona and vona.get("code_id") == code else None,
         "recent_alerts": [public_alert(a) for a in recent],
+        **_zone_fields(db, code),
     }
     return envelope(data, attribution(vs.fetched_at, vs.source_updated_at))
+
+
+def _zone_fields(db: Session, code: str) -> dict:
+    """F06: zona resmi ga_rek (cache 24 jam) + peringatan bila radius VAR terbaru berbeda."""
+    try:
+        from app.evac import zones
+        z = zones.ensure_official(db, code)
+        return {"official_zone": z.official_props if z else None,
+                "official_zone_geometry": zones.zone_dict(z)["geometry"] if z else None,
+                "official_zone_label": zones.label_for(z) if z else None,
+                "zone_mismatch": zones.compare(db, code, simulated=False)}
+    except Exception:  # noqa: BLE001 - detail gunung tetap tampil walau zona gagal diambil
+        return {"official_zone": None, "official_zone_geometry": None, "official_zone_label": None,
+                "zone_mismatch": None}
 
 
 # ---------------- lokasi (F03) ----------------
