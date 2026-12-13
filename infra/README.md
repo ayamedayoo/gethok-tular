@@ -15,6 +15,12 @@ dan Valhalla (profil `routing`, milik Faris). Pemilik: **Samuel**.
 Prasyarat: VPS Linux dengan Docker Engine, DNS `A` untuk `<domain>` dan `ntfy.<domain>` mengarah ke VPS,
 port 80/443/8883 terbuka.
 
+Belum punya domain? Pakai `DOMAIN=<ip-vps-dengan-strip>.sslip.io` (contoh `203-0-113-7.sslip.io`). DNS sslip.io
+mengarah otomatis ke IP itu, dan Caddy tetap bisa mengambil sertifikat HTTPS Let's Encrypt.
+
+Sebelum mengisi kredensial MAGMA, cek IP VPS di https://mxtoolbox.com/blacklists.aspx. Menurut panitia, IP yang masuk
+daftar hitam ditolak MAGMA dengan halaman "Request Rejected". Tempel `MAGMA_SECRET_KEY` tanpa spasi atau baris baru.
+
 ```bash
 git clone https://github.com/ayamedayoo/gethok-tular && cd gethok-tular
 python3 -m pip install pynacl cryptography && python3 scripts/gen_keys.py secrets/   # salin nilai yang dicetak
@@ -25,7 +31,7 @@ cp .env.example .env && nano .env
 #   JWT_SECRET, FERNET_KEY, POSTGRES_PASSWORD, SEED_DEMO_PASSWORD, MQTT_PASSWORD, MQTT_GATEWAY_PASSWORD
 chmod 600 .env
 set -a && . ./.env && set +a && sh infra/mosquitto/gen-secrets.sh
-(cd frontend && npm ci && npm run build)            # hasil di frontend/dist, dilayani Caddy
+(cd frontend && npm ci && VITE_API_MODE=live npm run build)   # wajib live; bawaan mock. Hasil di frontend/dist
 docker compose -f infra/docker-compose.yml --env-file .env up -d --build
 docker compose -f infra/docker-compose.yml exec backend python -m app.seed --hazards
 curl https://<domain>/api/public/health

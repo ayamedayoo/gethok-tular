@@ -215,7 +215,8 @@ class MagmaClient:
         if self.quota:
             self.quota.acquire("login", 1)
         resp = self.http.post(self.base_url + "/api/login/stakeholder",
-                              params={"app_id": st.magma_app_id, "secret_key": st.magma_secret_key})
+                              params={"app_id": st.magma_app_id.strip(),
+                                      "secret_key": st.magma_secret_key.strip()})
         if resp.status_code == 429:
             raise TokenUnavailable("MAGMA: batas login tercapai, pakai token yang ada")
         if resp.status_code != 200:
