@@ -1,0 +1,50 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; overflow: hidden; background: #0b1a24; font-family: 'Outfit', sans-serif; color: #fff; }
+  .latar { position: absolute; inset: 0; background: radial-gradient(1200px 800px at 78% 40%, #16303f 0%, #0b1a24 62%); }
+  .teks { position: absolute; left: 150px; top: 250px; width: 860px; }
+  .nomor { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; background: #ffd400; color: #1b1600; font-size: 46px; font-weight: 800; }
+  .judul { margin-top: 28px; font-size: 72px; line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin-top: 24px; font-size: 34px; line-height: 1.35; color: rgba(255,255,255,0.82); font-weight: 400; }
+  .hp { position: absolute; width: 404px; height: 874px; border-radius: 58px; background: #05090c; padding: 14px; box-shadow: 0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 2px #2a3b47; }
+  .hp .layar { position: relative; width: 100%; height: 100%; border-radius: 45px; overflow: hidden; background: #f7f6f2; }
+  .hp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .chip { position: absolute; padding: 16px 24px; border-radius: 18px; background: #fff; color: #0b1a24; font-size: 28px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+  .chip b { color: #0b5563; }
+  .pc { position: absolute; border-radius: 18px; overflow: hidden; background: #f7f6f2; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  .pc .bilah { height: 40px; background: #1d2b35; display: flex; align-items: center; gap: 10px; padding-left: 18px; }
+  .pc .bilah i { width: 13px; height: 13px; border-radius: 50%; background: #3d4f5c; display: block; }
+  .pc .isi { position: relative; overflow: hidden; }
+  .pc .isi img { position: absolute; left: 0; top: 0; width: 100%; }
+  .kredit { position: absolute; right: 120px; bottom: 70px; font-size: 20px; color: rgba(255,255,255,0.7); }
+</style>
+  <div id="root" data-composition-id="petugas" data-width="1920" data-height="1080">
+
+    <div class="latar"></div>
+    <div id="pt-teks" class="clip" data-start="0" data-duration="12" style="position:absolute; left:150px; top:90px; width:1620px;">
+      <div style="font-size:30px; font-weight:700; color:#ffd400; letter-spacing:0.06em;">UNTUK PETUGAS BPBD, DESA, DAN POSKO</div>
+      <div style="margin-top:10px; font-size:64px; font-weight:800; letter-spacing:-0.02em;">Pilih peran, ikuti alur kerja bernomor</div>
+    </div>
+    <div id="pt-pc" class="pc clip" data-start="0" data-duration="12" style="left:240px; top:280px; width:1440px; height:740px;">
+      <div class="bilah"><i></i><i></i><i></i></div>
+      <div class="isi" style="height:700px;">
+        <img id="pt-masuk" class="clip" data-start="0" data-duration="4.4" src="assets/pc-masuk.png" alt="">
+        <img id="pt-ops" class="clip" data-start="4" data-duration="8" src="assets/pc-ops.png" alt="" style="transform-origin: 0 0;">
+      </div>
+    </div>
+    <div id="pt-c1" class="chip clip" data-start="1.6" data-duration="2.6" style="left:1060px; top:860px;"><b>Akun contoh</b>: ketuk satu peran untuk mencoba</div>
+    <div id="pt-c2" class="chip clip" data-start="7.6" data-duration="4.4" style="left:1060px; top:900px;"><b>Persiapan → saat status naik → pengungsian → pemulihan</b></div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#pt-teks", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.2);
+    tl.fromTo("#pt-pc", { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.4);
+    tl.fromTo("#pt-c1", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.8)" }, 1.8);
+    tl.fromTo("#pt-ops", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.0);
+    tl.fromTo("#pt-ops", { scale: 1, x: 0, y: 0 }, { scale: 1.55, x: -300, y: -230, duration: 1.6, ease: "power3.inOut" }, 6.0);
+    tl.fromTo("#pt-c2", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.8)" }, 7.8);
+    tl.to("#root", { opacity: 0, duration: 0.3, ease: "power2.in" }, 11.65);
+    window.__timelines["petugas"] = tl;
+  </script>
+</template>

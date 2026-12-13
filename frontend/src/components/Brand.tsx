@@ -39,12 +39,12 @@ export function Brand({
   return (
     <Link
       to={to}
-      className={`nav-option inline-flex min-h-11 items-center gap-2 rounded-kontrol ${inverse ? 'text-kertas' : 'text-nila'}`}
+      className={`nav-option inline-flex min-h-11 shrink-0 items-center gap-2 rounded-kontrol ${inverse ? 'text-kertas' : 'text-nila'}`}
       aria-label="Gethok Tular, beranda"
     >
       <BrandMark inverse={inverse} />
       <span
-        className={`text-[17px] font-bold tracking-[-0.01em] ${inverse ? 'text-kertas' : 'text-basal'}`}
+        className={`whitespace-nowrap text-[17px] font-bold tracking-[-0.01em] ${inverse ? 'text-kertas' : 'text-basal'}`}
       >
         Gethok Tular
       </span>

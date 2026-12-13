@@ -66,7 +66,7 @@ export default function PublicLayout() {
         Lewati navigasi
       </a>
       <header className="public-header sticky top-0 z-30 border-b">
-        <div className="flex h-14 items-center gap-6 px-4 lg:px-6">
+        <div className="flex h-14 items-center gap-3 px-4 lg:gap-6 lg:px-6">
           <Brand inverse />
           <nav
             aria-label="Navigasi utama"
@@ -96,15 +96,16 @@ export default function PublicLayout() {
           <button
             type="button"
             onClick={() => mulaiTur('warga')}
-            className="public-login nav-option ml-auto inline-flex gap-1.5 rounded-kontrol px-3 py-2 text-[13px]"
+            aria-label="Panduan memakai Gethok Tular"
+            className="public-login nav-option ml-auto inline-flex min-w-11 justify-center gap-1.5 whitespace-nowrap rounded-kontrol px-2 py-2 text-[13px] sm:px-3"
           >
-            <CircleHelp className="size-4" aria-hidden="true" />
-            Panduan
+            <CircleHelp className="size-5 sm:size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Panduan</span>
           </button>
           <Link
             to="/masuk"
             data-tur="masuk"
-            className="public-login nav-option inline-flex gap-1.5 rounded-kontrol px-3 py-2 text-[13px]"
+            className="public-login nav-option inline-flex gap-1.5 whitespace-nowrap rounded-kontrol px-2 py-2 text-[13px] sm:px-3"
           >
             <LogIn className="size-4" aria-hidden="true" />
             Masuk petugas
