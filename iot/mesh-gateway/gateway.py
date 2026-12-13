@@ -37,6 +37,8 @@ log = logging.getLogger("gateway")
 MAX_BYTES = 200
 BEL = "\a"
 REPORT = re.compile(r"^GTR\|([!A-Za-z0-9_\-]{1,20})\|([123])\|(\d{0,3})(?:\|(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+))?\s*$")
+RADIO_NODE_ID = re.compile(r"![0-9a-fA-F]{8}")
+SHORT_CODE = re.compile(r"[0-9A-F]{4}")
 ACK = re.compile(r"^GTA\|([!A-Za-z0-9_\-]{1,20})\|([0-9A-Fa-f]{4})\s*$")
 
 
@@ -83,18 +85,18 @@ class Radio:
             if frm and bat is not None:
                 self.on_battery(frm, bat)
 
-    def send(self, text: str) -> None:
+    def send(self, text: str, destination: str | None = None) -> None:
         data = text.encode("utf-8")
         if len(data) > MAX_BYTES:
             raise ValueError(f"pesan mesh {len(data)} byte > {MAX_BYTES}")
         if self.fake:
             shown = text.replace(BEL, "[BEL] ")
-            print("\n+-- layar node (tiruan) " + "-" * 29)
+            print(f"\n+-- layar node (tiruan), tujuan: {destination or 'semua'} " + "-" * 12)
             for i in range(0, len(shown), 42):
                 print("| " + shown[i:i + 42])
             print("+" + "-" * 52, flush=True)
             return
-        self.iface.sendText(text, channelIndex=self.channel)
+        self.iface.sendText(text, destinationId=destination or "^all", channelIndex=self.channel)
 
     def stdin_loop(self) -> None:
         print("Mode tiruan. Ketik pesan node, mis.  GTR|!node-a|2|5|-7.601,110.452   atau   GTA|!node-a|A1F3")
@@ -138,8 +140,18 @@ class Gateway:
                 self.short_to_alert[str(p.get("short_code", ""))[:4].upper()] = str(p["alert_id"])
                 self.radio.send(text)
             elif kind == "sound":
-                short = next((k for k, v in self.short_to_alert.items() if v == str(p.get("alert_id"))), "----")
-                self.radio.send(f"{BEL}GT|{short}|UMUMKAN|Sesuai rekomendasi PVMBG|MAGMA-PVMBG bukan kanal resmi")
+                if (p.get("simulated") is not False or msg.retain
+                        or p.get("pattern") != "umumkan" or "node_id" not in p):
+                    return
+                node = p.get("node_id")
+                # Node WiFi membaca MQTT sendiri. Tujuan yang tidak valid tidak boleh menjadi siaran.
+                if node is not None and (not isinstance(node, str) or not RADIO_NODE_ID.fullmatch(node)):
+                    return
+                short = str(p.get("short_code") or "").upper()
+                if not SHORT_CODE.fullmatch(short):
+                    return
+                text = f"{BEL}GT|{short}|UMUMKAN|Sesuai rekomendasi PVMBG|MAGMA-PVMBG bukan kanal resmi"
+                self.radio.send(text, destination=node)
         except Exception as exc:  # noqa: BLE001
             log.error("pesan turun %s gagal: %s", msg.topic, exc)
 

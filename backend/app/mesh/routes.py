@@ -74,6 +74,12 @@ def mesh_sound(body: SoundBody, user: Principal = Depends(require_roles("desa", 
     a = db.get(Alert, body.alert_id)
     if not a or not alert_in_context(db, a):
         raise HTTPException(404, "kabar tidak ditemukan")
+    if a.simulated:
+        raise HTTPException(409, "Pengeras suara fisik tidak tersedia untuk kabar latihan.")
+    if body.node_id is not None:
+        node = db.get(MeshNode, body.node_id)
+        if node is None or node.region_id != body.region_id:
+            raise HTTPException(404, "Node tidak ditemukan di kecamatan tujuan.")
     return envelope({"ok": service.sound(db, a, body.region_id, body.node_id)}, None, a.simulated)
 
 

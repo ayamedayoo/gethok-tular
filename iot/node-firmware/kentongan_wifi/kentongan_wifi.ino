@@ -31,7 +31,7 @@ PubSubClient mqtt(net);
 
 String lastText = "Menunggu kabar...";
 String lastAlertId = "";
-String lastShort = "";
+bool lastAlertSimulated = true;
 unsigned long relayUntil = 0, lastTelemetry = 0;
 int repPresses = 0; unsigned long repFirst = 0;
 
@@ -63,12 +63,17 @@ void onMessage(char* t, byte* payload, unsigned int len) {
   if (tp.endsWith("/down/alert")) {
     String txt = doc["mesh_text"] | "";
     if (txt.indexOf("bukan kanal resmi") < 0) return;     // tolak pesan tanpa atribusi
-    lastText = txt; lastAlertId = doc["alert_id"] | ""; lastShort = doc["short_code"] | "";
+    lastText = txt; lastAlertId = doc["alert_id"] | "";
+    lastAlertSimulated = (doc["simulated"] | true) || txt.startsWith("[SIMULASI]");
     show(lastText); beepShort();
     JsonDocument ack; ack["alert_id"] = lastAlertId; publish("ack", ack);
   } else if (tp.endsWith("/down/sound")) {
     const char* nid = doc["node_id"] | "";
-    if (strlen(nid) == 0 || String(nid) == NODE_ID) relayOn();
+    const char* alertId = doc["alert_id"] | "";
+    const char* pattern = doc["pattern"] | "";
+    if (!lastAlertSimulated && !(doc["simulated"] | true) && lastAlertId.length()
+        && lastAlertId == alertId && strcmp(pattern, "umumkan") == 0
+        && (doc["node_id"].isNull() || String(nid) == NODE_ID)) relayOn();
   }
 }
 
@@ -107,7 +112,7 @@ void loop() {
   mqtt.loop();
   unsigned long now = millis();
   if (relayUntil && now > relayUntil) { digitalWrite(PIN_RELAY, LOW); relayUntil = 0; }
-  if (digitalRead(PIN_BTN_ANN) == LOW) { delay(40); if (digitalRead(PIN_BTN_ANN) == LOW && lastAlertId.length()) relayOn(); while (digitalRead(PIN_BTN_ANN) == LOW) delay(10); }
+  if (digitalRead(PIN_BTN_ANN) == LOW) { delay(40); if (digitalRead(PIN_BTN_ANN) == LOW && lastAlertId.length() && !lastAlertSimulated) relayOn(); while (digitalRead(PIN_BTN_ANN) == LOW) delay(10); }
   if (digitalRead(PIN_BTN_REP) == LOW) {
     delay(40);
     if (digitalRead(PIN_BTN_REP) == LOW) { if (!repPresses) repFirst = now; repPresses++; while (digitalRead(PIN_BTN_REP) == LOW) delay(10); }

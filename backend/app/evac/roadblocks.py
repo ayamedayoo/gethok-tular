@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 from geoalchemy2.shape import from_shape, to_shape
-from shapely.geometry import LineString, shape
+from shapely.geometry import LineString, box, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 from sqlalchemy import select
@@ -20,6 +20,7 @@ from app.core.models import RoadBlock
 from app.evac import geo
 
 BUFFER_M = 50.0
+SERVICE_BOUNDS = box(95, -11, 141, 6)
 
 
 def block_dict(b: RoadBlock) -> dict:
@@ -41,7 +42,11 @@ def create(db: Session, geometry: dict | None, lat: float | None, lng: float | N
         if g.geom_type != "LineString" or not g.is_valid or len(g.coords) > 500:
             raise ValueError("geometri jalan putus harus LineString sah (maks. 500 titik)")
     elif lat is not None and lng is not None:
-        g = segment_at(lat, lng)
+        if not (95 <= lng <= 141 and -11 <= lat <= 6):
+            raise ValueError("titik jalan putus di luar Indonesia")
+        g = segment_at(lat, lng).intersection(SERVICE_BOUNDS)
+        if g.geom_type != "LineString" or g.is_empty:
+            raise ValueError("titik jalan putus tidak membentuk segmen di area layanan")
     else:
         raise ValueError("isi geometri garis atau titik lat/lng")
     minx, miny, maxx, maxy = g.bounds
