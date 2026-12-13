@@ -26,15 +26,21 @@ function initial(): MockState {
   }
 }
 
+// Salinan di memori: dipakai bila localStorage tidak tersedia, kosong, atau dari versi lama
+// (mode privat browser, Node 25+ tanpa --localstorage-file). Tanpa ini setiap getState() kembali ke awal.
+let memory: MockState | null = null
+
 function load(): MockState {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return initial()
-    const parsed = JSON.parse(raw) as MockState
-    return parsed.version === VERSION ? { ...initial(), ...parsed } : initial()
+    if (raw) {
+      const parsed = JSON.parse(raw) as MockState
+      if (parsed.version === VERSION) return { ...initial(), ...parsed }
+    }
   } catch {
-    return initial()
+    // localStorage tidak tersedia: pakai salinan memori.
   }
+  return memory ?? initial()
 }
 
 let state: MockState = load()
@@ -46,6 +52,7 @@ export function getState(): MockState {
 
 export function update(fn: (draft: MockState) => MockState) {
   state = fn(load())
+  memory = state
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
   } catch {
@@ -55,6 +62,7 @@ export function update(fn: (draft: MockState) => MockState) {
 
 export function resetMock() {
   state = initial()
+  memory = null
   try {
     localStorage.removeItem(KEY)
   } catch {
