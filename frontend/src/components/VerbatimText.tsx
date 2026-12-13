@@ -1,14 +1,16 @@
 import { useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { teksLaporan } from '../lib/teksLaporan'
 
 /** Pemotongan hanya visual; isi sumber dipertahankan utuh. */
 export function VerbatimText({
-  text,
+  text: asli,
   className = '',
 }: {
   text: string
   className?: string
 }) {
+  const text = teksLaporan(asli)
   const [expanded, setExpanded] = useState(false)
   const id = useId()
   const collapsible = text.length > 130 || text.includes('\n')
