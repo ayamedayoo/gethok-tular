@@ -79,7 +79,8 @@ def list_blocks(db: Session, status: str | None = None, *, simulation_run: str =
     return list(db.scalars(q.order_by(RoadBlock.created_at.desc()).limit(500)).all())
 
 
-def approved_union(blocks: list[RoadBlock]) -> BaseGeometry | None:
+def approved_union(db: Session, *, simulation_run: str = "") -> BaseGeometry | None:
+    blocks = list_blocks(db, "disetujui", simulation_run=simulation_run)
     lines = [to_shape(b.geom) for b in blocks if b.geom is not None]
     if not lines:
         return None

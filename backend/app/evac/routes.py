@@ -316,8 +316,7 @@ def public_route(request: Request, from_: str = Query(..., alias="from", max_len
     origin = (round(origin[0], 4), round(origin[1], 4))        # privasi: tidak menyimpan titik presisi
     rows = zones.active_zones(db, on)
     union = zones.active_union(db, on)
-    approved_blocks = roadblocks.list_blocks(db, "disetujui", simulation_run=run)
-    blocks = roadblocks.approved_union(approved_blocks)
+    blocks = roadblocks.approved_union(db, simulation_run=run)
     all_sh = shelters.list_shelters(db, on)
     if to == "auto":
         from app.evac import geo
@@ -352,7 +351,7 @@ def public_route(request: Request, from_: str = Query(..., alias="from", max_len
         raise HTTPException(409, f"Belum ada rute yang menghindari zona dan jalan putus ({last_err}). "
                                  "Ikuti arahan petugas.")
     best["zones_avoided"] = [{"id": str(z.id), "label": zones.label_for(z)} for z in rows]
-    best["road_blocks_avoided"] = len(approved_blocks)
+    best["road_blocks_avoided"] = len(roadblocks.list_blocks(db, "disetujui", simulation_run=run))
     best["attribution_map"] = "© OpenStreetMap contributors"
     return envelope(best, _zones_attr(rows), on)
 
