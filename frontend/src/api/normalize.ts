@@ -8,12 +8,23 @@ const obj = (value: unknown): RecordValue =>
 const text = (value: unknown, fallback = '') =>
   typeof value === 'string' ? value : fallback
 
+/** Koordinat kejadian dari meta backend (gempa: lat/lng MAGMA), hanya bila keduanya angka di sekitar Indonesia. */
+function alertLocation(row: Record<string, unknown>) {
+  if (row.location) return row.location
+  const meta = obj(row.meta)
+  const lat = Number(meta.lat)
+  const lng = Number(meta.lng)
+  if (meta.lat == null || meta.lng == null || !Number.isFinite(lat) || !Number.isFinite(lng)) return undefined
+  if (lat < -15 || lat > 10 || lng < 90 || lng > 145) return undefined
+  return { lat, lng, label: typeof meta.place === 'string' ? meta.place : undefined }
+}
 function alert(value: unknown) {
   const row = obj(value)
   return {
     ...row,
     excerpt: row.excerpt ?? row.text_verbatim ?? '',
     targets: row.targets ?? [],
+    location: alertLocation(row),
   }
 }
 function volcano(value: unknown) {

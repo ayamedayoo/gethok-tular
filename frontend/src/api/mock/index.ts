@@ -10,6 +10,7 @@ import { kanalRoutes } from './routes/kanal'
 import { wargaRoutes } from './routes/warga'
 import { roadRoutes } from './routes/roads'
 import { recoveryRoutes } from './routes/recovery'
+import { dampakRoutes } from './routes/dampak'
 import { userFromToken } from './users'
 
 export { resetMock } from './store'
@@ -25,6 +26,7 @@ const table = compile([
   ...kanalRoutes,
   ...roadRoutes,
   ...recoveryRoutes,
+  ...dampakRoutes,
 ])
 
 /** Jeda tiruan supaya keadaan memuat (skeleton) ikut teruji. */

@@ -6,7 +6,7 @@ import { communityRoutes } from './community'
 import { publicRoutes } from './public'
 import { MOCK_USERS } from '../users'
 import { getState, resetMock } from '../store'
-import type { Envelope, EvacProgress } from '../../types'
+import type { Envelope, EvacProgress, HazardZone } from '../../types'
 
 const table = compile([
   ...operationsRoutes,
@@ -15,6 +15,7 @@ const table = compile([
   ...publicRoutes,
 ])
 const admin = MOCK_USERS[0]
+const desa = MOCK_USERS[2]
 const posko = MOCK_USERS[3]
 function call(method: string, path: string, body = {}, user = admin) {
   return dispatch(table, method, path, body, user)
@@ -169,5 +170,21 @@ describe('alur evakuasi latihan', () => {
     expect(
       (call('GET', '/api/ops/evac-progress').body as Envelope<unknown>).data,
     ).toBeNull()
+  })
+  it('zona gambar manual: draf dari desa, dampak dihitung, hanya BPBD memutuskan', () => {
+    const box = [[110.435, -7.595], [110.452, -7.595], [110.452, -7.61], [110.435, -7.61], [110.435, -7.595]]
+    const open = call('POST', '/api/ops/zones', { volcano_code: 'MER', geometry: { type: 'Polygon', coordinates: [box.slice(0, 3)] } }, desa)
+    expect(open.status).toBe(422)
+    const created = call('POST', '/api/ops/zones', { volcano_code: 'mer', geometry: { type: 'Polygon', coordinates: [box] }, note: 'sempadan sungai' }, desa)
+    expect(created.status).toBe(201)
+    const zone = (created.body as Envelope<HazardZone>).data
+    expect(zone).toMatchObject({ kind: 'manual', status: 'draf', volcano_code: 'MER' })
+    const impact = call('GET', `/api/ops/zones/${zone.id}/impact`).body as Envelope<{ new_dusun: number; new_households: number }>
+    expect(impact.data).toMatchObject({ new_dusun: 2, new_households: 75 })
+    expect(call('POST', `/api/ops/zones/${zone.id}/approve`, { confirm: true }, desa).status).toBe(403)
+    expect(call('POST', `/api/ops/zones/${zone.id}/approve`, { confirm: true }).status).toBe(200)
+    expect(call('POST', `/api/ops/zones/${zone.id}/reject`, { confirm: true }).status).toBe(409)
+    const shown = (dispatch(table, 'GET', '/api/public/zones', {}, null).body as Envelope<HazardZone[]>).data
+    expect(shown.map((z) => z.id)).toContain(zone.id)
   })
 })

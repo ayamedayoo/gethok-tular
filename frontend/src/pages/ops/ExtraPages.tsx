@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
   Accessibility,
@@ -15,9 +15,12 @@ import {
   Users,
   Wifi,
   WifiOff,
+  Square,
+  Volume2,
 } from 'lucide-react'
 import { useData, usePost, usePostTo } from '../../api/operations'
 import {
+  DataSource,
   DataState,
   Metric,
   Notice,
@@ -28,6 +31,7 @@ import { useAuth } from '../../auth/context'
 import type { AlertSummary, MeshReport, Region } from '../../api/types'
 import { formatRelatif } from '../../lib/time'
 import { API_MODE } from '../../api/config'
+import { api } from '../../api/client'
 
 type Node = {
   id: string
@@ -126,12 +130,16 @@ export function KentonganPage() {
               {alerts.data?.data.map((a) => <option value={a.id} key={a.id}>{a.title}</option>)}
             </select>
             <label htmlFor="announce-region" className="mt-4">Wilayah tujuan</label>
-            <select id="announce-region" value={region ?? ''} onChange={(e) => setRegion(e.target.value)}>
+            <select id="announce-region" value={region ?? ''} onChange={(e) => setRegion(e.target.value)} disabled={!targets.length}>
+              {!targets.length && <option value="">{preview.isPending ? 'Memuat wilayah…' : 'Belum ada wilayah tujuan'}</option>}
               {targets.map((id) => <option key={id} value={id}>
                 {regions.data?.data.find((r) => r.id === id)?.name ?? (API_MODE === 'mock' ? 'Cangkringan' : id)}
               </option>)}
             </select>
             {preview.data && <p className="teks-verbatim mt-3 text-sm">{preview.data.data.text}</p>}
+            {alerts.data && (
+              <DataSource attribution={alerts.data.attribution} simulated={alerts.data.simulated} />
+            )}
             {preview.error && <Notice>{preview.error.message}</Notice>}
             <button
               className="btn mt-5 w-full"
@@ -185,6 +193,9 @@ export function KentonganPage() {
             <Clipboard aria-hidden="true" />
             Salin naskah
           </button>
+          {alert && region && script && (
+            <SpeakScript key={`${alert.id}-${region}`} alertId={alert.id} regionId={region} script={script} />
+          )}
           <p role="status" className="mt-3 text-sm">
             {message}
           </p>
@@ -193,6 +204,71 @@ export function KentonganPage() {
         </div>
       </div>
     </Screen>
+  )
+}
+
+/**
+ * Pengumuman suara: di server, naskah yang sama dibacakan mesin TTS menjadi WAV.
+ * Mode contoh memakai suara bawaan peramban dan menyebutnya begitu.
+ */
+function SpeakScript({ alertId, regionId, script }: { alertId: string; regionId: string; script: string }) {
+  const [src, setSrc] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => () => {
+    if (src) URL.revokeObjectURL(src)
+  }, [src])
+  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+  const browserVoice = API_MODE === 'mock'
+  const play = async () => {
+    setError('')
+    if (browserVoice) {
+      const synth = window.speechSynthesis
+      if (!synth) return setError('Peramban ini tidak bisa membacakan teks. Bacakan naskah secara langsung.')
+      if (speaking) {
+        synth.cancel()
+        return setSpeaking(false)
+      }
+      const u = new SpeechSynthesisUtterance(script.replace('[SIMULASI]', 'Simulasi.'))
+      u.lang = 'id-ID'
+      u.rate = 0.92
+      u.onend = () => setSpeaking(false)
+      u.onerror = () => setSpeaking(false)
+      setSpeaking(true)
+      synth.speak(u)
+      return
+    }
+    setBusy(true)
+    try {
+      setSrc(await api.audio(
+        `/api/ops/announcement-audio?alert_id=${encodeURIComponent(alertId)}&region_id=${encodeURIComponent(regionId)}`,
+      ))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Pengumuman suara belum tersedia.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="speak-script">
+      {src ? (
+        <audio controls autoPlay src={src} className="w-full">
+          Peramban tidak mendukung pemutar audio.
+        </audio>
+      ) : (
+        <button type="button" className="btn-secondary" onClick={play} disabled={busy}>
+          {speaking ? <Square aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+          {busy ? 'Menyiapkan suara…' : speaking ? 'Hentikan' : 'Putar pengumuman'}
+        </button>
+      )}
+      <p className="calc-label mt-2">
+        {browserVoice
+          ? 'Mode contoh: dibacakan suara bawaan peramban. Di server, naskah yang sama dibacakan mesin TTS menjadi berkas WAV untuk pengeras suara.'
+          : 'Naskah yang sama dibacakan mesin TTS server. Putar di dekat mikrofon pengeras suara masjid atau balai desa.'}
+      </p>
+      {error && <Notice>{error}</Notice>}
+    </div>
   )
 }
 
@@ -235,7 +311,7 @@ function NodeReports() {
                       <p className="report-raw">{r.raw}</p>
                     </div>
                     {!r.handled_at && (
-                      <div className="flex flex-col gap-2">
+                      <div className="report-actions">
                         {link && (
                           <Link className="btn btn-sm" to={link.to}>
                             {link.label}
