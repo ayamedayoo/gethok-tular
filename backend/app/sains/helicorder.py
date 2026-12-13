@@ -38,6 +38,7 @@ PESAN_FIXTURE = "helicorder belum tersedia di mode fixture"
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PIXELS = 30_000_000
+TTL_DETAIL_S = 180  # gambar penuh dirender ulang tiap beberapa menit (dokumentasi MAGMA)
 TTL_S = 600                     # helicorder diperbarui per beberapa menit; 10 menit cukup hemat kuota
 IMAGE_TYPES = {"image/png": "png", "image/jpeg": "jpeg", "image/jpg": "jpeg", "image/gif": "gif"}
 MAGIC = {"png": (b"\x89PNG\r\n\x1a\n",), "jpeg": (b"\xff\xd8\xff",), "gif": (b"GIF87a", b"GIF89a")}
@@ -294,6 +295,55 @@ def deteksi_sinyal(env_px: np.ndarray, dt: float, p: Parameter) -> list[dict[str
     return out
 
 
+def deteksi_kerapatan(b: np.ndarray, ys: list[int], idx: list[int], half: int, x0: int, x1: int,
+                      dt: float, p: Parameter) -> list[dict[str, Any]]:
+    """Detektor kedua untuk helicorder nyata yang ramai derau.
+
+    Pada gambar Winston asli, derau latar sering sudah memenuhi pita baris sehingga amplitudo
+    jejak jenuh dan STA/LTA tidak memicu. Kerapatan tinta per kolom (piksel tinta dalam pita)
+    tetap naik saat ada peristiwa. Ambang dihitung relatif ke garis dasar median bergerak ±5 menit
+    tiap baris (median + 3·MAD), dan minimal 1,4× garis dasar.
+    """
+    from scipy import ndimage
+
+    lebar = x1 - x0
+    tinggi = 2 * half + 1
+    win = max(15, int(round(300 / dt)) | 1)
+    out = []
+    for y, k in zip(ys, idx, strict=True):
+        d = b[max(0, y - half):y + half + 1, x0:x1].sum(axis=0).astype(np.float64)
+        if not d.any():
+            continue
+        # Lantai garis dasar = median kolom bertinta pada baris ini, agar tepi celah data
+        # (stasiun mulai/berhenti mengirim di tengah baris) tidak terbaca sebagai peristiwa.
+        base = np.maximum(ndimage.median_filter(d, size=win, mode="nearest"), float(np.median(d[d > 0])))
+        mad = ndimage.median_filter(np.abs(d - base), size=win, mode="nearest") * 1.4826
+        sm = ndimage.uniform_filter1d(d, 5)
+        ambang = np.maximum(np.minimum(base + 3 * mad + 2, 0.8 * tinggi), 1.4 * base)
+        on = ndimage.binary_closing(sm > ambang, iterations=3)
+        lab, n = ndimage.label(on)
+        for j in range(1, n + 1):
+            cols = np.where(lab == j)[0]
+            if len(cols) * dt < max(p.min_durasi_detik, 12.0):
+                continue
+            out.append({"lo": k * lebar + int(cols[0]), "hi": k * lebar + int(cols[-1]),
+                        "durasi_detik": len(cols) * dt, "puncak_px": None})
+    return out
+
+
+def _gabung(a: list[dict[str, Any]], b: list[dict[str, Any]], jeda: int) -> list[dict[str, Any]]:
+    semua = sorted(a + b, key=lambda s: s["lo"])
+    gab: list[dict[str, Any]] = []
+    for s in semua:
+        if gab and s["lo"] - gab[-1]["hi"] <= jeda:
+            g = gab[-1]
+            g["hi"] = max(g["hi"], s["hi"])
+            g["metode"] = sorted(set(g["metode"]) | set(s["metode"]))
+        else:
+            gab.append({**s, "metode": list(s["metode"])})
+    return gab
+
+
 def _jejak(env: np.ndarray, dt: float, n_titik: int) -> dict[str, list]:
     n = len(env)
     bins = max(1, math.ceil(n / max(1, n_titik)))
@@ -313,11 +363,13 @@ def analisis_gambar(img: Image.Image, p: Parameter | None = None) -> dict[str, A
     tol = p.toleransi_pusat_px
     ys, idx, period = deteksi_baris(b, tol)
     if not ys:
-        raise HelicorderError(422, "no_trace", "Garis jejak helicorder tidak ditemukan pada gambar.")
+        raise HelicorderError(422, "no_trace", "Garis jejak helicorder tidak ditemukan pada gambar "
+                                               "(stasiun mungkin sedang tidak mengirim data).")
     x0, x1 = rentang_plot(b, ys, tol)
     lebar = x1 - x0
     if lebar < 20:
-        raise HelicorderError(422, "no_trace", "Area jejak helicorder terlalu sempit.")
+        raise HelicorderError(422, "no_trace", "Jejak helicorder kosong atau terlalu sempit "
+                                               "(stasiun mungkin sedang tidak mengirim data).")
     half = max(2, int(period / 2)) if len(ys) > 1 else max(2, b.shape[0] // 2)
     n_baris = max(idx) + 1
     env = np.full(n_baris * lebar, np.nan)
@@ -327,20 +379,26 @@ def analisis_gambar(img: Image.Image, p: Parameter | None = None) -> dict[str, A
         env[k * lebar:(k + 1) * lebar] = a
         amp_per_baris[k] = a
     dt = p.menit_per_baris * 60.0 / lebar
-    raw = deteksi_sinyal(env, dt, p)
+    raw = [{**s, "metode": ["sta_lta"]} for s in deteksi_sinyal(env, dt, p)]
+    raw2 = [{**s, "metode": ["kerapatan"]} for s in deteksi_kerapatan(b, ys, idx, half, x0, x1, dt, p)]
+    raw = _gabung(raw, raw2, round(p.gabung_jeda_detik / dt))
     derau = float(np.nanmedian(env))
 
     events = []
     for s in raw:
         mulai = s["lo"] * dt
+        seg = env[s["lo"]:s["hi"] + 1]
+        puncak = float(np.nanmax(seg)) if np.isfinite(seg).any() else 0.0
+        dur = (s["hi"] - s["lo"] + 1) * dt
         events.append({
             "mulai_menit": round(mulai / 60, 2),
             "selesai_menit": round((s["hi"] + 1) * dt / 60, 2),
-            "durasi_detik": round(s["durasi_detik"], 1),
+            "durasi_detik": round(dur, 1),
             "baris": int(s["lo"] // lebar),
-            "amplitudo_maks_px": round(s["puncak_px"], 1),
-            "amplitudo_relatif": round(min(1.0, s["puncak_px"] / half), 3),
-            "kelas_durasi_heuristik": "pendek" if s["durasi_detik"] < p.batas_panjang_detik else "panjang",
+            "amplitudo_maks_px": round(puncak, 1),
+            "amplitudo_relatif": round(min(1.0, puncak / half), 3),
+            "metode": s["metode"],
+            "kelas_durasi_heuristik": "pendek" if dur < p.batas_panjang_detik else "panjang",
         })
     total_detik = n_baris * p.menit_per_baris * 60
     n_jam = max(1, math.ceil(total_detik / 3600))
@@ -507,16 +565,24 @@ def ambil_dan_analisis(client: Any, volcano: str, scnl: str | None = None, p: Pa
     p.cek()
     fixture = client.mode == "fixture"
     try:
-        lst = client.get("/api/v2/volcano/helicorder", ttl_s=TTL_S)
+        # Dokumentasi resmi: daftar berhalaman (page mulai 0, size bawaan 10) dan bisa disaring volcano_code.
+        lst = client.get("/api/v2/volcano/helicorder", {"volcano_code": volcano.upper(), "size": 50},
+                         ttl_s=TTL_S)
         entri = cari_entri(lst.payload, volcano, scnl)
         if entri is None:
             raise HelicorderError(404, "not_found", "Helicorder untuk gunung api ini tidak ditemukan di MAGMA.")
         kode = scnl_entri(entri) or ""
-        url, src = cari_url_gambar(entri), lst
-        if url is None:
-            det = client.get(f"/api/v2/volcano/helicorder/{quote(kode, safe=':._-')}/detail", ttl_s=TTL_S)
+        stasiun = [k for e in _dicts(lst.payload) if _kode_gunung(e) & {volcano.upper()} and (k := scnl_entri(e))]
+        # Daftar hanya memuat gambar kecil (size=thumb); gambar penuh untuk CV ada di detail (size=full).
+        # Gambar dirender ulang tiap beberapa menit, jadi detail di-cache singkat.
+        src = lst
+        url = None
+        if kode:
+            det = client.get(f"/api/v2/volcano/helicorder/{quote(kode, safe=':._-')}/detail", ttl_s=TTL_DETAIL_S)
             url, src = cari_url_gambar(det.payload), det
-            entri = det.payload
+            if isinstance(det.payload, dict):
+                entri = det.payload.get("data", det.payload) if isinstance(det.payload.get("data"), dict) else entri
+        url = url or cari_url_gambar(entri)
         if fixture:
             data = _gambar_fixture(client.fixtures_dir, kode, url) if client.fixtures_dir else None
             if data is None:
@@ -539,7 +605,7 @@ def ambil_dan_analisis(client: Any, volcano: str, scnl: str | None = None, p: Pa
 
     hasil = analisis_bytes(data, p)
     hasil["sumber"] = {"volcano": volcano.upper(), "scnl": kode, "url_gambar": url,
-                       "waktu_sumber": waktu_sumber(entri)}
+                       "waktu_sumber": waktu_sumber(entri), "stasiun_lain": [k for k in stasiun if k != kode]}
     if not fixture and kv is not None:
         kv.set(ck, json.dumps(hasil), ex=TTL_S)
     return hasil, src

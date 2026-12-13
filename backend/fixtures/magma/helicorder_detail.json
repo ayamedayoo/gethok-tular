@@ -1,0 +1,20 @@
+{
+ "success": true,
+ "data": {
+  "id": 1155,
+  "volcano_code": "AGU",
+  "volcano_name": "Agung",
+  "scnl": "GTOH_EHZ_VG_00",
+  "station": "GTOH",
+  "channel": "EHZ",
+  "network": "VG",
+  "location": "00",
+  "hit": 6,
+  "preview": {
+   "token": null,
+   "original_file_name": "GTOH_EHZ_VG_00.png",
+   "url": "https://vsi.esdm.go.id/data/api/public/data-feed/1155/image?size=full",
+   "caption": null
+  }
+ }
+}

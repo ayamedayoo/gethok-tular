@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+from pathlib import Path
 
 import httpx
 import numpy as np
@@ -229,7 +230,69 @@ def test_endpoint_get_fixture_503(sapi, db):
     from tests.conftest import login
 
     assert sapi.get("/api/ops/sains/helicorder?volcano=MER").status_code == 401
+    # fixtures/magma/helicorder_list.json = contoh respons resmi (Postman MAGMA): hanya memuat AGU.
     r = sapi.get("/api/ops/sains/helicorder?volcano=MER", headers=login(sapi, "pengamat"))
+    assert r.status_code == 404
+    r = sapi.get("/api/ops/sains/helicorder?volcano=AGU", headers=login(sapi, "pengamat"))
     assert r.status_code == 503 and r.json()["error"]["message"] == heli.PESAN_FIXTURE
     assert sapi.get("/api/ops/sains/helicorder?volcano=M%2FX", headers=login(sapi, "admin")).status_code == 422
 
+
+
+# ======================= data resmi / gambar nyata =======================
+DATA = Path(__file__).parent / "data"
+FIX = Path(__file__).resolve().parents[1] / "fixtures" / "magma"
+
+
+def test_gambar_helicorder_nyata_avo():
+    """Helicorder Winston asli (AVO/USGS, domain publik), derau latar memenuhi pita baris.
+
+    Peristiwa yang terlihat jelas pada gambar: baris 04:00 (+13 menit), 04:30 (+14,5 menit), 23:30 (+18 menit).
+    """
+    d = heli.analisis_bytes((DATA / "heli_avo_auch_bhz.png").read_bytes())
+    assert d["meta"]["jarak_baris_px"] == pytest.approx(24, abs=1)
+    pos = {(e["baris"], round(e["mulai_menit"] % 30)) for e in d["sinyal"]}
+    for baris, menit in ((8, 13), (9, 14), (47, 18)):
+        assert any(b == baris and abs(m - menit) <= 1 for b, m in pos), (baris, menit, pos)
+    assert d["jumlah_sinyal"] <= 8      # derau latar tidak boleh membanjiri hasil
+
+
+def test_gambar_stasiun_mati_ditolak_rapi():
+    with pytest.raises(heli.HelicorderError) as e:
+        heli.analisis_bytes((DATA / "heli_avo_bogo_kosong.png").read_bytes())
+    assert e.value.code == "no_trace" and "tidak mengirim data" in e.value.message
+
+
+def test_live_dengan_bentuk_respons_resmi(tmp_path):
+    """Daftar & detail memakai badan respons contoh resmi MAGMA (Postman); gambar = helicorder nyata."""
+    daftar = json.loads((FIX / "helicorder_list.json").read_text(encoding="utf-8"))
+    detail = json.loads((FIX / "helicorder_detail.json").read_text(encoding="utf-8"))
+    img = (DATA / "heli_avo_auch_bhz.png").read_bytes()
+    seen = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append(str(req.url))
+        if req.url.path == "/api/v2/volcano/helicorder":
+            assert req.url.params.get("volcano_code") == "AGU"
+            return httpx.Response(200, json=daftar)
+        if req.url.path == "/api/v2/volcano/helicorder/GTOH_EHZ_VG_00/detail":
+            return httpx.Response(200, json=detail)
+        if req.url.host == "vsi.esdm.go.id" and req.url.path.endswith("/image"):
+            assert req.url.params.get("size") == "full"
+            return httpx.Response(200, content=img, headers={"content-type": "image/png"})
+        return httpx.Response(404)
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    c = _client("live", tmp_path, http=http)
+
+    class Tok:
+        def get(self):
+            return "t"
+
+    c.tokens = Tok()
+    data, src = heli.ambil_dan_analisis(c, "agu", http=http)
+    assert src.endpoint == "helicorder_detail"
+    assert data["sumber"]["scnl"] == "GTOH_EHZ_VG_00"
+    assert data["sumber"]["url_gambar"].endswith("size=full")
+    assert "PSAG_EHZ_VG_00" in data["sumber"]["stasiun_lain"]
+    assert data["jumlah_sinyal"] >= 3

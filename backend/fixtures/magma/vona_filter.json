@@ -1,0 +1,236 @@
+{
+ "data": [
+  {
+   "uuid": "c00f56ad-a699-48ad-b631-85aa2532ca1e",
+   "noticenumber": "2026KRA018",
+   "issued": "2026-07-09 16:46:00",
+   "issued_utc": "2026-07-09T09:46:00Z",
+   "code_id": "KRA",
+   "smithsonian_id": 262000,
+   "volcano": "Anak Krakatau",
+   "cu_code": "ORANGE",
+   "prev_code": "ORANGE",
+   "location": "S 06 deg 06 min 07 sec E 105 deg 25 min 23 sec",
+   "vas": "Eruption with volcanic ash cloud at 0946 UTC (1646 local).",
+   "vch_summit": -243.0,
+   "vch_asl": 400,
+   "vch_other": "Ash cloud moving from north to northwest.",
+   "remarks": "Eruption recorded on seismogram with maximum amplitude 53 mm and maximum duration 34 second. Tremor recorded on seismogram with maximum amplitude 20 mm. Current visual observations of Mount Anak Krakatau show clear, with light winds blowing toward the northwest to north. The volcano is clearly visible through the CCTV monitoring system, providing a clear view of the volcanic edifice and the surrounding crater area",
+   "type": "REAL",
+   "sent": true,
+   "volcano_information": {
+    "code": "KRA",
+    "name": "Anak Krakatau",
+    "latitude": -6.102,
+    "longitude": 105.423,
+    "elevation": 157.0
+   },
+   "description": "Eruption with volcanic ash cloud at 0946 UTC (1646 local). Best estimate of ash-cloud top is around 1782 FT (557 M) above sea level or 1280 FT (400 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving from north to northwest.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/vona/issued/c00f56ad-a699-48ad-b631-85aa2532ca1e/detail",
+    "description": "Eruption with volcanic ash cloud at 0946 UTC (1646 local). Best estimate of ash-cloud top is around 1782 FT (557 M) above sea level or 1280 FT (400 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving from north to northwest."
+   }
+  },
+  {
+   "uuid": "a0fe5578-9af0-428c-9b2f-69a716482741",
+   "noticenumber": "2026KRA017",
+   "issued": "2026-07-08 05:50:00",
+   "issued_utc": "2026-07-07T22:50:00Z",
+   "code_id": "KRA",
+   "smithsonian_id": 262000,
+   "volcano": "Anak Krakatau",
+   "cu_code": "ORANGE",
+   "prev_code": "ORANGE",
+   "location": "S 06 deg 06 min 07 sec E 105 deg 25 min 23 sec",
+   "vas": "Eruption with volcanic ash cloud at 2250 UTC (0550 local).",
+   "vch_summit": -93.0,
+   "vch_asl": 250,
+   "vch_other": "Ash cloud moving from north to northwest.",
+   "remarks": null,
+   "type": "REAL",
+   "sent": false,
+   "volcano_information": {
+    "code": "KRA",
+    "name": "Anak Krakatau",
+    "latitude": -6.102,
+    "longitude": 105.423,
+    "elevation": 157.0
+   },
+   "description": "Eruption with volcanic ash cloud at 2250 UTC (0550 local). Best estimate of ash-cloud top is around 1302 FT (407 M) above sea level or 800 FT (250 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving from north to northwest.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/vona/issued/a0fe5578-9af0-428c-9b2f-69a716482741/detail",
+    "description": "Eruption with volcanic ash cloud at 2250 UTC (0550 local). Best estimate of ash-cloud top is around 1302 FT (407 M) above sea level or 800 FT (250 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving from north to northwest."
+   }
+  },
+  {
+   "uuid": "1ff7937c-8c6c-4d5a-8418-d95edb070ced",
+   "noticenumber": "2026KRA016",
+   "issued": "2026-07-08 05:50:00",
+   "issued_utc": "2026-07-07T22:50:00Z",
+   "code_id": "KRA",
+   "smithsonian_id": 262000,
+   "volcano": "Anak Krakatau",
+   "cu_code": "ORANGE",
+   "prev_code": "ORANGE",
+   "location": "S 06 deg 06 min 07 sec E 105 deg 25 min 23 sec",
+   "vas": "Eruption with volcanic ash cloud at 2250 UTC (0550 local).",
+   "vch_summit": -93.0,
+   "vch_asl": 250,
+   "vch_other": "Ash cloud moving from north to northwest.",
+   "remarks": "Current visual observations of Mount Anak Krakatau show clear to cloudy weather, with light winds blowing toward the northwest to north. The volcano is clearly visible through the CCTV monitoring system, providing a clear view of the volcanic edifice and the surrounding crater area.",
+   "type": "REAL",
+   "sent": true,
+   "volcano_information": {
+    "code": "KRA",
+    "name": "Anak Krakatau",
+    "latitude": -6.102,
+    "longitude": 105.423,
+    "elevation": 157.0
+   },
+   "description": "Eruption with volcanic ash cloud at 2250 UTC (0550 local). Best estimate of ash-cloud top is around 1302 FT (407 M) above sea level or 800 FT (250 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving from north to northwest.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/vona/issued/1ff7937c-8c6c-4d5a-8418-d95edb070ced/detail",
+    "description": "Eruption with volcanic ash cloud at 2250 UTC (0550 local). Best estimate of ash-cloud top is around 1302 FT (407 M) above sea level or 800 FT (250 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving from north to northwest."
+   }
+  },
+  {
+   "uuid": "7de0a209-802a-4018-a649-70a0167c78c1",
+   "noticenumber": "2026KRA014",
+   "issued": "2026-07-02 14:38:00",
+   "issued_utc": "2026-07-02T07:38:00Z",
+   "code_id": "KRA",
+   "smithsonian_id": 262000,
+   "volcano": "Anak Krakatau",
+   "cu_code": "YELLOW",
+   "prev_code": "YELLOW",
+   "location": "S 06 deg 06 min 07 sec E 105 deg 25 min 23 sec",
+   "vas": "Increasing in volcanic activity.",
+   "vch_summit": -43.0,
+   "vch_asl": 200,
+   "vch_other": "Ash cloud moving to northwest.",
+   "remarks": null,
+   "type": "REAL",
+   "sent": false,
+   "volcano_information": {
+    "code": "KRA",
+    "name": "Anak Krakatau",
+    "latitude": -6.102,
+    "longitude": 105.423,
+    "elevation": 157.0
+   },
+   "description": "Increasing in volcanic activity. Best estimate of ash-cloud top is around 1142 FT (357 M) above sea level or 640 FT (200 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to northwest.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/vona/issued/7de0a209-802a-4018-a649-70a0167c78c1/detail",
+    "description": "Increasing in volcanic activity. Best estimate of ash-cloud top is around 1142 FT (357 M) above sea level or 640 FT (200 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to northwest."
+   }
+  },
+  {
+   "uuid": "f4681db0-0da0-4002-8860-3baa57d2f060",
+   "noticenumber": "2026KRA015",
+   "issued": "2026-07-02 14:05:02",
+   "issued_utc": "2026-07-02T07:05:02Z",
+   "code_id": "KRA",
+   "smithsonian_id": 262000,
+   "volcano": "Anak Krakatau",
+   "cu_code": "ORANGE",
+   "prev_code": "YELLOW",
+   "location": "S 06 deg 06 min 07 sec E 105 deg 25 min 23 sec",
+   "vas": "Eruption with volcanic ash cloud at 0705 UTC (1405 local).",
+   "vch_summit": -43.0,
+   "vch_asl": 200,
+   "vch_other": "Ash cloud moving to northwest.",
+   "remarks": null,
+   "type": "REAL",
+   "sent": true,
+   "volcano_information": {
+    "code": "KRA",
+    "name": "Anak Krakatau",
+    "latitude": -6.102,
+    "longitude": 105.423,
+    "elevation": 157.0
+   },
+   "description": "Eruption with volcanic ash cloud at 0705 UTC (1405 local). Best estimate of ash-cloud top is around 1142 FT (357 M) above sea level or 640 FT (200 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to northwest.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/vona/issued/f4681db0-0da0-4002-8860-3baa57d2f060/detail",
+    "description": "Eruption with volcanic ash cloud at 0705 UTC (1405 local). Best estimate of ash-cloud top is around 1142 FT (357 M) above sea level or 640 FT (200 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to northwest."
+   }
+  },
+  {
+   "uuid": "b0151cc2-b32c-4843-89ae-c3cb24f3c6ba",
+   "noticenumber": "2026KRA013",
+   "issued": "2026-07-01 11:32:00",
+   "issued_utc": "2026-07-01T04:32:00Z",
+   "code_id": "KRA",
+   "smithsonian_id": 262000,
+   "volcano": "Anak Krakatau",
+   "cu_code": "YELLOW",
+   "prev_code": "YELLOW",
+   "location": "S 06 deg 06 min 07 sec E 105 deg 25 min 23 sec",
+   "vas": "Increasing in volcanic activity.",
+   "vch_summit": 7.0,
+   "vch_asl": 150,
+   "vch_other": "Ash cloud moving to northwest.",
+   "remarks": "The current visual observation of Mount Anak Krakatau shows clear to cloudy weather, with winds blowing toward the northwest. The volcano is clearly visible through the CCTV monitoring system, allowing a good view of the volcanic edifice and the surrounding crater area.",
+   "type": "REAL",
+   "sent": true,
+   "volcano_information": {
+    "code": "KRA",
+    "name": "Anak Krakatau",
+    "latitude": -6.102,
+    "longitude": 105.423,
+    "elevation": 157.0
+   },
+   "description": "Increasing in volcanic activity. Best estimate of ash-cloud top is around 982 FT (307 M) above sea level or 480 FT (150 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to northwest.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/vona/issued/b0151cc2-b32c-4843-89ae-c3cb24f3c6ba/detail",
+    "description": "Increasing in volcanic activity. Best estimate of ash-cloud top is around 982 FT (307 M) above sea level or 480 FT (150 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to northwest."
+   }
+  },
+  {
+   "uuid": "d6ec0336-7489-4bf9-858a-c696b9ab5d72",
+   "noticenumber": "2026KRA012",
+   "issued": "2026-07-01 11:27:00",
+   "issued_utc": "2026-07-01T04:27:00Z",
+   "code_id": "KRA",
+   "smithsonian_id": 262000,
+   "volcano": "Anak Krakatau",
+   "cu_code": "YELLOW",
+   "prev_code": "YELLOW",
+   "location": "S 06 deg 06 min 07 sec E 105 deg 25 min 23 sec",
+   "vas": "Increasing in volcanic activity.",
+   "vch_summit": 7.0,
+   "vch_asl": 150,
+   "vch_other": "Ash cloud moving to northwest.",
+   "remarks": "Tremor recorded on seismogram with maximum amplitude 4 mm. The current visual observation of Mount Anak Krakatau shows clear to cloudy weather, with winds blowing toward the northwest. The volcano is clearly visible through the CCTV monitoring system, allowing a good view of the volcanic edifice and the surrounding crater area",
+   "type": "REAL",
+   "sent": false,
+   "volcano_information": {
+    "code": "KRA",
+    "name": "Anak Krakatau",
+    "latitude": -6.102,
+    "longitude": 105.423,
+    "elevation": 157.0
+   },
+   "description": "Increasing in volcanic activity. Best estimate of ash-cloud top is around 982 FT (307 M) above sea level or 480 FT (150 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to northwest.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/vona/issued/d6ec0336-7489-4bf9-858a-c696b9ab5d72/detail",
+    "description": "Increasing in volcanic activity. Best estimate of ash-cloud top is around 982 FT (307 M) above sea level or 480 FT (150 M) above summit. May be higher than what can be observed clearly. Source of height data: ground observer. Ash cloud moving to northwest."
+   }
+  }
+ ],
+ "links": {
+  "first": "https://vsi.esdm.go.id/data/api/v2/volcano/vona/filter?page=1",
+  "last": "https://vsi.esdm.go.id/data/api/v2/volcano/vona/filter?page=1",
+  "prev": null,
+  "next": null
+ },
+ "meta": {
+  "from": 1,
+  "path": "https://vsi.esdm.go.id/data/api/v2/volcano/vona/filter",
+  "to": 7,
+  "total": 7,
+  "current_page": 1,
+  "last_page": 1,
+  "per_page": 15
+ }
+}
