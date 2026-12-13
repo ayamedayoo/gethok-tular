@@ -111,12 +111,12 @@ class TokenManager:
     def _login(self, reason: str) -> str:
         if self._since_login_s() < LOGIN_COOLDOWN_S:
             raise TokenUnavailable("login ditahan (batas 1x/jam)")
-        last = self.kv.get("magma:last_login_epoch")
-        if last and self.clock() - float(last) < LOGIN_COOLDOWN_S:
-            raise TokenUnavailable("login ditahan; proses lain login < 60 menit lalu")
         if not self.kv.set("magma:login_lock", "1", nx=True, ex=60):
             raise TokenUnavailable("proses lain sedang login")
         try:
+            last = self.kv.get("magma:last_login_epoch")
+            if last and self.clock() - float(last) < LOGIN_COOLDOWN_S:
+                raise TokenUnavailable("login ditahan; proses lain login < 60 menit lalu")
             log.warning("Login MAGMA (%s)", reason)
             self.kv.set("magma:last_login_epoch", self.clock(), ex=2 * LOGIN_COOLDOWN_S)
             token, days = self.login_fn()

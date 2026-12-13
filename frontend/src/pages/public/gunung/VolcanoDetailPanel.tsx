@@ -48,6 +48,7 @@ export function VolcanoDetailPanel({
 }: Props) {
   const var_ = v.var_latest
   const zone = v.official_zone
+  const mismatch = attribution?.stale ? null : v.zone_mismatch
   const kredit = kreditFoto(v.code)
 
   return (
@@ -92,7 +93,7 @@ export function VolcanoDetailPanel({
         </header>
       </div>
 
-      {v.zone_mismatch && var_ && (
+      {mismatch && var_ && (
         <div role="alert" className="mt-6 rounded-panel bg-berubah-muda p-4">
           <p className="flex items-start gap-2 font-semibold text-berubah-tua">
             <TriangleAlert
@@ -105,14 +106,14 @@ export function VolcanoDetailPanel({
           <div className="mt-2 space-y-2 pl-[26px] text-sm leading-relaxed text-berubah-tua">
             <p>
               Laporan VAR terbaru menyebut radius{' '}
-              <strong>{v.zone_mismatch.var_radius_km} km</strong> (teks lengkap
+              <strong>{mismatch.var_radius_km} km</strong> (teks lengkap
               di bawah).
               {zone && (
                 <>
                   {' '}
                   Zona di peta (ditetapkan {formatTanggalZona(zone.TIM)}) masih
                   memakai radius{' '}
-                  <strong>{v.zone_mismatch.zone_radius_km} km</strong>, dengan
+                  <strong>{mismatch.zone_radius_km} km</strong>, dengan
                   keterangan:
                 </>
               )}
@@ -134,16 +135,16 @@ export function VolcanoDetailPanel({
         issuedLabel="Laporan aktivitas terbit"
       />
 
-      {(zone?.RADUM != null || v.zone_mismatch) && (
+      {(zone?.RADUM != null || mismatch) && (
         <div className="volcano-summary">
           <strong>
-            {v.zone_mismatch?.var_radius_km ?? zone!.RADUM! / 1000}
+            {mismatch?.var_radius_km ?? zone!.RADUM! / 1000}
             <span className="ml-1 text-xl">km</span>
           </strong>
           <div>
             <h2 className="text-base font-extrabold">Radius pada sumber</h2>
             <p>
-              {v.zone_mismatch
+              {mismatch
                 ? 'Laporan aktivitas terbaru'
                 : `Zona per ${formatTanggalZona(zone!.TIM)}`}
             </p>
@@ -190,7 +191,7 @@ export function VolcanoDetailPanel({
             <dt className="text-batu">Nama objek</dt>
             <dd>{zone.NAMOBJ}</dd>
           </dl>
-          {zone.REKOM !== var_?.recommendation && !v.zone_mismatch && (
+          {zone.REKOM !== var_?.recommendation && !mismatch && (
             <p className="teks-verbatim mt-2 text-sm leading-relaxed">
               {zone.REKOM}
             </p>

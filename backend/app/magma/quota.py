@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 
 import redis
 
+DAILY_LIMIT = 5000
+
 
 class QuotaBlocked(RuntimeError):
     def __init__(self, reason: str, retry_in_s: float):
@@ -45,7 +47,11 @@ class QuotaGuard:
         if wait > 0:
             raise QuotaBlocked("MAGMA meminta jeda (429 Retry-After)", wait)
         day = quota_day(datetime.fromtimestamp(self.clock(), tz=timezone.utc))
-        total = int(self.kv.get(f"quota:{day}:total") or 0)
+        daily_key = f"quota:{day}:total"
+        total = int(self.kv.get(daily_key) or 0)
+        until_reset = 86400 - self.clock() % 86400
+        if total >= DAILY_LIMIT:
+            raise QuotaBlocked("Batas harian MAGMA tercapai", until_reset)
         if total >= self.daily_soft_limit and priority > 1:
             raise QuotaBlocked("Kuota harian hampir habis, hanya endpoint prioritas tinggi", 3600)
         minute = int(self.clock() // 60)
@@ -55,10 +61,13 @@ class QuotaGuard:
             self.kv.expire(key, 120)
         if n > self.per_minute:
             raise QuotaBlocked("Batas lokal per menit tercapai", 60 - self.clock() % 60)
+        total = self.kv.incr(daily_key)
+        if total > DAILY_LIMIT:
+            self.kv.decr(daily_key)
+            raise QuotaBlocked("Batas harian MAGMA tercapai", until_reset)
         pipe = self.kv.pipeline()
-        pipe.incr(f"quota:{day}:total")
         pipe.hincrby(f"quota:{day}:by_endpoint", endpoint, 1)
-        pipe.expire(f"quota:{day}:total", 3 * 86400)
+        pipe.expire(daily_key, 3 * 86400)
         pipe.expire(f"quota:{day}:by_endpoint", 3 * 86400)
         pipe.execute()
 
@@ -70,9 +79,9 @@ class QuotaGuard:
             "day_utc": day,
             "reset": "07.00 WIB (00.00 UTC)",
             "used": total,
-            "limit": 5000,
+            "limit": DAILY_LIMIT,
             "soft_limit": self.daily_soft_limit,
-            "remaining": max(0, 5000 - total),
+            "remaining": max(0, DAILY_LIMIT - total),
             "by_endpoint": dict(sorted(per.items(), key=lambda kv: -kv[1])),
             "blocked_for_s": round(self.blocked_for(), 1),
         }

@@ -1,6 +1,7 @@
 import { X, ZoomIn } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { DISCLAIMER } from '../../../api/config'
 import {
   namaBulan,
   previousMonth,
@@ -23,7 +24,7 @@ type Props = {
   /** Ada tile WMS yang gagal dimuat. */
   failed: boolean
   /** Ada tile WMS yang diambil dari cache lama karena server PVMBG gagal. */
-  stale?: boolean
+  stale?: string | null
   onClose: () => void
   /** Di HP panel tampil sebagai lembar dari bawah layar. */
   sheet: boolean
@@ -37,7 +38,7 @@ export function LayerPanel({
   onMonthFallback,
   zoom,
   failed,
-  stale = false,
+  stale = null,
   onClose,
   sheet,
 }: Props) {
@@ -135,9 +136,7 @@ export function LayerPanel({
           role="status"
           className="mt-2 rounded-kontrol bg-basi-muda px-3 py-2 text-[13px] leading-snug text-basi"
         >
-          Sebagian lapisan zona diambil dari simpanan lama karena server PVMBG
-          belum menjawab, jadi mungkin tidak terbaru. Ikuti rekomendasi di laporan
-          terakhir gunung.
+          {stale}
         </p>
       )}
 
@@ -197,8 +196,7 @@ export function LayerPanel({
       </ul>
 
       <p className="mt-2 border-t border-garis pt-3 text-[12.5px] leading-snug text-batu">
-        Sumber lapisan: MAGMA Indonesia, PVMBG. Gambar peta dimuat dari server
-        PVMBG hanya untuk area yang sedang dilihat.
+        Sumber lapisan: MAGMA Indonesia, PVMBG. Waktu terbit dicantumkan jika tersedia. {DISCLAIMER}
       </p>
     </div>
   )

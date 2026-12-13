@@ -67,7 +67,7 @@ def create_app() -> FastAPI:
     app.add_middleware(SlowAPIMiddleware)
     app.add_middleware(CORSMiddleware, allow_origins=[st.frontend_origin], allow_credentials=True,
                        allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Authorization", "Content-Type"],
-                       expose_headers=["X-Data-Basi", "X-Sumber"])
+                       expose_headers=["X-Data-Basi", "X-Data-Diambil", "X-Sumber"])
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
