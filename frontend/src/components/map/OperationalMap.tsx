@@ -9,8 +9,10 @@ export type MapPoint = {
   name: string
   lat: number
   lng: number
-  kind?: 'shelter' | 'village' | 'location' | 'report'
+  kind?: 'shelter' | 'village' | 'location' | 'report' | 'vehicle'
   warning?: boolean
+  detail?: string
+  href?: string
 }
 export function OperationalMap({
   zones = [],
@@ -138,12 +140,15 @@ export function OperationalMap({
       for (const b of shown) {
         const c = (b.geometry as LineString).coordinates
         const [a, z] = [c[0], c[c.length - 1]]
-        const el = document.createElement('div')
+        const el = document.createElement('button')
+        el.type = 'button'
         el.className = `op-block ${b.status === 'perlu_verifikasi' ? 'pending' : ''}`
-        el.setAttribute('aria-hidden', 'true')
+        const status = b.status === 'perlu_verifikasi' ? 'Perlu verifikasi' : 'Penutupan disetujui'
+        el.setAttribute('aria-label', `Jalan putus · ${status}`)
         markers.push(
           new maplibregl.Marker({ element: el })
             .setLngLat([(a[0] + z[0]) / 2, (a[1] + z[1]) / 2])
+            .setPopup(new maplibregl.Popup({ offset: 18 }).setText(`${status}. ${b.note ?? 'Jalan putus'}`))
             .addTo(map),
         )
       }
@@ -185,14 +190,50 @@ export function OperationalMap({
       }
     }
     points.forEach((p) => {
-      const el = document.createElement('div')
+      if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) return
+      const el = document.createElement('button')
+      el.type = 'button'
       el.className = `op-marker ${p.kind ?? 'village'} ${p.warning ? 'warning' : ''}`
+      el.setAttribute('aria-label', `${p.name}${p.detail ? ' · ' + p.detail : ''}. Lihat rincian`)
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('viewBox', '0 0 24 24')
+      svg.setAttribute('fill', 'none')
+      svg.setAttribute('stroke', 'currentColor')
+      svg.setAttribute('stroke-width', '1.8')
+      svg.setAttribute('stroke-linecap', 'round')
+      svg.setAttribute('stroke-linejoin', 'round')
+      svg.setAttribute('aria-hidden', 'true')
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      path.setAttribute('d', p.kind === 'vehicle'
+        ? 'M3 5h11v12H3z M14 9h4l3 4v4h-7 M6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M17 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4'
+        : p.kind === 'report' ? 'M12 3 2 21h20L12 3z M12 9v5 M12 17v1'
+        : p.kind === 'shelter' ? 'M3 10 12 3l9 7v11H3z M9 21v-8h6v8'
+        : 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6')
+      svg.append(path)
+      el.append(svg)
       const label = document.createElement('span')
       label.textContent = p.name
       el.append(label)
+      const content = document.createElement('div')
+      content.className = 'operation-popup'
+      const title = document.createElement('strong')
+      title.textContent = p.name
+      content.append(title)
+      if (p.detail) {
+        const detail = document.createElement('p')
+        detail.textContent = p.detail
+        content.append(detail)
+      }
+      if (p.href) {
+        const link = document.createElement('a')
+        link.href = import.meta.env.BASE_URL.replace(/\/$/, '') + p.href
+        link.textContent = 'Buka rincian →'
+        content.append(link)
+      }
       markers.push(
         new maplibregl.Marker({ element: el })
           .setLngLat([p.lng, p.lat])
+          .setPopup(new maplibregl.Popup({ offset: 22 }).setDOMContent(content))
           .addTo(map),
       )
     })

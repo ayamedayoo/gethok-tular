@@ -3,16 +3,12 @@ import { Link, useSearchParams } from 'react-router'
 import {
   Accessibility,
   Battery,
-  Boxes,
   Check,
   CheckCheck,
   Clipboard,
-  Download,
-  Droplets,
   Radio,
   RouteOff,
   Truck,
-  Users,
   Wifi,
   WifiOff,
   Square,
@@ -27,7 +23,6 @@ import {
   Panel,
   Screen,
 } from '../../components/Workspace'
-import { useAuth } from '../../auth/context'
 import type { AlertSummary, MeshReport, Region } from '../../api/types'
 import { formatRelatif } from '../../lib/time'
 import { API_MODE } from '../../api/config'
@@ -483,113 +478,4 @@ function PickupRow({ person }: { person: Pickup }) {
   )
 }
 
-export function LogisticsPage() {
-  const { can } = useAuth()
-  const q = useData<
-    { name: string; people: number; water_l: number; masks: number }[]
-  >('/api/ops/recovery/needs', can('bpbd'))
-  const rows = q.data?.data ?? []
-  function csv() {
-    const cell = (value: string | number) =>
-      '"' +
-      String(value)
-        .replace(/^[=+@-]/, "'" + '$&')
-        .replaceAll('"', '""') +
-      '"'
-    const content = [
-      'Pengungsian,Orang,Air minum (L),Masker',
-      ...rows.map((r) =>
-        [r.name, r.people, r.water_l, r.masks].map(cell).join(','),
-      ),
-    ].join('\n')
-    const url = URL.createObjectURL(
-      new Blob([content], { type: 'text/csv;charset=utf-8' }),
-    )
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'kebutuhan-logistik.csv'
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-  return (
-    <Screen
-      title="Kebutuhan logistik"
-      subtitle="Perkiraan harian berdasarkan komposisi pengungsian"
-      action={
-        <button className="btn" disabled={!q.data} onClick={csv}>
-          <Download aria-hidden="true" />
-          Ekspor CSV
-        </button>
-      }
-    >
-      <DataState pending={q.isPending} error={q.error}>
-        <div className="logistics-summary">
-          <div>
-            <Users aria-hidden="true" />
-            <span>
-              Pengungsi terdaftar
-              <strong>
-                {rows.reduce((n, r) => n + r.people, 0).toLocaleString('id-ID')}
-                <small> orang</small>
-              </strong>
-            </span>
-          </div>
-          <div>
-            <Droplets aria-hidden="true" />
-            <span>
-              Air minum per hari
-              <strong>
-                {rows
-                  .reduce((n, r) => n + r.water_l, 0)
-                  .toLocaleString('id-ID')}
-                <small> L</small>
-              </strong>
-            </span>
-          </div>
-          <div>
-            <Boxes aria-hidden="true" />
-            <span>
-              Masker per hari
-              <strong>
-                {rows.reduce((n, r) => n + r.masks, 0).toLocaleString('id-ID')}
-              </strong>
-            </span>
-          </div>
-        </div>
-        <Panel title="Kebutuhan per pengungsian">
-          <div
-            className="overflow-auto"
-            role="region"
-            aria-label="Tabel kebutuhan logistik"
-            tabIndex={0}
-          >
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr>
-                  <th scope="col">Pengungsian</th>
-                  <th scope="col">Orang</th>
-                  <th scope="col">Air minum</th>
-                  <th scope="col">Masker</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.name}>
-                    <td className="font-bold">{r.name}</td>
-                    <td className="tabular">{r.people}</td>
-                    <td className="tabular">{r.water_l} L</td>
-                    <td className="tabular">{r.masks}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-5 text-xs leading-relaxed text-batu">
-            Perkiraan kebutuhan berdasarkan rasio standar yang dapat diubah
-            BPBD. Rasio latihan 2,5 L air minum/orang/hari, 1 masker/orang/hari.
-          </p>
-        </Panel>
-      </DataState>
-    </Screen>
-  )
-}
+export { default as LogisticsPage } from './LogisticsPage'
