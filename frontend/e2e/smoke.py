@@ -92,7 +92,7 @@ with sync_playwright() as p:
     expect(page.get_by_text(f"{safe + 1} / {total} KK aman", exact=True).first).to_be_visible()
     dusun = homes[1]["dusun"]
     # Penanda peta juga memakai nama dusun. Tombol daftar mempunyai status aria-pressed.
-    page.get_by_role("button", pressed=False).filter(has=page.get_by_text(dusun, exact=True)).click()
+    page.locator('button[aria-pressed="false"]').filter(has=page.get_by_text(dusun, exact=True)).click()
     expect(page.get_by_role("heading", name=f"Keluarga belum aman · {dusun}", exact=True)).to_be_visible()
     page.get_by_role("button", name="Tandai mengungsi mandiri", exact=True).first.click()
     expect(page.get_by_text(f"{safe + 2} / {total} KK aman", exact=True).first).to_be_visible()
