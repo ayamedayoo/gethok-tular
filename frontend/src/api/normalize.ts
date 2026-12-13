@@ -73,16 +73,16 @@ function detail(value: unknown) {
           }
       : null,
     vona_latest: row.vona_latest
-      ? 'text' in vona
-        ? vona
-        : {
-            uuid: vona.uuid,
-            issued_at: vona.issued_utc ?? '',
-            color_code: vona.cu_code ?? '',
-            ash_direction: null,
-            text: vona.description ?? '',
-            url: obj(vona.share).url ?? '',
-          }
+      ? {
+          ...vona,
+          uuid: vona.uuid,
+          issued_at: vona.issued_at ?? vona.issued_utc ?? '',
+          color_code: vona.color_code ?? vona.cu_code ?? '',
+          ash_direction: text(vona.ash_direction) || text(vona.vch_other) ||
+            (text(vona.description).match(/\bAsh cloud (?:is )?(?:moving|drifting) [^.\n]+\.?/i)?.[0] ?? null),
+          text: vona.text ?? vona.description ?? '',
+          url: vona.url ?? obj(vona.share).url ?? '',
+        }
       : null,
     official_zone: row.official_zone ?? null,
     official_zone_geometry: row.official_zone_geometry ?? null,
@@ -131,18 +131,6 @@ export function normalizeResponse(url: string, payload: unknown): unknown {
   } else if (path === '/api/public/alerts' || path === '/api/public/sim/alerts')
     adapted = Array.isArray(body.data) ? body.data.map(alert) : []
   else if (/^\/api\/public\/(sim\/)?alerts\/[^/]+$/.test(path)) adapted = alert(data)
-  else if (path === '/api/ops/recovery/needs' && Array.isArray(data.shelters))
-    adapted = data.shelters.map((value) => {
-      const row = obj(value)
-      const rawItems = Array.isArray(row.items) ? row.items.map(obj) : []
-      return { ...row, name: row.shelter,
-        water_l: rawItems.find((item) => item.key === 'air_minum')?.jumlah ?? 0,
-        masks: rawItems.find((item) => item.key === 'masker')?.jumlah ?? 0,
-        items: rawItems.map((value) => {
-        const item = obj(value)
-        return { ...item, label: item.nama, quantity: item.jumlah, unit: item.satuan }
-      }) }
-    })
   else if (path.startsWith('/api/public/subscribe/')) {
     const id = path.split('/').pop() ?? ''
     adapted = {

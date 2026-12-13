@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router'
 import { useData, usePost } from '../../api/operations'
 import { DataSource, Notice, Panel, Screen } from '../../components/Workspace'
 import { formatWaktu } from '../../lib/time'
+import { QrScanner } from '../../components/QrScanner'
+import { verificationQr } from '../../lib/qr'
 import { wordDiff } from '../../lib/wordDiff'
 import { API_BASE_URL, API_MODE } from '../../api/config'
 import {
@@ -29,6 +31,7 @@ export function VerifyPage() {
   const [text, setText] = useState(params.get('code') ?? '')
   const q = usePost<Verification>('/api/public/verify')
   const d = q.data?.data
+  const [scanError, setScanError] = useState('')
   return (
     <Screen
       title="Cek keaslian pesan"
@@ -70,6 +73,17 @@ export function VerifyPage() {
             {q.isPending ? 'Memeriksa…' : 'Periksa'}
           </button>
         </form>
+        <div className="verify-scan">
+          <div><strong>Punya QR pesan?</strong><p>Pindai langsung atau pilih gambar dari perangkat.</p></div>
+          <QrScanner onScan={(raw) => {
+            const code = verificationQr(raw)
+            if (!code) { setScanError('QR tidak berisi kode keaslian Gethok Tular. Tempel teks pesan untuk memeriksanya.'); return }
+            setScanError('')
+            setText(code)
+            q.mutate({ code })
+          }} />
+          {scanError && <p className="field-error" role="alert">{scanError}</p>}
+        </div>
         {q.error && <Notice>{q.error.message}</Notice>}
         {d && (
           <div

@@ -250,7 +250,7 @@ export type MeshReport = {
 
 export type Checkin = {
   id: string
-  household_code: string
+  household_code: string | null
   head_name: string
   shelter_id: string
   people: number
@@ -262,6 +262,37 @@ export type Checkin = {
   }
   checked_in_at: string
   checked_out_at: string | null
+}
+
+export type Vehicle = {
+  id: string
+  name: string
+  seats: number
+  wheelchair: boolean
+  status: string
+  lat: number | null
+  lng: number | null
+}
+
+export type LogisticsItem = {
+  key: string
+  nama: string
+  jumlah: number
+  satuan: string
+  dasar: string
+  alasan: string | null
+}
+export type LogisticsNeeds = {
+  label: string
+  days: number
+  shelters: {
+    shelter_id: string
+    shelter: string
+    people: number
+    composition: Record<string, number>
+    vona_active: boolean
+    items: LogisticsItem[]
+  }[]
 }
 
 // ---------- Absen Evakuasi (F27) ----------
