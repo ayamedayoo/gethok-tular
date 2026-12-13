@@ -1,3 +1,4 @@
+import { AshDirection } from '../../../components/AshDirection'
 import {
   BellRing,
   ChevronLeft,
@@ -264,10 +265,8 @@ export function VolcanoDetailPanel({
             <span className="tabular">
               Terbit {formatWaktu(v.vona_latest.issued_at)}
             </span>
-            {v.vona_latest.ash_direction && (
-              <span>Arah abu: {v.vona_latest.ash_direction}</span>
-            )}
           </p>
+          <AshDirection source={v.vona_latest.ash_direction} />
           <p
             className="teks-verbatim mt-2 text-[15px] leading-relaxed"
             lang="en"
