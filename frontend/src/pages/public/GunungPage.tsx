@@ -11,6 +11,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useVolcano, useVolcanoes } from '../../api/queries'
 import type { VolcanoLevel } from '../../api/types'
 import { ApiError } from '../../api/client'
+import { PanduanBeranda } from '../../components/Panduan'
 import { SourceBadge } from '../../components/SourceBadge'
 import { isLevel } from '../../lib/levels'
 import { useMediaQuery } from '../../lib/useMediaQuery'
@@ -118,13 +119,14 @@ export default function GunungPage() {
       : '-mx-4 -mt-5 px-4 pt-5 pb-6'
     panel = list.data ? (
       <>
+        <PanduanBeranda />
         <SourceBadge
           className="mb-5 lg:hidden"
           attribution={list.data.attribution}
           simulated={simulated}
           issuedLabel="Status diperbarui"
         />
-        <Link to="/kabar" className="all-hazards lift">
+        <Link to="/kabar" className="all-hazards lift" data-tur="kabar">
           <span>
             <Activity className="size-6 shrink-0" aria-hidden="true" />
             <span>
@@ -135,7 +137,7 @@ export default function GunungPage() {
           <ArrowUpRight className="size-5 shrink-0" aria-hidden="true" />
         </Link>
         <Highlights className="mt-6" volcanoes={volcanoes} />
-        <Link to="/lokasi" className="d-primary lift">
+        <Link to="/lokasi" className="d-primary lift" data-tur="cek-lokasi">
           <LocateFixed className="size-5" aria-hidden="true" />
           Cek lokasi saya
         </Link>
@@ -183,10 +185,10 @@ export default function GunungPage() {
 
   return (
     <div className={code ? 'd-page d-detail' : 'd-page'}>
-      <div className="d-map">
+      <div className="d-map" data-tur="peta">
         {map}
         {!code && list.data && (
-          <div className="d-levels">
+          <div className="d-levels" data-tur="level">
             <StatusBoard
               compact
               volcanoes={volcanoes}

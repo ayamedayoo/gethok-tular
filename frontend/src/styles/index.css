@@ -420,3 +420,43 @@ html.akses-kontras :is(button, .btn, .btn-secondary) :is(span, svg) { color: #ff
   white-space: nowrap;
   box-shadow: 0 0 0 2px white;
 }
+
+/* ---------- tur interaktif & panduan beranda ---------- */
+.tur { position: fixed; inset: 0; z-index: 10000; }
+.tur-latar { position: fixed; inset: 0; width: 100%; height: 100%; }
+.tur-sorot { position: fixed; border-radius: 14px; outline: 3px solid #ffd400; transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease; pointer-events: none; }
+.tur-kartu { position: fixed; background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 18px 50px rgb(0 0 0 / 0.35); outline: none; }
+.tur-kartu:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
+.tur-x { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: -8px -8px 0 0; border-radius: 999px; color: var(--color-batu); }
+.tur-x:hover { background: var(--color-navy-50); }
+.tur-titik { display: flex; gap: 6px; margin-top: 12px; }
+.tur-titik span { width: 7px; height: 7px; border-radius: 99px; background: var(--color-garis-kuat); transition: width 0.2s; }
+.tur-titik span.aktif { width: 20px; background: var(--color-navy); }
+.tur-btn, .tur-btn-2 { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+.tur-btn { background: var(--color-navy); color: #fff; }
+.tur-btn:hover { background: var(--color-navy-700); }
+.tur-btn-2 { color: var(--color-navy); }
+.tur-btn-2:hover { background: var(--color-navy-50); }
+@media (prefers-reduced-motion: reduce) { .tur-sorot, .tur-titik span { transition: none; } }
+
+.panduan { border: 1px solid var(--color-garis); border-radius: 18px; background: #fff; overflow: hidden; }
+.panduan-kepala { position: relative; color: #fff; background: var(--color-navy); padding: 18px; }
+.panduan-kepala.foto { background-size: cover; background-position: center 40%; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; }
+.panduan-kepala.foto::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(11 26 36 / 0.15), rgb(11 26 36 / 0.92)); }
+.panduan-kepala > * { position: relative; }
+.panduan-kredit { position: absolute !important; top: 6px; right: 8px; font-size: 10.5px; color: rgb(255 255 255 / 0.85); background: rgb(0 0 0 / 0.45); padding: 1px 6px; border-radius: 6px; }
+.panduan-kredit a { color: inherit; text-decoration: underline; }
+.panduan-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.panduan-aksi button, .panduan-aksi a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; font-weight: 700; font-size: 14.5px; }
+.panduan-aksi .utama { background: #ffd400; color: #1b1600; }
+.panduan-aksi .kedua { background: rgb(255 255 255 / 0.14); color: #fff; }
+.panduan-langkah { counter-reset: langkah; padding: 6px 10px 12px; }
+.panduan-langkah li { counter-increment: langkah; }
+.panduan-langkah a { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 10px 8px; border-radius: 12px; min-height: 56px; }
+.panduan-langkah a:hover { background: var(--color-abu); }
+.panduan-langkah a::before { content: counter(langkah); display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 99px; background: var(--color-navy); color: #fff; font-weight: 800; font-size: 14px; }
+.panduan-langkah strong { display: block; font-size: 15px; color: var(--color-navy); }
+.panduan-langkah small { display: block; font-size: 13.5px; color: var(--color-batu); line-height: 1.4; }
+.video-demo { position: fixed; inset: 0; z-index: 10000; background: rgb(0 0 0 / 0.8); display: grid; place-items: center; padding: 16px; }
+.video-demo-kotak { width: min(960px, 100%); background: #000; border-radius: 14px; overflow: hidden; }
+.video-demo video { display: block; width: 100%; max-height: 80dvh; background: #000; }
