@@ -27,6 +27,8 @@ dependencies = [
   "PyYAML==6.0.4",
   "numpy==2.5.5",
   "pillow==13.0.0",
+  "ortools==9.15.6755",
+  "paho-mqtt==2.2.0",
 ]
 
 [project.optional-dependencies]

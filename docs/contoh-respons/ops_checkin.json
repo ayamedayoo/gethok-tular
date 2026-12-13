@@ -1,0 +1,45 @@
+{
+  "data": {
+    "id": "db3e04d0-8885-4c9a-b423-bcf228da5e8f",
+    "request_id": "contoh-1",
+    "household_code": "KK-263A8D",
+    "head_name": "Wagiyem Purnomo (sintetis)",
+    "shelter_id": "76903aef-7acd-452d-a0cc-8fc60836ae0b",
+    "shelter_name": "Balai Desa Argomulyo (sintetis)",
+    "people": 4,
+    "composition": {
+      "balita": 1,
+      "lansia": 1,
+      "disabilitas": 0,
+      "ibu_hamil": 0
+    },
+    "checked_in_at": "2026-12-12T20:24:36.583866Z",
+    "checked_out_at": null,
+    "searchable": true,
+    "dusun": "Kopeng",
+    "shelter": {
+      "id": "76903aef-7acd-452d-a0cc-8fc60836ae0b",
+      "name": "Balai Desa Argomulyo (sintetis)",
+      "region_id": "3404170",
+      "lat": -7.7,
+      "lng": 110.47,
+      "capacity": 250,
+      "occupied": 4,
+      "remaining": 246,
+      "occupancy_pct": 1.6,
+      "occupancy_level": "hijau",
+      "facilities": {
+        "toilet": true,
+        "toilet_count": 6,
+        "dapur": true,
+        "ramah_disabilitas": true
+      },
+      "is_assembly_point": false,
+      "in_zone": false,
+      "synthetic": true,
+      "alternatives": []
+    }
+  },
+  "attribution": null,
+  "simulated": true
+}

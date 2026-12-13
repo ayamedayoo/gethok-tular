@@ -12,7 +12,8 @@ No known vulnerabilities found
 
 Catatan: pemindaian pertama (versi awal yang dikunci) menemukan CVE pada `starlette 0.41.3`, `PyJWT 2.10.1`, dan
 `PyNaCl 1.5.0`. Semua dependensi dinaikkan ke versi terbaru (`backend/pyproject.toml`), 68 test lulus ulang, dan
-pemindaian ulang bersih. Paket `qrcode` diganti `segno` (BSD-3) karena metadata `qrcode` mencantumkan klasifier
+pemindaian ulang bersih. Setelah modul evakuasi menambah `ortools` dan `paho-mqtt`, pemindaian diulang 13 Des 2026
+dan tetap bersih. Paket `qrcode` diganti `segno` (BSD-3) karena metadata `qrcode` mencantumkan klasifier
 lisensi "Other/Proprietary".
 
 ## Rahasia — `gitleaks` v8.21.2, seluruh riwayat Git
@@ -42,5 +43,16 @@ npm audit terhadap package-lock.json menghasilkan 0 kerentanan setelah Vitest di
 
 axe-core 4.14.1 dijalankan pada 20 halaman di lebar 360 dan 1440 px (40 pemeriksaan), dengan aturan WCAG 2 A/AA dan WCAG 2.1 AA. Satu temuan area gulir tabel logistik yang belum dapat difokuskan diperbaiki; pemeriksaan ulang tidak menemukan pelanggaran otomatis pada cakupan tersebut. Ini dilengkapi pemeriksaan manual fokus panel lapisan, Escape, reduced motion, hover, target sentuh dan hasil cetak. Pengujian keadaan kosong/gagal/kedaluwarsa memakai respons uji lokal, bukan jaringan MAGMA.
 
-## IoT — `pip-audit` mesh-gateway
-*(diisi Faris)*
+## IoT — `pip-audit` mesh-gateway (13 Des 2026)
+
+```
+$ cd iot/mesh-gateway && pip-audit -r requirements.txt
+No known vulnerabilities found
+```
+
+Kontrol Kentongan Mesh yang diuji otomatis (`backend/tests/test_evac.py`, `iot/mesh-gateway/test_gateway.py`):
+- `POST /api/ops/announce` tanpa `confirm: true` → 422, tidak ada pesan yang terbit ke MQTT.
+- Hanya kecamatan dalam cakupan akun yang menerima pesan. Topik naik dengan id kecamatan atau node tidak sah ditolak.
+- Teks mesh ≤ 200 byte dan selalu memuat `MAGMA-PVMBG bukan kanal resmi`. Gateway menolak pesan tanpa atribusi itu.
+- Laporan "jalan putus" dari node berstatus *perlu verifikasi* dan tidak memengaruhi rute sebelum disetujui BPBD.
+- Broker: TLS 8883, tanpa anonim, ACL per pengguna (`infra/mosquitto/`).

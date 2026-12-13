@@ -41,6 +41,26 @@ Setelah itu anggota tim memakai **backend staging**, bukan API MAGMA langsung (P
   karena token disimpan terenkripsi di DB.
 - `python scripts/verify_log.py https://<domain>` → rantai log utuh dan tanda tangan sah.
 
+## Valhalla (rute evakuasi, profil `routing`)
+
+Valhalla membangun graf jalan dari ekstrak OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0). Tile untuk seluruh
+Jawa butuh RAM lebih dari 8 GB. Untuk demo cukup kotak wilayah gunung: hasilnya ±10 MB (Merapi), pemotongan ±20 menit dan pembangunan tile beberapa menit.
+
+```bash
+mkdir -p infra/valhalla
+curl -L -o /tmp/java.osm.pbf https://download.geofabrik.de/asia/indonesia/java-latest.osm.pbf
+pip install osmium
+python scripts/clip_osm.py /tmp/java.osm.pbf infra/valhalla/merapi.osm.pbf --bbox 110.20,-7.85,110.65,-7.40
+docker compose -f infra/docker-compose.yml --env-file .env --profile routing up -d valhalla
+docker compose -f infra/docker-compose.yml logs -f valhalla      # tunggu "Starting the server"
+```
+
+Setelah start pertama, naikkan batas panjang poligon pengecualian. Nilai bawaannya ±10 km, sedangkan zona bahaya bisa
+lebih panjang. Ubah `infra/valhalla/valhalla.json` → `service_limits.max_exclude_polygons_length` menjadi `100000`,
+lalu `docker compose ... restart valhalla`. Backend memakai `VALHALLA_URL=http://valhalla:8002`. Bila Valhalla mati,
+`/api/public/route` membalas 503 dengan pesan "ikuti arahan petugas". Rencana jemput memakai estimasi garis lurus
+dan menandai `matrix_source: estimasi_garis_lurus`.
+
 ## Catatan
 
 - `secrets/` dan `.env` di-gitignore. Kunci Ed25519, Fernet, kredensial MAGMA hanya ada di server.

@@ -37,3 +37,6 @@ frames/
 Thumbs.db
 .idea/
 .vscode/
+
+# firmware node: kredensial lokal
+iot/node-firmware/**/secrets.h

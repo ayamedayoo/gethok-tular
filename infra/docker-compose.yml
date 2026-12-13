@@ -84,14 +84,24 @@ services:
 
   # Rute evakuasi (modul evac, Faris). Aktifkan: --profile routing
   valhalla:
+    # Valhalla (MIT) untuk rute evakuasi F07 dan matriks jemput F09. Data OSM (ODbL) di infra/valhalla/.
+    # Tile dibangun sekali saat start pertama dari *.osm.pbf di folder itu (lihat infra/README.md, bagian Valhalla).
     profiles: ["routing"]
-    image: ghcr.io/gis-ops/docker-valhalla/valhalla:latest
+    image: ghcr.io/valhalla/valhalla-scripted:latest
     restart: unless-stopped
     environment:
       tile_urls: ${VALHALLA_PBF_URL:-}
       use_tiles_ignore_pbf: "True"
+      build_admins: "False"
+      build_elevation: "False"
+      build_time_zones: "False"
+      server_threads: "2"
     volumes:
       - ./valhalla:/custom_files
+    deploy:
+      resources:
+        limits:
+          memory: 3g
 
 volumes:
   pgdata:

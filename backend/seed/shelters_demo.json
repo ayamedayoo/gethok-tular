@@ -69,6 +69,42 @@
     "dapur": true,
     "ramah_disabilitas": true
    }
+  },
+  {
+   "name": "Barak Pengungsian Glagaharjo (sintetis)",
+   "region_id": "3404170",
+   "lat": -7.595,
+   "lng": 110.468,
+   "capacity": 180,
+   "facilities": {
+    "toilet": 6,
+    "dapur": true,
+    "ramah_disabilitas": true
+   }
+  },
+  {
+   "name": "Barak Pengungsian Wukirsari (sintetis)",
+   "region_id": "3404170",
+   "lat": -7.66,
+   "lng": 110.455,
+   "capacity": 300,
+   "facilities": {
+    "toilet": 8,
+    "dapur": true,
+    "ramah_disabilitas": true
+   }
+  },
+  {
+   "name": "Masjid Umbulharjo (sintetis)",
+   "region_id": "3404170",
+   "lat": -7.618,
+   "lng": 110.43,
+   "capacity": 60,
+   "facilities": {
+    "toilet": 2,
+    "dapur": false,
+    "ramah_disabilitas": false
+   }
   }
  ]
 }

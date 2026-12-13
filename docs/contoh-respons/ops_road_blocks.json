@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id": "43b39c5f-49c9-428d-8c97-3e753f057d90",
+      "source": "mesh",
+      "status": "perlu_verifikasi",
+      "note": "Laporan node !kalitengah",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            110.44963745722559,
+            -7.64
+          ],
+          [
+            110.45036254277441,
+            -7.64
+          ]
+        ]
+      },
+      "created_at": "2026-12-12T20:24:36.577260Z"
+    }
+  ],
+  "attribution": null,
+  "simulated": false
+}
