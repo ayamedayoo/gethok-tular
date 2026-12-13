@@ -25,9 +25,14 @@ export function getAccessToken() {
   return accessToken
 }
 
-type Method = 'GET' | 'POST'
+type Method = 'GET' | 'POST' | 'DELETE'
 
-function inspect(body: unknown) {
+/**
+ * Respons bertanda simulasi menyalakan watermark. Latihan rute di halaman edukasi selalu bertanda
+ * simulasi karena zonanya fiktif, tetapi itu bukan episode simulasi sistem, jadi tidak dihitung.
+ */
+function inspect(body: unknown, path: string) {
+  if (path.startsWith('/api/public/edukasi/')) return
   if (body && typeof body === 'object' && 'simulated' in body) {
     noteSimulatedResponse(Boolean((body as { simulated: unknown }).simulated))
   }
@@ -50,7 +55,7 @@ async function viaMock<T>(
   const { handleMock } = await import('./mock')
   const res = await handleMock(method, path, body, accessToken)
   if (res.status >= 400) throw toError(res.status, res.body)
-  inspect(res.body)
+  inspect(res.body, path)
   return res.body as T
 }
 
@@ -121,7 +126,7 @@ async function viaNetwork<T>(
   const isJson = res.headers.get('content-type')?.includes('application/json')
   const payload: unknown = isJson ? await res.json() : await res.text()
   if (!res.ok) throw toError(res.status, payload)
-  inspect(payload)
+  inspect(payload, path)
   return normalizeResponse(path, payload) as T
 }
 
@@ -132,21 +137,29 @@ function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
 }
 
 /** Gambar dari endpoint petugas (butuh token), sebagai object URL untuk <img>. */
-async function blobUrl(path: string, retried = false): Promise<string> {
+/** Berkas biner berizin (foto, audio) sebagai object URL; pesan galat server diteruskan bila ada. */
+async function blobUrl(path: string, missing: string, retried = false): Promise<string> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
     credentials: 'include',
   })
-  if (res.status === 401 && !retried && (await refreshToken())) return blobUrl(path, true)
-  if (!res.ok) throw new ApiError(res.status, 'image', 'Foto tidak tersedia.')
+  if (res.status === 401 && !retried && (await refreshToken())) return blobUrl(path, missing, true)
+  if (!res.ok) {
+    const payload: unknown = res.headers.get('content-type')?.includes('application/json')
+      ? await res.json().catch(() => null)
+      : null
+    throw new ApiError(res.status, 'blob', payload ? responseErrorMessage(payload, res.status) : missing)
+  }
   return URL.createObjectURL(await res.blob())
 }
 
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
-  image: (path: string) => blobUrl(path),
+  image: (path: string) => blobUrl(path, 'Foto tidak tersedia.'),
+  audio: (path: string) => blobUrl(path, 'Pengumuman suara belum tersedia. Bacakan naskah teks.'),
   post: <T>(path: string, body?: unknown) =>
     request<T>('POST', path, body ?? {}),
+  delete: <T>(path: string) => request<T>('DELETE', path),
   refresh: () =>
     API_MODE === 'mock' ? Promise.resolve(false) : refreshToken(),
 }

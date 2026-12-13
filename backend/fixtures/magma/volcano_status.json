@@ -1,0 +1,101 @@
+{
+ "url": "https://vsi.esdm.go.id",
+ "latest": [
+  {
+   "level": 1,
+   "status": "Level I (Normal)",
+   "jumlah": 43,
+   "daftar_gunungapi": [
+    "Agung",
+    "Ambang",
+    "Anak Ranakah",
+    "Arjuno Welirang",
+    "Batur",
+    "Batutara",
+    "Ciremai",
+    "Colo",
+    "Dieng",
+    "Ebulobo",
+    "Egon",
+    "Galunggung",
+    "Gamkonora",
+    "Gede",
+    "Guntur",
+    "Hobal",
+    "Ijen",
+    "Ile Werung",
+    "Ili Boleng",
+    "Inielika",
+    "Inierie",
+    "Kaba",
+    "Kelimutu",
+    "Kelud",
+    "Kie Besi",
+    "Lamongan",
+    "Lereboleng",
+    "Lewotobi Perempuan",
+    "Mahawu",
+    "Papandayan",
+    "Peut Sague",
+    "Rokatenda",
+    "Ruang",
+    "Salak",
+    "Seulawah Agam",
+    "Sirung",
+    "Sumbing",
+    "Sundoro",
+    "Talang",
+    "Tandikat",
+    "Tangkoko",
+    "Tangkuban Parahu",
+    "Wurlali"
+   ]
+  },
+  {
+   "level": 2,
+   "status": "Level II (Waspada)",
+   "jumlah": 22,
+   "daftar_gunungapi": [
+    "Awu",
+    "Banda Api",
+    "Bromo",
+    "Bur Ni Telong",
+    "Dempo",
+    "Dukono",
+    "Gamalama",
+    "Ibu",
+    "Ili Lewotolok",
+    "Iya",
+    "Karangetang",
+    "Kerinci",
+    "Lokon",
+    "Marapi",
+    "Raung",
+    "Rinjani",
+    "Sangeangapi",
+    "Sinabung",
+    "Slamet",
+    "Soputan",
+    "Sorikmarapi",
+    "Tambora"
+   ]
+  },
+  {
+   "level": 3,
+   "status": "Level III (Siaga)",
+   "jumlah": 4,
+   "daftar_gunungapi": [
+    "Anak Krakatau",
+    "Lewotobi Laki-laki",
+    "Merapi",
+    "Semeru"
+   ]
+  },
+  {
+   "level": 4,
+   "status": "Level IV (Awas)",
+   "jumlah": 0,
+   "daftar_gunungapi": []
+  }
+ ]
+}

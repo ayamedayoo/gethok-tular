@@ -5,20 +5,28 @@ import type { MockResponse } from './http'
 import { compile, dispatch } from './router'
 import { authRoutes } from './routes/auth'
 import { publicRoutes } from './routes/public'
+import { sainsRoutes } from './routes/sains'
+import { kanalRoutes } from './routes/kanal'
+import { wargaRoutes } from './routes/warga'
 import { roadRoutes } from './routes/roads'
 import { recoveryRoutes } from './routes/recovery'
+import { dampakRoutes } from './routes/dampak'
 import { userFromToken } from './users'
 
 export { resetMock } from './store'
 
 const table = compile([
   ...publicRoutes,
+  ...wargaRoutes,
   ...authRoutes,
   ...operationsRoutes,
   ...communityRoutes,
   ...pickupRoutes,
+  ...sainsRoutes,
+  ...kanalRoutes,
   ...roadRoutes,
   ...recoveryRoutes,
+  ...dampakRoutes,
 ])
 
 /** Jeda tiruan supaya keadaan memuat (skeleton) ikut teruji. */

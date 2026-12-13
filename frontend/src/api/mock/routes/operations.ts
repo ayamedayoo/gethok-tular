@@ -1,12 +1,14 @@
+import type { Polygon } from 'geojson'
 import type { EvacProgress, HazardZone, HouseholdRow } from '../../types'
 import {
   initialOperations,
   VILLAGES,
+  SHELTERS,
   DEMO_TIME,
   RECOMMENDATION,
 } from '../data/evacuation'
 import { MERAPI } from '../data/volcanoes'
-import { circle } from '../geo'
+import { circle, insideRing } from '../geo'
 import { fail, ok, plain } from '../http'
 import type { MockRoute } from '../router'
 import { getState, update } from '../store'
@@ -112,6 +114,7 @@ function zones(): HazardZone[] {
     approved_at: DEMO_TIME,
     simulated: active(),
   }
+  const drawn = manualZones().filter((z) => !z.simulated || active())
   return active()
     ? [
         base,
@@ -126,8 +129,39 @@ function zones(): HazardZone[] {
             'Zona kerja operator, turunan dari rekomendasi VAR 12/12/2026 09.12 WIB, bukan peta resmi',
           source_sentence: RECOMMENDATION,
         },
+        ...drawn,
       ]
-    : [base]
+    : [base, ...drawn]
+}
+// State lama di localStorage belum punya daftar ini.
+const manualZones = () => getState().operations.manualZones ?? []
+/** Aturan sama dengan backend `zones.create_manual`: poligon tertutup, di Indonesia, sisi terpanjang ±1°. */
+function manualPolygon(geometry: unknown): Polygon | string {
+  const g = geometry as Polygon | undefined
+  const ring = g?.type === 'Polygon' ? g.coordinates?.[0] : undefined
+  if (!Array.isArray(ring) || ring.length < 4) return 'gambar minimal tiga titik sudut'
+  const [first, last] = [ring[0], ring[ring.length - 1]]
+  if (first[0] !== last[0] || first[1] !== last[1]) return 'cincin poligon harus tertutup'
+  const xs = ring.map((c) => c[0])
+  const ys = ring.map((c) => c[1])
+  if (Math.min(...xs) < 95 || Math.max(...xs) > 141 || Math.min(...ys) < -11 || Math.max(...ys) > 6)
+    return 'geometri di luar wilayah Indonesia'
+  if (Math.max(...xs) - Math.min(...xs) > 1 || Math.max(...ys) - Math.min(...ys) > 1)
+    return 'zona manual terlalu luas (maks. ±100 km)'
+  return g as Polygon
+}
+/** Dusun dan pengungsian contoh yang masuk zona gambar tetapi belum masuk zona resmi 5 km. */
+function manualImpact(zone: HazardZone) {
+  const ring = (zone.geometry as Polygon).coordinates[0]
+  const official = circle(MERAPI.lat, MERAPI.lng, 5).coordinates[0]
+  const added = (lat: number, lng: number) =>
+    insideRing([lng, lat], ring) && !insideRing([lng, lat], official)
+  const dusun = VILLAGES.filter((v) => added(v.lat, v.lng))
+  return {
+    new_dusun: dusun.length,
+    new_households: dusun.reduce((n, v) => n + v.households, 0),
+    shelters: SHELTERS.filter((s) => added(s.lat, s.lng)).map(({ id, name }) => ({ id, name })),
+  }
 }
 export const operationsRoutes: MockRoute[] = [
   {
@@ -171,13 +205,47 @@ export const operationsRoutes: MockRoute[] = [
     handler: () => ok(zones(), { simulated: active() }),
   },
   {
+    method: 'POST',
+    path: '/api/ops/zones',
+    auth: [...roles],
+    handler: ({ body }) => {
+      const b = bodyOf(body)
+      const code = String(b.volcano_code ?? '')
+      if (!/^[A-Za-z]{1,5}$/.test(code)) return fail(422, 'zone', 'zona tidak sah: kode gunung tidak sah')
+      const geometry = manualPolygon(b.geometry)
+      if (typeof geometry === 'string') return fail(422, 'zone', `zona tidak sah: ${geometry}`)
+      const now = new Date().toISOString()
+      const zone: HazardZone = {
+        id: `zone-m-${Date.now()}`,
+        volcano_code: code.toUpperCase(),
+        kind: 'manual',
+        status: 'draf',
+        label: 'Zona kerja operator (digambar manual), bukan peta resmi',
+        official_props: null,
+        source_sentence: null,
+        source_issued_at: null,
+        radius_km: null,
+        geometry,
+        created_at: now,
+        approved_at: null,
+        simulated: active(),
+      }
+      update((s) => ({ ...s, operations: { ...s.operations, manualZones: [...manualZones(), zone] } }))
+      return { ...ok(zone, { simulated: active() }), status: 201 }
+    },
+  },
+  {
     method: 'GET',
     path: '/api/ops/zones/:id/impact',
     auth: [...roles],
-    handler: ({ params }) => active() && params.id === 'zone-7'
-      ? ok({ new_dusun: 3, new_households: 160, shelters: [{ id: 'glagaharjo', name: 'Barak Glagaharjo' }] },
-        { simulated: true })
-      : fail(404, 'zone', 'Draf zona tidak ditemukan.'),
+    handler: ({ params }) => {
+      const drawn = zones().find((z) => z.id === params.id && z.kind === 'manual')
+      if (drawn) return ok(manualImpact(drawn), { simulated: drawn.simulated })
+      return active() && params.id === 'zone-7'
+        ? ok({ new_dusun: 3, new_households: 160, shelters: [{ id: 'glagaharjo', name: 'Barak Glagaharjo' }] },
+          { simulated: true })
+        : fail(404, 'zone', 'Draf zona tidak ditemukan.')
+    },
   },
   ...(['approve', 'reject'] as const).map((action) => ({
     method: 'POST' as const,
@@ -190,6 +258,25 @@ export const operationsRoutes: MockRoute[] = [
       body: unknown
       params: Record<string, string>
     }) => {
+      const drawn = zones().find((z) => z.id === params.id && z.kind === 'manual')
+      if (drawn) {
+        if (bodyOf(body).confirm !== true)
+          return fail(422, 'confirmation', 'Konfirmasi diperlukan.')
+        if (drawn.status !== 'draf') return fail(409, 'decision', 'Zona sudah diputuskan.')
+        const decided: HazardZone = {
+          ...drawn,
+          status: action === 'approve' ? 'disetujui' : 'ditolak',
+          approved_at: new Date().toISOString(),
+        }
+        update((s) => ({
+          ...s,
+          operations: {
+            ...s.operations,
+            manualZones: manualZones().map((z) => (z.id === drawn.id ? decided : z)),
+          },
+        }))
+        return ok(decided, { simulated: decided.simulated })
+      }
       if (!active() || params.id !== 'zone-7')
         return fail(404, 'zone', 'Draf zona tidak ditemukan.')
       if (bodyOf(body).confirm !== true)

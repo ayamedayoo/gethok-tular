@@ -9,7 +9,7 @@ export type MockContext = {
 }
 
 export type MockRoute = {
-  method: 'GET' | 'POST'
+  method: 'GET' | 'POST' | 'DELETE'
   path: string
   /** true = wajib login; array = wajib salah satu peran. */
   auth?: true | Role[]

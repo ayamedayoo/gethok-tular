@@ -139,3 +139,16 @@ https://github.com/pypa/pip). Keduanya tidak dimasukkan ke bundle frontend.
 |---|---|---|
 | API MAGMA Indonesia | PVMBG, https://magma.esdm.go.id | Sesuai ketentuan MAGMA API Hackathon 2026 & NDA |
 | OpenStreetMap | https://www.openstreetmap.org | ODbL 1.0, atribusi "© OpenStreetMap contributors" |
+
+## Kanal dan modul sains (tambahan)
+| Nama | Versi | Sumber | Lisensi / ketentuan |
+|---|---|---|---|
+| SMS Gateway for Android (aplikasi di HP gerbang desa, opsional) | 1.x | https://github.com/capcom6/android-sms-gateway | Apache-2.0 |
+| WhatsApp Business Cloud API (opsional) | Graph API v21.0 | https://developers.facebook.com/docs/whatsapp/cloud-api | Layanan proprietary Meta, berbayar per percakapan |
+| segno (QR wisatawan) | sudah terpasang | https://github.com/heuer/segno | BSD-3-Clause |
+| Open-Meteo (angin dan hujan, layanan data) | API v1 | https://open-meteo.com | Kode AGPL-3.0; data CC BY 4.0, atribusi "Open-Meteo.com" |
+| Copernicus Sentinel-1 RTC via Microsoft Planetary Computer | koleksi `sentinel-1-rtc` | https://planetarycomputer.microsoft.com | CC BY 4.0; "Contains modified Copernicus Sentinel data" |
+| rasterio (hanya untuk skrip luring `scripts/sar_change.py`) | >=1.4,<2 | https://github.com/rasterio/rasterio | BSD-3-Clause |
+| Koefisien IPE Allen, Wald & Worden (2012) | – | doi:10.1007/s10950-012-9278-7 (angka diverifikasi silang dengan tabel uji OpenQuake) | Publikasi ilmiah; hanya angka koefisien yang dipakai |
+| Gambar helicorder uji `backend/tests/data/heli_avo_*.png` | diunduh 13 Des 2026 | Alaska Volcano Observatory / U.S. Geological Survey, https://avo.alaska.edu/webicorders/ | Karya pemerintah AS (USGS), domain publik; atribusi "AVO/USGS". Hanya untuk uji pembaca helicorder |
+| Contoh respons resmi MAGMA (`fixtures/magma/helicorder_*.json`, `volcano_status.json`, `ven_filter.json`, `vona_filter.json`) | – | Dokumentasi Postman MAGMA API, https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW | Contoh dari dokumentasi resmi penyelenggara; hanya untuk mode fixture dan uji |

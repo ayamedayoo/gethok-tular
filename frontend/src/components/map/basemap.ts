@@ -1,23 +1,4 @@
-import type { Map as MlMap, StyleSpecification } from 'maplibre-gl'
-
-export const SATELLITE_SOURCE = 'sentinel-2'
-
-export const satelliteStyle: StyleSpecification = {
-  version: 8,
-  sources: {
-    [SATELLITE_SOURCE]: {
-      type: 'raster',
-      tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],
-      tileSize: 256,
-      maxzoom: 14,
-      attribution: '<a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless by EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016)',
-    },
-  },
-  layers: [
-    { id: 'background', type: 'background', paint: { 'background-color': '#101b2d' } },
-    { id: 'satellite', type: 'raster', source: SATELLITE_SOURCE, paint: { 'raster-fade-duration': 0 } },
-  ],
-}
+import type { Map as MlMap } from 'maplibre-gl'
 
 /**
  * Tema peta dasar Gethok Tular di atas gaya Positron (OpenFreeMap):

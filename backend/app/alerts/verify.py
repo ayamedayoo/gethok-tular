@@ -25,7 +25,7 @@ def _norm(t: str) -> str:
 def renderings(a: Alert) -> list[str]:
     base = get_settings().app_base_url
     title, body = formats.push_text(a, base)
-    return [f"{title}\n{body}", body, formats.mesh_text(a), a.text_verbatim]
+    return [f"{title}\n{body}", body, formats.mesh_text(a), formats.sms_text(a), a.text_verbatim]
 
 
 def _diff(expected: str, got: str) -> list[dict]:
