@@ -105,8 +105,9 @@ python -m uvicorn app.main:app --reload                # API: http://localhost:8
 Di Windows PowerShell, aktifkan lingkungan dengan `.\.venv\Scripts\Activate.ps1`. Jalankan frontend mode contoh atau
 hubungkan ke backend lokal dengan `VITE_API_MODE=live` dan `VITE_API_BASE_URL=http://localhost:8000`. [Panduan frontend](frontend/README.md)
 
-Deploy server dengan HTTPS dan `MAGMA_MODE=live`:
-[infra/README.md](infra/README.md). Paket adopsi untuk BPBD: [docs/ADOPSI_BPBD.md](docs/ADOPSI_BPBD.md).
+Untuk deploy HTTPS, ikuti [panduan frontend Vercel dan backend VPS](infra/README.md#deploy-frontend-vercel-dan-backend-vps)
+atau [panduan satu origin lewat Caddy](infra/README.md#deploy-staging-satu-origin-lewat-caddy).
+[Paket adopsi untuk BPBD](docs/ADOPSI_BPBD.md).
 
 ### Akun demo
 Kata sandi akun backend demo mengikuti `SEED_DEMO_PASSWORD` di `backend/.env`.

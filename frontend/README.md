@@ -18,6 +18,13 @@ npm run dev               # http://localhost:5173
 | `npm test` | Unit test (Vitest) |
 | `npm run lint` | ESLint |
 
+## Deploy di Vercel
+
+Impor repo GitHub dengan **Root Directory** `frontend` dan preset **Vite**. File [vercel.json](vercel.json)
+memuat aplikasi saat URL seperti `/cek` atau `/ops` dibuka langsung. Ikuti
+[panduan Vercel dan VPS](../infra/README.md#deploy-frontend-vercel-dan-backend-vps) untuk mengatur domain,
+variabel produksi, dan koneksi ke backend.
+
 ## Aturan yang dijaga di frontend
 
 - Browser **tidak pernah** memanggil API MAGMA. Semua data lewat backend Gethok Tular (`VITE_API_BASE_URL`). Pengecualian: tile layer WMS resmi untuk render peta, sesuai izin panitia, dengan batas zoom 8–15.
