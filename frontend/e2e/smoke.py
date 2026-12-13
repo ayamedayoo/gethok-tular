@@ -34,6 +34,8 @@ with sync_playwright() as p:
             route.continue_()
 
     context.route("**/*", intercept)
+    # Tur pengenalan terbuka sendiri pada kunjungan pertama dan menutup layar; uji ini bukan uji tur.
+    context.add_init_script("localStorage.setItem('gt-tur-warga', '1'); localStorage.setItem('gt-tur-petugas', '1')")
     page = context.new_page()
     refreshes = []
     page.on("request", lambda request: refreshes.append(1) if request.url.endswith("/api/auth/refresh") else None)
