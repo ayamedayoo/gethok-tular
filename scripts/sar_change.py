@@ -97,11 +97,28 @@ def meta(item: dict[str, Any], pol: str) -> dict[str, Any]:
             "aset": pol, "href": ((item.get("assets") or {}).get(pol) or {}).get("href")}
 
 
+def cakupan(it: dict[str, Any], aoi_bbox: tuple[float, float, float, float] | None) -> float:
+    """Bagian wilayah kajian yang tertutup jejak adegan (0..1). Tanpa geometri/bbox dianggap penuh."""
+    if not aoi_bbox or not it.get("geometry"):
+        return 1.0
+    from shapely.geometry import box, shape
+    aoi = box(*aoi_bbox)
+    return float(shape(it["geometry"]).intersection(aoi).area / aoi.area)
+
+
+CAKUPAN_MIN = 0.8
+
+
 def pilih_adegan(items: list[dict[str, Any]], kejadian: datetime, pol: str, maks_pre: int, maks_post: int,
-                 orbit_state: str | None, rel: int | None) -> tuple[list[dict], list[dict]]:
-    """Kelompokkan per (arah orbit, orbit relatif); pilih grup dengan adegan sesudah paling awal."""
+                 orbit_state: str | None, rel: int | None,
+                 aoi_bbox: tuple[float, float, float, float] | None = None) -> tuple[list[dict], list[dict]]:
+    """Kelompokkan per (arah orbit, orbit relatif); pilih grup yang menutup wilayah kajian, lalu yang adegan
+    sesudahnya paling awal. Adegan di tepi lintasan (cakupan < 80%) dibuang supaya hasil "0 perubahan" tidak
+    muncul hanya karena sebagian besar wilayah tidak terpotret."""
     grup: dict[tuple, dict[str, list]] = {}
     for it in items:
+        if cakupan(it, aoi_bbox) < CAKUPAN_MIN:
+            continue
         m = meta(it, pol)
         if not m["href"] or not m["datetime"] or m["orbit_state"] is None or m["relative_orbit"] is None:
             continue
@@ -119,7 +136,8 @@ def pilih_adegan(items: list[dict[str, Any]], kejadian: datetime, pol: str, maks
             post = sorted(g["post"], key=lambda x: x["datetime"])[:maks_post]
             calon.append((post[0]["datetime"], -len(pre), k, pre, post))
     if not calon:
-        raise SystemExit("Tidak ada geometri orbit yang punya adegan sebelum dan sesudah kejadian; perlebar jendela")
+        raise SystemExit("Tidak ada geometri orbit yang menutup wilayah kajian dan punya adegan sebelum dan sesudah "
+                         "kejadian; perlebar jendela")
     calon.sort()
     _, _, k, pre, post = calon[0]
     print(f"orbit terpilih: {k[0]} relatif {k[1]} — {len(pre)} adegan sebelum, {len(post)} sesudah")
@@ -208,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
                                 kejadian + timedelta(days=a.post_hari))
             print(f"{len(items)} adegan {sar.KOLEKSI} ditemukan")
             pre_m, post_m = pilih_adegan(items, kejadian, a.polarisasi, a.maks_pre, a.maks_post, a.orbit_state,
-                                         a.relative_orbit)
+                                         a.relative_orbit, grid.bbox(h, w))
             token = token_sas(c)
         pre = baca_adegan(pre_m, token, grid, h, w)
         post = baca_adegan(post_m, token, grid, h, w)

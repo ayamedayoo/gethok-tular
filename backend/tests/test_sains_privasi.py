@@ -157,7 +157,8 @@ def test_endpoint_publik_menolak_saat_anggaran_habis(api, db, fake_kv):
 
 
 def test_publik_angka_kecil_tidak_bocor(api, db, fake_kv, monkeypatch):
-    monkeypatch.setattr(privasi, "ANGGARAN_HARIAN_BAWAAN", 1000.0)
+    from app.core.config import get_settings
+    monkeypatch.setattr(get_settings(), "dp_anggaran_harian", 1000.0)
     sh = _checkin(db, [2])                                    # angka asli 2 < k
     for _ in range(18):                                     # < batas 20/menit
         d = api.get("/api/public/statistik/pengungsian").json()["data"]
