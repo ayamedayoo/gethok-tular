@@ -3,11 +3,15 @@ import { useSearchParams } from 'react-router'
 import { useData, usePost } from '../../api/operations'
 import { DataSource, Notice, Panel, Screen } from '../../components/Workspace'
 import { formatWaktu } from '../../lib/time'
+import { wordDiff } from '../../lib/wordDiff'
+import { API_BASE_URL, API_MODE } from '../../api/config'
 import {
   Search,
   ShieldCheck,
   ShieldQuestion,
   ShieldAlert,
+  KeyRound,
+  ScrollText,
   UserRoundSearch,
   MapPin,
 } from 'lucide-react'
@@ -94,16 +98,24 @@ export function VerifyPage() {
             {d.signature_valid === false && (
               <Notice>Tanda tangan pesan belum dapat diverifikasi.</Notice>
             )}
-            {d.result === 'changed' && (
+            {d.result === 'changed' && d.expected && (
               <>
-                <h3 className="mt-4 text-sm font-bold">Pesan yang diperiksa</h3>
-                <p className="mt-2 whitespace-pre-line rounded-xl bg-berubah-muda p-4 text-sm">
-                  {text}
+                <h3 className="mt-4 text-sm font-bold">Bagian yang berbeda</h3>
+                <p className="diff-text mt-2">
+                  {wordDiff(d.expected, text).map((part, i) =>
+                    part.kind === 'same' ? (
+                      <span key={i}>{part.text}</span>
+                    ) : part.kind === 'removed' ? (
+                      <del key={i} title="Teks asli">{part.text}</del>
+                    ) : (
+                      <ins key={i} title="Teks yang diubah">{part.text}</ins>
+                    ),
+                  )}
                 </p>
-                <h3 className="mt-4 text-sm font-bold">Pesan yang tercatat</h3>
-                <p className="mt-2 whitespace-pre-line rounded-xl bg-navy-100 p-4 text-sm">
-                  {d.expected}
-                </p>
+                <ul className="diff-legend" aria-label="Keterangan selisih">
+                  <li><del>asli</del> tercatat di log</li>
+                  <li><ins>diubah</ins> ada di pesan yang diterima</li>
+                </ul>
               </>
             )}
             <DataSource
@@ -112,6 +124,29 @@ export function VerifyPage() {
             />
           </div>
         )}
+        <div className="verify-proof">
+          <p>Setiap pesan Gethok Tular ditandatangani Ed25519 dan dicatat berantai. Siapa pun bisa memeriksa ulang.</p>
+          <ul>
+            {[
+              { path: 'log', label: 'Log transparansi', icon: ScrollText },
+              { path: 'keys', label: 'Kunci publik', icon: KeyRound },
+            ].map(({ path, label, icon: Icon }) => (
+              <li key={path}>
+                {API_MODE === 'live' ? (
+                  <a href={`${API_BASE_URL}/api/public/${path}`}>
+                    <Icon aria-hidden="true" />
+                    {label}
+                  </a>
+                ) : (
+                  <span>
+                    <Icon aria-hidden="true" />
+                    {label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </Panel>
     </Screen>
   )

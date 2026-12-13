@@ -1,10 +1,18 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { BellRing, Check, Info, MapPin, Smartphone } from 'lucide-react'
+import { BellRing, Check, Info, MapPin, Rss, Smartphone } from 'lucide-react'
+import { API_BASE_URL, API_MODE } from '../../api/config'
 import { useData } from '../../api/operations'
 import type { Region, Subscription } from '../../api/types'
 import { QrCode } from '../../components/QrCode'
 import { DataState, Notice, Panel, Screen } from '../../components/Workspace'
+
+// Feed per kecamatan (PRD F16) untuk BPBD, radio komunitas, atau aplikasi lain.
+const FEEDS = [
+  { ext: 'rss', label: 'RSS' },
+  { ext: 'cap.xml', label: 'CAP 1.2' },
+  { ext: 'geojson', label: 'GeoJSON' },
+] as const
 
 export default function LanggananPage() {
   const { regionId } = useParams()
@@ -145,8 +153,8 @@ export default function LanggananPage() {
                       </a>
                     ) : (
                       <Notice>
-                        Topik contoh siap dipindai. Alamat server ntfy menunggu
-                        integrasi backend.
+                        Mode contoh. Di server Gethok Tular, tombol di sini
+                        langsung membuka aplikasi ntfy.
                       </Notice>
                     )}
                     <details className="source-details mt-5">
@@ -158,6 +166,27 @@ export default function LanggananPage() {
                         resmi PVMBG
                       </pre>
                     </details>
+                    <div className="feed-links">
+                      <p>Feed untuk sistem lain</p>
+                      <ul>
+                        {FEEDS.map((f) => (
+                          <li key={f.ext}>
+                            {API_MODE === 'live' ? (
+                              <a href={`${API_BASE_URL}/api/public/feeds/${district}.${f.ext}`}>
+                                <Rss aria-hidden="true" />
+                                {f.label}
+                              </a>
+                            ) : (
+                              <span>
+                                <Rss aria-hidden="true" />
+                                {f.label}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                      {API_MODE !== 'live' && <small>Tersedia di server Gethok Tular.</small>}
+                    </div>
                   </div>
                 </section>
               )}

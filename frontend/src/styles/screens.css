@@ -2420,3 +2420,114 @@ tbody tr:hover {
   color: var(--color-batu);
   overflow-wrap: anywhere;
 }
+.feed-links {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-garis);
+}
+.feed-links p {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-batu);
+}
+.feed-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.feed-links a,
+.feed-links span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: var(--color-abu);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+.feed-links a:hover {
+  background: var(--color-navy-100);
+}
+.feed-links span {
+  color: var(--color-batu);
+}
+.feed-links svg {
+  width: 15px;
+  height: 15px;
+}
+.feed-links small {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--color-batu);
+}
+.diff-text {
+  white-space: pre-line;
+  border-radius: 12px;
+  background: var(--color-abu);
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.diff-text del,
+.diff-legend del {
+  background: var(--color-navy-100);
+  color: var(--color-navy);
+  text-decoration: line-through;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+.diff-text ins,
+.diff-legend ins {
+  background: var(--color-berubah-muda);
+  color: var(--color-berubah-tua);
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+.diff-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--color-batu);
+}
+.verify-proof {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-garis);
+  font-size: 13px;
+  color: var(--color-batu);
+}
+.verify-proof ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.verify-proof a,
+.verify-proof span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: var(--color-abu);
+  font-weight: 700;
+  color: var(--color-navy);
+}
+.verify-proof span {
+  color: var(--color-batu);
+}
+.verify-proof svg {
+  width: 15px;
+  height: 15px;
+}
