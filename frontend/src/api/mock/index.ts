@@ -1,12 +1,13 @@
 import type { MockResponse } from './http'
 import { compile, dispatch } from './router'
 import { authRoutes } from './routes/auth'
+import { evacuationRoutes } from './routes/evacuation'
 import { publicRoutes } from './routes/public'
 import { userFromToken } from './users'
 
 export { resetMock } from './store'
 
-const table = compile([...publicRoutes, ...authRoutes])
+const table = compile([...publicRoutes, ...authRoutes, ...evacuationRoutes])
 
 /** Jeda tiruan supaya keadaan memuat (skeleton) ikut teruji. */
 function latency() {
