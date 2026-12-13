@@ -6,7 +6,7 @@ import { contextualPath } from './context'
 import { API_MODE } from './config'
 import type { Envelope } from './types'
 
-export function useData<T>(path: string, enabled = true, interval = 5000) {
+export function useData<T>(path: string, enabled = true, interval: number | false = 5000) {
   const simulation = useSimulationActive()
   return useQuery({
     queryKey: ['data', path, simulation],

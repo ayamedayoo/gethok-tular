@@ -119,7 +119,7 @@ with sync_playwright() as p:
     # Valhalla tidak dipasang pada server uji; kegagalan harus terlihat, tanpa rute palsu.
     expect(page.get_by_text(re.compile("ikuti arahan petugas", re.I)).first).to_be_visible(timeout=15000)
 
-    paths = ["/", "/gunung/MER", "/kabar", "/lokasi", "/langganan", "/cek", "/keluarga",
+    paths = ["/", "/gunung/MER", "/kabar", "/lokasi", "/langganan", "/cek", "/keluarga", "/belajar", "/dampak",
              "/ops", "/ops/zona", "/ops/absen", "/ops/jalan", "/ops/posko", "/ops/kentongan", "/ops/jemput",
              "/ops/logistik", "/ops/kerusakan", "/ops/gladi"]
     for width in [360, 1440]:

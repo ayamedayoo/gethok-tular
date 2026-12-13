@@ -6,6 +6,8 @@ import {
   ClipboardCheck,
   CloudOff,
   FlaskConical,
+  Gauge,
+  GraduationCap,
   Footprints,
   HousePlus,
   House,
@@ -57,6 +59,8 @@ export function Screen({
     'Jemput prioritas': Truck,
     'Kebutuhan logistik': Boxes,
     'Mode simulasi': FlaskConical,
+    'Belajar siaga': GraduationCap,
+    'Ukuran keberhasilan': Gauge,
   }
   const Icon = icons[title] ?? MapPinned
   return (

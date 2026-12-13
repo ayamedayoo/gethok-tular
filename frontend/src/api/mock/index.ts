@@ -7,6 +7,7 @@ import { authRoutes } from './routes/auth'
 import { publicRoutes } from './routes/public'
 import { roadRoutes } from './routes/roads'
 import { recoveryRoutes } from './routes/recovery'
+import { dampakRoutes } from './routes/dampak'
 import { userFromToken } from './users'
 
 export { resetMock } from './store'
@@ -19,6 +20,7 @@ const table = compile([
   ...pickupRoutes,
   ...roadRoutes,
   ...recoveryRoutes,
+  ...dampakRoutes,
 ])
 
 /** Jeda tiruan supaya keadaan memuat (skeleton) ikut teruji. */

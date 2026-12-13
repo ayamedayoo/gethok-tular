@@ -1,6 +1,7 @@
 import {
   Activity,
   BellRing,
+  GraduationCap,
   LocateFixed,
   LogIn,
   Mountain,
@@ -43,6 +44,9 @@ const NAV: NavItem[] = [
   },
 ]
 
+/** Materi belajar: di header layar lebar, di HP lewat beranda dan footer (bilah bawah sudah lima menu). */
+const LEARN: NavItem = { to: '/belajar', label: 'Belajar siaga', short: 'Belajar', icon: GraduationCap }
+
 export default function PublicLayout() {
   const { pathname } = useLocation()
   // Detail gunung (/gunung/:kode) tetap bagian dari menu "Gunung api".
@@ -67,8 +71,8 @@ export default function PublicLayout() {
             className="public-nav hidden lg:block"
           >
             <ul className="flex items-center gap-1">
-              {NAV.map((item) => (
-                <li key={item.to}>
+              {[...NAV, LEARN].map((item) => (
+                <li key={item.to} className={item === LEARN ? 'hidden xl:block' : undefined}>
                   <NavLink
                     to={item.to}
                     end={item.end}
@@ -115,6 +119,12 @@ export default function PublicLayout() {
             </Link>
             <Link className="nav-option inline-flex font-bold" to="/keluarga">
               Cari keluarga
+            </Link>
+            <Link className="nav-option inline-flex font-bold" to="/belajar">
+              Belajar siaga
+            </Link>
+            <Link className="nav-option inline-flex font-bold" to="/dampak">
+              Ukuran keberhasilan
             </Link>
           </div>
         </div>
