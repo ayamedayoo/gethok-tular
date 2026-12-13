@@ -56,6 +56,13 @@ class Settings(BaseSettings):
     valhalla_timeout_s: float = 10.0
     valhalla_language: str = "en-US"
     pickup_solver_seconds: int = 5
+    # F22 Gladi Digital: ekstrak OSM yang sama dengan Valhalla (mis. infra/valhalla/merapi.osm.pbf)
+    gladi_osm_path: Path | None = None
+    # F24 laporan kerusakan: foto disimpan di luar repo; OpenCLIP opsional (extra "clip")
+    damage_dir: Path = Path("./data/damage")
+    damage_clip_enabled: bool = False
+    damage_clip_model: str = "ViT-B-32"
+    damage_clip_pretrained: str = "laion2b_s34b_b79k"
 
     # F23 Mata Kedua
     visual_dir: Path = Path("./data/frames")
