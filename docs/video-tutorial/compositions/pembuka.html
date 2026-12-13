@@ -1,15 +1,15 @@
 <template>
   <style>
-  #root { position: absolute; inset: 0; overflow: hidden; background: #0b1a24; font-family: 'Outfit', sans-serif; color: #fff; }
-  .latar { position: absolute; inset: 0; background: radial-gradient(1200px 800px at 78% 40%, #16303f 0%, #0b1a24 62%); }
+  #root { position: absolute; inset: 0; overflow: hidden; background: #202835; font-family: 'Outfit', sans-serif; color: #fff; }
+  .latar { position: absolute; inset: 0; background: radial-gradient(1200px 800px at 78% 40%, #343e4d 0%, #202835 62%); }
   .teks { position: absolute; left: 150px; top: 250px; width: 860px; }
-  .nomor { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; background: #ffd400; color: #1b1600; font-size: 46px; font-weight: 800; }
+  .nomor { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; background: #e64e1e; color: #ffffff; font-size: 46px; font-weight: 800; }
   .judul { margin-top: 28px; font-size: 72px; line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; }
   .sub { margin-top: 24px; font-size: 34px; line-height: 1.35; color: rgba(255,255,255,0.82); font-weight: 400; }
   .hp { position: absolute; width: 404px; height: 874px; border-radius: 58px; background: #05090c; padding: 14px; box-shadow: 0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 2px #2a3b47; }
   .hp .layar { position: relative; width: 100%; height: 100%; border-radius: 45px; overflow: hidden; background: #f7f6f2; }
   .hp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .chip { position: absolute; padding: 16px 24px; border-radius: 18px; background: #fff; color: #0b1a24; font-size: 28px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+  .chip { position: absolute; padding: 16px 24px; border-radius: 18px; background: #fff; color: #202835; font-size: 28px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
   .chip b { color: #0b5563; }
   .pc { position: absolute; border-radius: 18px; overflow: hidden; background: #f7f6f2; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
   .pc .bilah { height: 40px; background: #1d2b35; display: flex; align-items: center; gap: 10px; padding-left: 18px; }
@@ -21,12 +21,15 @@
   <div id="root" data-composition-id="pembuka" data-width="1920" data-height="1080">
 
     <div id="pb-lukisan" class="clip" data-start="0" data-duration="7" style="position:absolute; inset:-40px; background:url(assets/merapi-raden-saleh-1865.jpg) center/cover;"></div>
-    <div class="clip" data-start="0" data-duration="7" style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(11,26,36,0.92) 0%, rgba(11,26,36,0.55) 55%, rgba(11,26,36,0.25) 100%);"></div>
+    <div class="clip" data-start="0" data-duration="7" style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(32,40,53,0.92) 0%, rgba(32,40,53,0.55) 55%, rgba(32,40,53,0.25) 100%);"></div>
     <div id="pb-t1" class="clip" data-start="0" data-duration="4.4" style="position:absolute; left:150px; top:360px; font-size:92px; font-weight:800; letter-spacing:-0.02em;">Merapi naik status.</div>
     <div id="pb-t2" class="clip" data-start="0" data-duration="4.4" style="position:absolute; left:150px; top:480px; width:1100px; font-size:56px; font-weight:400; color:rgba(255,255,255,0.88);">Apa yang harus warga lakukan?</div>
     <div id="pb-merek" class="clip" data-start="4.4" data-duration="2.5999999999999996" style="position:absolute; left:150px; top:380px;">
-      <div style="font-size:120px; font-weight:800; letter-spacing:-0.03em;">Gethok Tular</div>
-      <div style="margin-top:12px; font-size:44px; color:#ffd400; font-weight:700;">Cara memakai, dalam satu menit</div>
+      <div style="display:flex; align-items:center; gap:36px;">
+        <img src="assets/mark-terang.png" alt="" style="width:150px; height:150px; object-fit:contain;">
+        <div style="font-size:120px; font-weight:800; letter-spacing:-0.03em;">Gethok Tular</div>
+      </div>
+      <div style="margin-top:12px; font-size:44px; color:#e64e1e; font-weight:700;">Cara memakai, dalam satu menit</div>
     </div>
     <div class="kredit clip" data-start="0" data-duration="7">Lukisan: Raden Saleh, Merapi (1865), domain publik</div>
 

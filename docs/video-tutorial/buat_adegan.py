@@ -5,16 +5,16 @@ P = Path(r"D:/Lomba/MAGMA-API-Hackathon-2026/video-tutorial/proyek")
 (P / "compositions").mkdir(parents=True, exist_ok=True)
 
 GAYA = """
-  #root { position: absolute; inset: 0; overflow: hidden; background: #0b1a24; font-family: 'Outfit', sans-serif; color: #fff; }
-  .latar { position: absolute; inset: 0; background: radial-gradient(1200px 800px at 78% 40%, #16303f 0%, #0b1a24 62%); }
+  #root { position: absolute; inset: 0; overflow: hidden; background: #202835; font-family: 'Outfit', sans-serif; color: #fff; }
+  .latar { position: absolute; inset: 0; background: radial-gradient(1200px 800px at 78% 40%, #343e4d 0%, #202835 62%); }
   .teks { position: absolute; left: 150px; top: 250px; width: 860px; }
-  .nomor { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; background: #ffd400; color: #1b1600; font-size: 46px; font-weight: 800; }
+  .nomor { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; background: #e64e1e; color: #ffffff; font-size: 46px; font-weight: 800; }
   .judul { margin-top: 28px; font-size: 72px; line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; }
   .sub { margin-top: 24px; font-size: 34px; line-height: 1.35; color: rgba(255,255,255,0.82); font-weight: 400; }
   .hp { position: absolute; width: 404px; height: 874px; border-radius: 58px; background: #05090c; padding: 14px; box-shadow: 0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 2px #2a3b47; }
   .hp .layar { position: relative; width: 100%; height: 100%; border-radius: 45px; overflow: hidden; background: #f7f6f2; }
   .hp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .chip { position: absolute; padding: 16px 24px; border-radius: 18px; background: #fff; color: #0b1a24; font-size: 28px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+  .chip { position: absolute; padding: 16px 24px; border-radius: 18px; background: #fff; color: #202835; font-size: 28px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
   .chip b { color: #0b5563; }
   .pc { position: absolute; border-radius: 18px; overflow: hidden; background: #f7f6f2; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
   .pc .bilah { height: 40px; background: #1d2b35; display: flex; align-items: center; gap: 10px; padding-left: 18px; }
@@ -64,12 +64,15 @@ d = 7
 ADEGAN.append(("pembuka", d))
 adegan("pembuka", d, f"""
     <div id="pb-lukisan" class="clip" data-start="0" data-duration="{d}" style="position:absolute; inset:-40px; background:url(assets/merapi-raden-saleh-1865.jpg) center/cover;"></div>
-    <div class="clip" data-start="0" data-duration="{d}" style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(11,26,36,0.92) 0%, rgba(11,26,36,0.55) 55%, rgba(11,26,36,0.25) 100%);"></div>
+    <div class="clip" data-start="0" data-duration="{d}" style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(32,40,53,0.92) 0%, rgba(32,40,53,0.55) 55%, rgba(32,40,53,0.25) 100%);"></div>
     <div id="pb-t1" class="clip" data-start="0" data-duration="4.4" style="position:absolute; left:150px; top:360px; font-size:92px; font-weight:800; letter-spacing:-0.02em;">Merapi naik status.</div>
     <div id="pb-t2" class="clip" data-start="0" data-duration="4.4" style="position:absolute; left:150px; top:480px; width:1100px; font-size:56px; font-weight:400; color:rgba(255,255,255,0.88);">Apa yang harus warga lakukan?</div>
     <div id="pb-merek" class="clip" data-start="4.4" data-duration="{d - 4.4}" style="position:absolute; left:150px; top:380px;">
-      <div style="font-size:120px; font-weight:800; letter-spacing:-0.03em;">Gethok Tular</div>
-      <div style="margin-top:12px; font-size:44px; color:#ffd400; font-weight:700;">Cara memakai, dalam satu menit</div>
+      <div style="display:flex; align-items:center; gap:36px;">
+        <img src="assets/mark-terang.png" alt="" style="width:150px; height:150px; object-fit:contain;">
+        <div style="font-size:120px; font-weight:800; letter-spacing:-0.03em;">Gethok Tular</div>
+      </div>
+      <div style="margin-top:12px; font-size:44px; color:#e64e1e; font-weight:700;">Cara memakai, dalam satu menit</div>
     </div>
     <div class="kredit clip" data-start="0" data-duration="{d}">Lukisan: Raden Saleh, Merapi (1865), domain publik</div>
 """, "\n".join([
@@ -154,8 +157,8 @@ adegan("kabar", d, f"""
 {hp("kb-hp", "hp-langganan.png", 960, 103, 0, 6.4)}
     <div id="kb-sms" class="clip" data-start="0" data-duration="6.4" style="position:absolute; left:1420px; top:300px; width:400px;">
       <div style="font-size:22px; color:rgba(255,255,255,0.7); margin-bottom:14px;">SMS ke nomor desa</div>
-      <div id="kb-b1" style="margin-left:auto; width:fit-content; padding:16px 22px; border-radius:22px 22px 6px 22px; background:#ffd400; color:#1b1600; font-size:28px; font-weight:700;">{SMS1}</div>
-      <div id="kb-b2" style="margin-top:18px; padding:18px 22px; border-radius:22px 22px 22px 6px; background:#fff; color:#0b1a24; font-size:25px; line-height:1.35;">{SMS2}</div>
+      <div id="kb-b1" style="margin-left:auto; width:fit-content; padding:16px 22px; border-radius:22px 22px 6px 22px; background:#e64e1e; color:#ffffff; font-size:28px; font-weight:700;">{SMS1}</div>
+      <div id="kb-b2" style="margin-top:18px; padding:18px 22px; border-radius:22px 22px 22px 6px; background:#fff; color:#202835; font-size:25px; line-height:1.35;">{SMS2}</div>
     </div>
     <div id="kb-pc" class="pc clip" data-start="6" data-duration="{d - 6}" style="left:880px; top:200px; width:900px; height:600px;">
       <div class="bilah"><i></i><i></i><i></i></div>
@@ -205,7 +208,7 @@ ADEGAN.append(("petugas", d))
 adegan("petugas", d, f"""
     <div class="latar"></div>
     <div id="pt-teks" class="clip" data-start="0" data-duration="{d}" style="position:absolute; left:150px; top:90px; width:1620px;">
-      <div style="font-size:30px; font-weight:700; color:#ffd400; letter-spacing:0.06em;">UNTUK PETUGAS BPBD, DESA, DAN POSKO</div>
+      <div style="font-size:30px; font-weight:700; color:#e64e1e; letter-spacing:0.06em;">UNTUK PETUGAS BPBD, DESA, DAN POSKO</div>
       <div style="margin-top:10px; font-size:64px; font-weight:800; letter-spacing:-0.02em;">Pilih peran, ikuti alur kerja bernomor</div>
     </div>
     <div id="pt-pc" class="pc clip" data-start="0" data-duration="{d}" style="left:240px; top:280px; width:1440px; height:740px;">
@@ -232,9 +235,13 @@ d = 7
 ADEGAN.append(("penutup", d))
 adegan("penutup", d, f"""
     <div id="pn-foto" class="clip" data-start="0" data-duration="{d}" style="position:absolute; inset:-40px; background:url(assets/desa-abu-merapi.jpg) center/cover;"></div>
-    <div class="clip" data-start="0" data-duration="{d}" style="position:absolute; inset:0; background:linear-gradient(0deg, rgba(11,26,36,0.95) 15%, rgba(11,26,36,0.6) 100%);"></div>
-    <div id="pn-t1" class="clip" data-start="0" data-duration="{d}" style="position:absolute; left:150px; top:330px; width:1500px;">
-      <div style="font-size:84px; font-weight:800; letter-spacing:-0.02em;">Mulai dari tombol <span style="color:#ffd400;">Panduan</span></div>
+    <div class="clip" data-start="0" data-duration="{d}" style="position:absolute; inset:0; background:linear-gradient(0deg, rgba(32,40,53,0.95) 15%, rgba(32,40,53,0.6) 100%);"></div>
+    <div id="pn-t1" class="clip" data-start="0" data-duration="{d}" style="position:absolute; left:150px; top:250px; width:1500px;">
+      <div style="display:flex; align-items:center; gap:22px; margin-bottom:40px;">
+        <img src="assets/mark-terang.png" alt="" style="width:92px; height:92px; object-fit:contain;">
+        <div style="font-size:48px; font-weight:800; letter-spacing:-0.02em;">Gethok Tular</div>
+      </div>
+      <div style="font-size:84px; font-weight:800; letter-spacing:-0.02em;">Mulai dari tombol <span style="color:#e64e1e;">Panduan</span></div>
       <div style="margin-top:18px; font-size:44px; color:rgba(255,255,255,0.88);">di beranda Gethok Tular. Gratis, tanpa akun.</div>
     </div>
     <div id="pn-sumber" class="clip" data-start="0" data-duration="{d}" style="position:absolute; left:150px; top:760px; width:1600px; font-size:30px; line-height:1.45; color:rgba(255,255,255,0.85);">
@@ -262,7 +269,7 @@ total = mulai
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0b1a24; }}
+      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #202835; }}
       #root {{ width: 100%; height: 100%; font-family: 'Outfit', sans-serif; }}
     </style>
   </head>
