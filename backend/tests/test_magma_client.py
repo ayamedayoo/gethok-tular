@@ -140,6 +140,47 @@ def test_token_cross_process_guard(fake_kv):
         tm.get()
 
 
+def test_failed_login_cooldown_survives_empty_valkey(fake_kv):
+    clock, store, calls = Clock(), MemoryTokenStore(), []
+
+    def login():
+        calls.append(clock())
+        if len(calls) == 1:
+            raise TokenUnavailable("timeout sintetis")
+        return "token-sintetis", 10
+
+    with pytest.raises(TokenUnavailable, match="timeout sintetis"):
+        TokenManager(store, login, fake_kv, clock=clock).get()
+    assert store.token is None
+    assert store.logged_in_at is not None
+    fake_kv.flushall()  # simulasi cache hilang; penyimpanan token tetap ada
+    clock.t += 3599
+    with pytest.raises(TokenUnavailable, match="ditahan"):
+        TokenManager(store, login, fake_kv, clock=clock).get()
+    assert len(calls) == 1
+    clock.t += 1
+    assert TokenManager(store, login, fake_kv, clock=clock).get() == "token-sintetis"
+    assert len(calls) == 2
+
+
+def test_db_token_store_persists_failed_attempt_without_token(db, fake_kv):
+    from app.magma.token import DbTokenStore
+
+    clock, store = Clock(), DbTokenStore()
+
+    def login():
+        raise TokenUnavailable("timeout sintetis")
+
+    with pytest.raises(TokenUnavailable, match="timeout sintetis"):
+        TokenManager(store, login, fake_kv, clock=clock).get()
+    token, attempted_at = store.load()
+    assert token is None and attempted_at is not None
+    fake_kv.flushall()
+    clock.t += 60
+    with pytest.raises(TokenUnavailable, match="ditahan"):
+        TokenManager(DbTokenStore(), lambda: pytest.fail("login terlalu cepat"), fake_kv, clock=clock).get()
+
+
 # ---------- live: 429, 401, cache ----------
 def _live(fake_kv, clock):
     q = QuotaGuard(fake_kv, clock=clock)

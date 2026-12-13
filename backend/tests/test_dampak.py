@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from app.core.models import Alert, AlertDelivery, QuotaUsage
+from app.core.models import Alert, AlertDelivery, MeshNode, QuotaUsage
 from app.dampak import metrics, suara
 from tests.conftest import login
 from tests.test_api import merapi_alert  # noqa: F401  (fixture)
@@ -71,6 +71,50 @@ def test_impact_endpoint_public(api, db):
     d = r.json()["data"]
     assert d["window_days"] == 30 and "end_to_end" in d and d["magma_endpoints"]["registered"] > 30
     assert api.get("/api/public/impact", params={"days": 0}).status_code == 422
+
+
+def test_failed_deliveries_and_separate_duplicate_ack_do_not_inflate_impact(db):
+    a = _alert(db, "ACK-REGRESSION", 60, 90)
+    region = "3404170"
+    db.add(MeshNode(id="audit-node", name="Node uji", region_id=region))
+    _deliv(db, a, "ntfy", 4)
+    sent = a.detected_at + timedelta(seconds=6)
+    db.add_all([
+        AlertDelivery(alert_id=a.id, channel="ntfy", target="gagal", status="gagal",
+                      sent_at=a.detected_at + timedelta(seconds=1)),
+        AlertDelivery(alert_id=a.id, channel="mesh", target=f"gt/v1/{region}/down/alert", status="terkirim",
+                      sent_at=sent),
+        AlertDelivery(alert_id=a.id, channel="mesh", target=f"gt/v1/{region}/down/alert", status="terkirim",
+                      sent_at=sent + timedelta(seconds=10)),
+        AlertDelivery(alert_id=a.id, channel="mesh", target="gagal", status="gagal", sent_at=sent),
+        *[AlertDelivery(alert_id=a.id, channel="mesh", target="node:audit-node", status="ack",
+                        sent_at=sent + timedelta(seconds=n), ack_at=sent + timedelta(seconds=n)) for n in (20, 25)],
+    ])
+    db.commit()
+    m = metrics.compute(db, False, now=NOW)
+    assert m["end_to_end"]["median_s"] == 94
+    assert m["send_lag_by_channel"]["ntfy"]["median_s"] == 4
+    assert m["delivery_failures"] == {"ntfy": 1, "mesh": 1}
+    assert m["kentongan_ack"] == {"sent": 1, "acked": 1, "rate": 1,
+                                  "lag": {"n": 1, "median_s": 20.0, "p90_s": 20.0, "max_s": 20.0}}
+
+
+def test_ack_for_another_region_or_before_delivery_does_not_confirm_broadcast(db):
+    a = _alert(db, "ACK-SCOPE", 60, 90)
+    sent = a.detected_at + timedelta(seconds=6)
+    db.add_all([
+        MeshNode(id="other-node", name="Wilayah lain", region_id="9999999"),
+        MeshNode(id="early-node", name="ACK lama", region_id="3404170"),
+        AlertDelivery(alert_id=a.id, channel="mesh", target="gt/v1/3404170/down/alert", status="terkirim",
+                      sent_at=sent),
+        AlertDelivery(alert_id=a.id, channel="mesh", target="node:other-node", status="ack", sent_at=sent,
+                      ack_at=sent + timedelta(seconds=20)),
+        AlertDelivery(alert_id=a.id, channel="mesh", target="node:early-node", status="ack", sent_at=sent,
+                      ack_at=sent - timedelta(seconds=10)),
+    ])
+    db.commit()
+    m = metrics.compute(db, False, now=NOW)
+    assert m["kentongan_ack"]["sent"] == 1 and m["kentongan_ack"]["acked"] == 0
 
 
 # ---------------- edukasi ----------------

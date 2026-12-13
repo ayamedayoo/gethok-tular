@@ -129,8 +129,8 @@ export function impactSample(simulated: boolean): ImpactMetrics {
     definitions: {
       detect_lag: 'terbit di MAGMA sampai terdeteksi backend Gethok Tular',
       send_lag_by_channel: 'terdeteksi sampai pesan terkirim, per kanal',
-      end_to_end: 'terbit di MAGMA sampai pesan pertama terkirim ke warga (ntfy atau kentongan)',
-      kentongan_ack: 'pesan kentongan yang dikonfirmasi node desa',
+      end_to_end: 'terbit di MAGMA sampai pengiriman pertama tercatat berhasil (ntfy atau gateway kentongan); bukan pengukuran penerimaan HP',
+      kentongan_ack: 'pesan unik per wilayah tujuan yang dikonfirmasi setidaknya satu node; pengiriman ulang dan ACK berulang dihitung sekali; jeda dari pengiriman pertama',
     },
     computed_at: now.toISOString(),
     since: since.toISOString().slice(0, 10),

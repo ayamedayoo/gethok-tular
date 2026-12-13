@@ -22,7 +22,7 @@ LOGIN_COOLDOWN_S = 3600
 
 class TokenStore(Protocol):
     def load(self) -> tuple[str | None, datetime | None]: ...
-    def save(self, token: str, logged_in_at: datetime, days_remaining: int | None) -> None: ...
+    def save(self, token: str | None, logged_in_at: datetime, days_remaining: int | None) -> None: ...
 
 
 class LoginFn(Protocol):
@@ -67,7 +67,7 @@ class DbTokenStore:
 
         with session_scope() as s:
             row = s.get(MagmaToken, 1) or MagmaToken(id=1)
-            row.token_enc = encrypt(token)
+            row.token_enc = encrypt(token) if token is not None else None
             row.logged_in_at = logged_in_at
             row.days_remaining = days_remaining
             s.add(row)
@@ -114,11 +114,18 @@ class TokenManager:
         if not self.kv.set("magma:login_lock", "1", nx=True, ex=60):
             raise TokenUnavailable("proses lain sedang login")
         try:
+            # DB tetap menyimpan percobaan yang gagal walaupun Valkey kosong setelah restart.
+            _, persisted_attempt = self.store.load()
+            if persisted_attempt and (self._now() - persisted_attempt).total_seconds() < LOGIN_COOLDOWN_S:
+                raise TokenUnavailable("login ditahan; percobaan tersimpan < 60 menit lalu")
             last = self.kv.get("magma:last_login_epoch")
             if last and self.clock() - float(last) < LOGIN_COOLDOWN_S:
                 raise TokenUnavailable("login ditahan; proses lain login < 60 menit lalu")
-            log.warning("Login MAGMA (%s)", reason)
+            attempted_at = self._now()
+            self.store.save(None, attempted_at, None)
+            self._token, self._logged_in_at = None, attempted_at
             self.kv.set("magma:last_login_epoch", self.clock(), ex=2 * LOGIN_COOLDOWN_S)
+            log.warning("Login MAGMA (%s)", reason)
             token, days = self.login_fn()
             self.login_count += 1
             self._token, self._logged_in_at = token, self._now()
