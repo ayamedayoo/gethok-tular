@@ -46,11 +46,11 @@ Teks sumber tidak ditulis ulang. Komponen VerbatimText menyimpan seluruh teks da
 
 ## Peta dan data
 
-MapLibre menampilkan citra Sentinel-2 EOxCloudless 2016 sebagai pilihan awal sesuai permintaan pengguna, dengan pilihan peta vektor. Ini penyesuaian terhadap panduan yang mengusulkan peta terang awal. Tahun citra dan atribusi selalu terlihat. Citra merupakan latar historis, bukan pengamatan bencana terkini.
+MapLibre menampilkan Esri World Imagery sebagai pilihan awal (tekstur medan dan relief dasar laut setara peta MAGMA), dengan Sentinel-2 EOxCloudless 2016 sebagai cadangan. Pilihan "Peta" memakai Peta Rupabumi Indonesia dari BIG; label dan jalan vektor disembunyikan di mode ini karena RBI sudah memuatnya, dan peta vektor OpenFreeMap menjadi cadangan bila server BIG tidak terjangkau. Geser peta dibatasi ke sekitar Indonesia. Di atas citra, garis jalan vektor dibuat 55% supaya tekstur tetap terbaca. Tahun citra dan atribusi selalu terlihat. Citra merupakan latar historis, bukan pengamatan bencana terkini.
 
 Peta dapat dimaksimalkan dan dipulihkan, termasuk dengan Escape. Panel lapisan mengelola fokus keyboard; saat panel terbuka, Escape menutup panel dahulu sebelum memulihkan peta. Watermark simulasi tetap terlihat di atas peta.
 
-Peta dan geometri tidak diganti radar atau ilustrasi. Zona resmi bergaris putus gelap, zona kerja ungu dan berlabel. WMS hanya pada zoom 8–15 tanpa prefetch. Penggaris jarak adalah visual hitungan Gethok Tular; tidak menyimpulkan zona baru dari kalimat sumber.
+Peta dan geometri tidak diganti radar atau ilustrasi. Zona resmi bergaris putus merah #E03131 agar terbaca di atas citra satelit (bukan warna level), zona kerja ungu dan berlabel, rute navy. WMS hanya pada zoom 8–15 tanpa prefetch. Penggaris jarak adalah visual hitungan Gethok Tular; tidak menyimpulkan zona baru dari kalimat sumber.
 
 Skenario Merapi menyamakan laporan detail dan Kabar pada radius 7 km. Zona peta awal tetap 5 km dengan peringatan perbedaan; zona kerja 7 km tetap membutuhkan persetujuan.
 

@@ -19,6 +19,8 @@ const RutePage = lazy(() => import('./pages/public/RutePage'))
 const LanggananPage = lazy(() => import('./pages/public/LanggananPage'))
 const KabarListPage = lazy(() => import('./pages/public/KabarListPage'))
 const KabarPage = lazy(() => import('./pages/public/KabarPage'))
+const BelajarPage = lazy(() => import('./pages/public/BelajarPage'))
+const DampakPage = lazy(() => import('./pages/public/DampakPage'))
 const DashboardPage = lazy(() => import('./pages/ops/DashboardPage'))
 const AbsenPage = lazy(() => import('./pages/ops/AbsenPage'))
 const ZonaPage = lazy(() => import('./pages/ops/ZonaPage'))
@@ -91,6 +93,22 @@ const router = createBrowserRouter([
         element: (
           <Page>
             <VerifyPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'belajar',
+        element: (
+          <Page>
+            <BelajarPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'dampak',
+        element: (
+          <Page>
+            <DampakPage />
           </Page>
         ),
       },

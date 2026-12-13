@@ -15,6 +15,17 @@ export function circle(lat: number, lng: number, radiusKm: number, steps = 72): 
   return { type: 'Polygon', coordinates: [ring] }
 }
 
+/** Titik [lng, lat] di dalam cincin poligon (ray casting). */
+export function insideRing([x, y]: number[], ring: number[][]): boolean {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i]
+    const [xj, yj] = ring[j]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+
 const M_PER_DEG = 110_540
 
 function toXY([lng, lat]: number[]): [number, number] {

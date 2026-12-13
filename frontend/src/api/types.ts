@@ -427,3 +427,42 @@ export type DamageReport = {
   photo_url: string
   simulated: boolean
 }
+
+/** Ringkasan jeda dalam detik (PR dampak). Kosong bila belum ada data. */
+export type LagSummary = { n: number; median_s: number | null; p90_s: number | null; max_s: number | null }
+
+/** `GET /api/public/impact`: angka agregat tanpa data pribadi. */
+export type ImpactMetrics = {
+  window_days: number
+  simulated: boolean
+  alerts: { total: number; by_type: Record<string, number> }
+  detect_lag: LagSummary
+  send_lag_by_channel: Record<string, LagSummary>
+  end_to_end: LagSummary
+  kentongan_ack: { sent: number; acked: number; rate: number | null; lag: LagSummary }
+  magma_endpoints: { registered: number; called: number; calls: Record<string, number>; not_called: string[] }
+  definitions: Record<string, string>
+  computed_at: string
+  since: string
+}
+
+/** `GET /api/public/edukasi`: materi belajar, bukan peringatan. */
+export type EdukasiContent = {
+  label: string
+  tingkat_aktivitas: { level: number; status: string; arti: string; yang_dilakukan: string[] }[]
+  rujukan_status: string
+  tas_siaga: { item: string; wajib: boolean }[]
+  kuis: { tanya: string; pilihan: string[]; jawaban: number; penjelasan: string }[]
+  latihan_rute: { endpoint: string; radius_km: { min: number; max: number; default: number }; keterangan: string }
+}
+
+/** `GET /api/public/edukasi/latihan-rute`: rute keluar dari zona fiktif, selalu berlabel LATIHAN. */
+export type LatihanRoute = Omit<RouteResult, 'note' | 'origin_in_zone'> & {
+  latihan: {
+    label: string
+    volcano: { code: string; name: string }
+    radius_km: number
+    zone: Polygon
+    status_resmi_saat_ini: string | null
+  }
+}

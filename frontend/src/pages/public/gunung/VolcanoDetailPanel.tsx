@@ -16,6 +16,7 @@ import {
   formatTanggalZona,
   formatWaktu,
 } from '../../../lib/time'
+import { ZONE_COLOR } from '../../../components/map/colors'
 
 type Props = {
   volcano: VolcanoDetail
@@ -158,7 +159,7 @@ export function VolcanoDetailPanel({
             id="judul-zona"
             className="flex items-center gap-2 text-[15px] font-bold"
           >
-            <ZoneSwatch color="#171614" />
+            <ZoneSwatch color={ZONE_COLOR} />
             Zona Rekomendasi PVMBG per {formatTanggalZona(zone.TIM)}
           </h2>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
