@@ -63,6 +63,7 @@ Versi berikut dibaca dari paket terpasang. [Lockfile frontend](../frontend/packa
 | @fontsource-variable/jetbrains-mono | 5.3.1 | https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono | OFL-1.1 |
 | @tanstack/react-query | 5.108.7 | https://www.npmjs.com/package/@tanstack/react-query | MIT |
 | @zxing/browser | 0.2.1 | https://www.npmjs.com/package/@zxing/browser | MIT |
+| @zxing/library | 0.23.0 | https://www.npmjs.com/package/@zxing/library | Apache-2.0 |
 | lucide-react | 0.577.0 | https://www.npmjs.com/package/lucide-react | ISC |
 | maplibre-gl | 5.24.1 | https://www.npmjs.com/package/maplibre-gl | BSD-3-Clause |
 | qrcode | 1.5.4 | https://www.npmjs.com/package/qrcode | MIT |

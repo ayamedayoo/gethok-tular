@@ -141,15 +141,19 @@ with sync_playwright() as p:
 
     # Gambar QR benar-benar didekode lalu dikirim ke endpoint verifikasi backend.
     code = get("/api/public/sim/alerts?limit=1")[0]["short_code"]
-    qr = OUT / "kode-keaslian.png"
-    subprocess.run(["node", "--input-type=module", "-e", "import QRCode from 'qrcode'; await QRCode.toFile(process.argv[1], process.argv[2], {width:320});", str(qr), code],
-                   cwd=Path(__file__).resolve().parents[1], check=True)
     go("/cek")
-    with page.expect_response(lambda r: r.url.endswith("/api/public/verify")) as response:
-        page.get_by_label("Gambar QR", exact=True).set_input_files(qr)
-    assert response.value.ok, response.value.text()
+    # Pola QR untuk 1C59463A pernah gagal pada pembacaan standar.
+    for qr_code, filename in (("1C59463A", "kode-qr-regresi.png"), (code.upper(), "kode-keaslian.png")):
+        qr = OUT / filename
+        subprocess.run(["node", "--input-type=module", "-e",
+                        "import QRCode from 'qrcode'; await QRCode.toFile(process.argv[1], process.argv[2], {width:320});",
+                        str(qr), qr_code], cwd=Path(__file__).resolve().parents[1], check=True)
+        with page.expect_response(lambda r: r.url.endswith("/api/public/verify")) as response:
+            page.get_by_label("Gambar QR", exact=True).set_input_files(qr)
+        assert response.value.ok, response.value.text()
+        assert response.value.request.post_data_json["code"] == qr_code
+        expect(page.get_by_label("Teks pesan atau kode keaslian", exact=True)).to_have_value(qr_code)
     assert response.value.json()["data"]["result"] in ("asli", "match")
-    expect(page.get_by_label("Teks pesan atau kode keaslian", exact=True)).to_have_value(code.upper())
 
     go("/ops/jemput")
     with page.expect_response(lambda r: r.url.endswith("/api/ops/pickups/plan"), timeout=45000) as response:
