@@ -4,6 +4,11 @@
 
 Dibuat untuk **MAGMA API Hackathon 2026** oleh William, Samuel (ketua), dan Faris.
 
+**Tautan deployment**
+
+- [Frontend Vercel](https://gethok-tular.vercel.app/)
+- [Backend Railway](https://backend-production-c56cfe5a.up.railway.app/docs)
+
 **Coba langsung:** [demo HTTPS dengan data contoh](https://ayamedayoo.github.io/gethok-tular/). Untuk mencoba halaman petugas di demo lokal browser, pilih profil `admin`, `bpbd.sleman`, `desa.glagaharjo`, atau `posko.kepuharjo` dan isi sembarang teks pada kolom kata sandi. Backend memakai autentikasi akun sendiri.
 
 Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis lengkap ada di [docs/PRD.md](docs/PRD.md). Dokumentasi bergaya karya tulis (latar belakang, model, cara kerja seluruh fitur, efektivitas, kepatuhan) ada di [docs/DOKUMENTASI.md](docs/DOKUMENTASI.md) dan versi PDF-nya di [docs/DOKUMENTASI.pdf](docs/DOKUMENTASI.pdf).
