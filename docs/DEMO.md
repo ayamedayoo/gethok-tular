@@ -35,7 +35,13 @@ Sebelum merekam:
 | 3:50–4:20 | `/ops/absen` → `/ops/gladi` | Unduh Laporan Pelaksanaan Rekomendasi (tanpa nama warga). Sekilas Gladi: waktu 90% warga tiba dan pengungsian yang perlu cadangan | Label "Angka ini dihitung Gethok Tular…" dan "HASIL SIMULASI — perencanaan, bukan prediksi" |
 | 4:20–4:50 | `/ops/simulasi` | Penutup: semua open source, siklus pra–darurat–pasca tertutup. Matikan simulasi | Watermark hilang |
 
-Cadangan bila waktu tersisa: `/ops/kerusakan` (foto rumah → saran kategori draf → petugas memutuskan), `/ops/logistik`.
+Cadangan bila waktu tersisa:
+
+- `/ops/zona`: gambar zona manual di sepanjang Kali Gendol → draf dengan luas dan dusun tambahan → BPBD setujui.
+- `/ops/kerusakan`: foto rumah → saran kategori draf → petugas memutuskan.
+- `/belajar`: latihan rute dengan radius pura-pura, berlabel LATIHAN.
+- `/dampak`: waktu dari kabar terbit sampai warga tahu, per kanal.
+- `/ops/logistik`.
 
 ## Aturan video
 
@@ -54,6 +60,7 @@ Diperiksa 13 Des 2026. Mode contoh diperiksa manual di peramban; mode live oleh 
 | Cek lokasi | ✅ | ✅ |
 | Aktifkan simulasi, watermark | ✅ | ✅ |
 | Setujui zona → episode absen baru | ✅ | ✅ |
+| Gambar zona manual → draf → setujui | ✅ | |
 | Check-in posko → progres naik | ✅ | ✅ |
 | Tandai mengungsi mandiri → progres naik | | ✅ |
 | Unduh laporan tanpa nama/kode KK | | ✅ |
@@ -64,6 +71,8 @@ Diperiksa 13 Des 2026. Mode contoh diperiksa manual di peramban; mode live oleh 
 | Langganan: topik, QR, feed | ✅ | ✅ |
 | Gladi digital | ✅ | butuh graf OSM |
 | Laporan kerusakan: unggah, verifikasi | ✅ | |
+| Belajar siaga: kuis, tas siaga, latihan rute | ✅ | halaman terbuka |
+| Ukuran keberhasilan | ✅ | halaman terbuka |
 | Hentikan simulasi → data latihan tidak tersisa | | ✅ |
 | Tanpa luapan horizontal di 360 dan 1440 px | ✅ | ✅ |
 | Push ke HP via ntfy | | perlu server |
