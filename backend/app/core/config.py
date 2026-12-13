@@ -88,6 +88,14 @@ class Settings(BaseSettings):
     kanal_wa_number_display: str = ""
     kanal_sim_numbers: str = ""        # nomor uji tim (koma); hanya ini yang menerima kabar simulasi
 
+    # Modul sains (estimasi turunan, bukan informasi resmi PVMBG)
+    open_meteo_url: str = "https://api.open-meteo.com/v1/forecast"
+    lahar_osm_path: Path | None = None        # ekstrak OSM waterway=river|stream; kosong = pakai GLADI_OSM_PATH
+    lahar_threshold_hourly_mm: float = 9.0    # Syarifuddin (2018); asumsi, perlu kalibrasi BPBD/BPPTKG
+    lahar_threshold_2h_mm: float = 40.0
+    lahar_threshold_accum_mm: float = 100.0
+    sar_dir: Path = Path("./data/sar")
+
     # F23 Mata Kedua
     visual_dir: Path = Path("./data/frames")
     visual_cameras: str = ""  # id kamera dipisah koma, maks 3
