@@ -100,7 +100,7 @@ adegan("status", d, f"""
 {hp("st-hp2", "hp-tur.png", 1180, 103, 4.2, 3.8)}
 {hp("st-hp3", "hp-merapi.png", 1180, 103, 7.6, d - 7.6)}
     <div id="st-c1" class="chip clip" data-start="4.6" data-duration="3.2" style="left:1010px; top:820px;"><b>Tur 1 menit</b> memandu langkah demi langkah</div>
-    <div id="st-c2" class="chip clip" data-start="8" data-duration="{d - 8}" style="left:1030px; top:820px;">Laporan resmi <b>MAGMA Indonesia, PVMBG</b></div>
+    <div id="st-c2" class="chip clip" data-start="8" data-duration="{d - 8}" style="left:1030px; top:820px;">Rujukan format: <b>MAGMA Indonesia, PVMBG</b></div>
 """, "\n".join([
     masuk("#st-teks", 0.2),
     masuk("#st-level span", 1.6, "y: 24, opacity: 0", "y: 0, opacity: 1, stagger: 0.12", 0.5, "back.out(2)"),
@@ -264,11 +264,13 @@ total = mulai
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
       html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0b1a24; }}
       #root {{ width: 100%; height: 100%; font-family: 'Outfit', sans-serif; }}
+      .label-demo {{ position: absolute; z-index: 100; top: 42px; left: 52px; padding: 12px 20px; border-radius: 16px; background: #142c3d; color: #ffdf42; font: 700 25px Arial, sans-serif; }}
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="{total}" data-width="1920" data-height="1080">
 {chr(10).join(host)}
+      <div class="label-demo">DEMO · DATA CONTOH</div>
     </div>
     <script>
       const tl = gsap.timeline({{ paused: true }});
