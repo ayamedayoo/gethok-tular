@@ -2419,6 +2419,7 @@ tbody tr:hover {
   font-size: 11.5px;
   color: var(--color-batu);
   overflow-wrap: anywhere;
+  font-variant-ligatures: none;
 }
 .feed-links {
   margin-top: 18px;
@@ -2599,7 +2600,8 @@ tbody tr:hover {
 .gladi-times strong {
   display: block;
   margin-top: 6px;
-  font-size: 30px;
+  white-space: nowrap;
+  font-size: clamp(22px, 6.4vw, 30px);
   font-weight: 900;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -2767,3 +2769,23 @@ tbody tr:hover {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.report-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .road-card {
+    flex-wrap: wrap;
+  }
+  .report-actions {
+    flex-direction: row;
+    width: 100%;
+    padding-left: 55px;
+  }
+  .gladi-times > div {
+    padding: 12px 10px;
+  }
+}
+

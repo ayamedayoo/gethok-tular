@@ -235,7 +235,7 @@ function NodeReports() {
                       <p className="report-raw">{r.raw}</p>
                     </div>
                     {!r.handled_at && (
-                      <div className="flex flex-col gap-2">
+                      <div className="report-actions">
                         {link && (
                           <Link className="btn btn-sm" to={link.to}>
                             {link.label}
