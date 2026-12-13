@@ -9,6 +9,8 @@
 // Aturan keselamatan: pesan masuk HANYA ditampilkan + bunyi pendek. Relay pengeras suara aktif bila
 // perangkat desa menekan UMUMKAN, atau bila operator mengirim perintah bunyi (dikonfirmasi di dashboard).
 
+#include <atomic>
+#include <esp_timer.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <PubSubClient.h>
@@ -32,7 +34,9 @@ PubSubClient mqtt(net);
 String lastText = "Menunggu kabar...";
 String lastAlertId = "";
 bool lastAlertSimulated = true;
-unsigned long relayUntil = 0, lastTelemetry = 0;
+esp_timer_handle_t relayTimer = nullptr;
+std::atomic<bool> relayActive{false};
+unsigned long lastTelemetry = 0;
 int repPresses = 0; unsigned long repFirst = 0;
 
 String topic(const char* dir, const char* kind) {
@@ -48,32 +52,44 @@ void beepShort() {               // pola pendek: tiga ketukan
   for (int i = 0; i < 3; i++) { digitalWrite(PIN_BUZZER, HIGH); delay(120); digitalWrite(PIN_BUZZER, LOW); delay(120); }
 }
 
-void relayOn() { digitalWrite(PIN_RELAY, HIGH); relayUntil = millis() + RELAY_MS; }
+void relayOff(void*) {
+  digitalWrite(PIN_RELAY, LOW);
+  relayActive.store(false);
+}
 
-void publish(const char* kind, JsonDocument& doc) {
+void relayOn() {
+  if (!relayTimer || relayActive.exchange(true)) return;
+  digitalWrite(PIN_RELAY, HIGH);
+  // Penghentian pulsa tidak menunggu loop WiFi/MQTT atau tombol dilepas.
+  if (esp_timer_start_once(relayTimer, RELAY_MS * 1000ULL) != ESP_OK) relayOff(nullptr);
+}
+
+bool publish(const char* kind, JsonDocument& doc) {
   doc["node_id"] = NODE_ID;
   char buf[256]; size_t n = serializeJson(doc, buf);
-  mqtt.publish(topic("up", kind).c_str(), (const uint8_t*)buf, n, false);
+  return mqtt.publish(topic("up", kind).c_str(), (const uint8_t*)buf, n, false);
 }
 
 void onMessage(char* t, byte* payload, unsigned int len) {
   JsonDocument doc;
   if (deserializeJson(doc, payload, len)) return;
   String tp(t);
-  if (tp.endsWith("/down/alert")) {
+  if (tp == topic("down", "alert")) {
     String txt = doc["mesh_text"] | "";
     if (txt.indexOf("bukan kanal resmi") < 0) return;     // tolak pesan tanpa atribusi
     lastText = txt; lastAlertId = doc["alert_id"] | "";
     lastAlertSimulated = (doc["simulated"] | true) || txt.startsWith("[SIMULASI]");
     show(lastText); beepShort();
     JsonDocument ack; ack["alert_id"] = lastAlertId; publish("ack", ack);
-  } else if (tp.endsWith("/down/sound")) {
-    const char* nid = doc["node_id"] | "";
+  } else if (tp == topic("down", "sound")) {
+    JsonVariantConst destination = doc["node_id"];
+    const bool addressedHere = destination.is<JsonVariantConst>() &&
+        (destination.isNull() || destination == NODE_ID);
     const char* alertId = doc["alert_id"] | "";
     const char* pattern = doc["pattern"] | "";
     if (!lastAlertSimulated && !(doc["simulated"] | true) && lastAlertId.length()
         && lastAlertId == alertId && strcmp(pattern, "umumkan") == 0
-        && (doc["node_id"].isNull() || String(nid) == NODE_ID)) relayOn();
+        && addressedHere) relayOn();
   }
 }
 
@@ -83,9 +99,9 @@ void sendReport(int code) {
 #ifdef NODE_LAT
   d["lat"] = NODE_LAT; d["lng"] = NODE_LNG;
 #endif
-  publish("report", d);
+  const bool sent = publish("report", d);
   const char* lbl[] = {"", "Aman", "Butuh jemput", "Jalan putus"};
-  show(String("Laporan terkirim:\n") + lbl[code] + "\n\n" + lastText);
+  show(String(sent ? "Laporan dikirim:\n" : "Pengiriman gagal:\n") + lbl[code] + "\n\n" + lastText);
 }
 
 void connect() {
@@ -100,6 +116,11 @@ void connect() {
 
 void setup() {
   pinMode(PIN_BUZZER, OUTPUT); pinMode(PIN_RELAY, OUTPUT);
+  digitalWrite(PIN_RELAY, LOW);
+  esp_timer_create_args_t relayTimerArgs{};
+  relayTimerArgs.callback = relayOff;
+  relayTimerArgs.name = "kentongan-relay";
+  if (esp_timer_create(&relayTimerArgs, &relayTimer) != ESP_OK) relayTimer = nullptr;
   pinMode(PIN_BTN_ANN, INPUT_PULLUP); pinMode(PIN_BTN_REP, INPUT_PULLUP);
   Wire.begin(); oled.begin(SSD1306_SWITCHCAPVCC, 0x3C); show("Kentongan Mesh\nMAGMA-PVMBG\nbukan kanal resmi");
   net.setCACert(MQTT_CA_PEM);     // TLS wajib
@@ -111,7 +132,6 @@ void loop() {
   if (!mqtt.connected()) connect();
   mqtt.loop();
   unsigned long now = millis();
-  if (relayUntil && now > relayUntil) { digitalWrite(PIN_RELAY, LOW); relayUntil = 0; }
   if (digitalRead(PIN_BTN_ANN) == LOW) { delay(40); if (digitalRead(PIN_BTN_ANN) == LOW && lastAlertId.length() && !lastAlertSimulated) relayOn(); while (digitalRead(PIN_BTN_ANN) == LOW) delay(10); }
   if (digitalRead(PIN_BTN_REP) == LOW) {
     delay(40);
