@@ -12,9 +12,10 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.1",
-    "@tabler/icons-react": "^3.58.0",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@tanstack/react-query": "^5.108.7",
+    "@zxing/browser": "^0.2.1",
     "lucide-react": "^0.577.0",
     "maplibre-gl": "^5.24.1",
     "qrcode": "^1.5.4",
@@ -42,6 +43,6 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.75.0",
     "vite": "^7.3.8",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   }
 }

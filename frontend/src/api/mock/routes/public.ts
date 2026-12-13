@@ -1,12 +1,17 @@
 import type { Health, VolcanoDetail } from '../../types'
-import { VOLCANOES, recommendationFor } from '../volcanoes'
+import { MERAPI, VOLCANOES, recommendationFor } from '../data/volcanoes'
+import { DEMO_TIME, RECOMMENDATION } from '../data/evacuation'
 import { circle } from '../geo'
 import { fail, hoursAgo, ok, plain } from '../http'
 import type { MockRoute } from '../router'
 import { getState } from '../store'
 
 const ZONE_KM: Record<string, number> = { LWK: 5 }
-const ZONE_TIM: Record<string, string> = { MER: '2023-04-25Z', LWK: '2024-01-16Z', SMR: '2023-12-04Z' }
+const ZONE_TIM: Record<string, string> = {
+  MER: '2023-04-25Z',
+  LWK: '2024-01-16Z',
+  SMR: '2023-12-04Z',
+}
 const ZONE_TEXT: Record<string, string> = {
   LWK: 'Masyarakat di sekitar G. Lewotobi Laki-laki dan pengunjung/wisatawan tidak melakukan aktivitas apa pun dalam radius 5 km dari pusat erupsi G. Lewotobi Laki-laki.',
 }
@@ -14,10 +19,16 @@ const ZONE_TEXT: Record<string, string> = {
 function detail(code: string): VolcanoDetail | null {
   const v = VOLCANOES.find((x) => x.code === code)
   if (!v) return null
-  const rec = recommendationFor(v.code, v.name, v.level)
-  const issued = hoursAgo(v.code === 'MER' ? 5 : 11)
+  const baseline = recommendationFor(v.code, v.name, v.level)
+  const scenario = v.code === MERAPI.code && getState().simulation.enabled
+  const rec = scenario
+    ? { ...baseline, radius_km: 7, text: RECOMMENDATION }
+    : baseline
+  const issued = scenario
+    ? DEMO_TIME
+    : hoursAgo(v.code === MERAPI.code ? 5 : 11)
   // Contoh F06: zona resmi Lewotobi masih 5 km (TIM 2024) sementara VAR terbaru menyebut 6 km.
-  const zoneKm = ZONE_KM[v.code] ?? rec.radius_km
+  const zoneKm = ZONE_KM[v.code] ?? baseline.radius_km
   return {
     ...v,
     var_latest: {
@@ -53,7 +64,10 @@ function detail(code: string): VolcanoDetail | null {
       zoneKm > 0
         ? {
             NAMOBJ: v.name.toUpperCase(),
-            REKOM: zoneKm === rec.radius_km ? rec.text : ZONE_TEXT[v.code] ?? rec.text,
+            REKOM:
+              zoneKm === rec.radius_km
+                ? rec.text
+                : (ZONE_TEXT[v.code] ?? baseline.text),
             RADUM: zoneKm * 1000,
             TIM: ZONE_TIM[v.code] ?? '2024-01-16Z',
             THNREK: Number((ZONE_TIM[v.code] ?? '2024').slice(0, 4)),
@@ -61,7 +75,10 @@ function detail(code: string): VolcanoDetail | null {
           }
         : null,
     official_zone_geometry: zoneKm > 0 ? circle(v.lat, v.lng, zoneKm) : null,
-    zone_mismatch: zoneKm > 0 && zoneKm !== rec.radius_km ? { var_radius_km: rec.radius_km, zone_radius_km: zoneKm } : null,
+    zone_mismatch:
+      zoneKm > 0 && zoneKm !== rec.radius_km
+        ? { var_radius_km: rec.radius_km, zone_radius_km: zoneKm }
+        : null,
     magma_url: 'https://magma.esdm.go.id',
   }
 }
@@ -83,14 +100,23 @@ export const publicRoutes: MockRoute[] = [
   {
     method: 'GET',
     path: '/api/public/volcanoes',
-    handler: () => ok(VOLCANOES, { sourceUpdatedAt: hoursAgo(1) }),
+    handler: () =>
+      ok(VOLCANOES, {
+        sourceUpdatedAt: hoursAgo(1),
+        simulated: getState().simulation.enabled,
+      }),
   },
   {
     method: 'GET',
     path: '/api/public/volcanoes/:code',
     handler: ({ params }) => {
       const d = detail(params.code)
-      return d ? ok(d, { sourceUpdatedAt: d.var_latest?.issued_at ?? null }) : fail(404, 'not_found', 'Gunung tidak ditemukan.')
+      return d
+        ? ok(d, {
+            sourceUpdatedAt: d.var_latest?.issued_at ?? null,
+            simulated: getState().simulation.enabled,
+          })
+        : fail(404, 'not_found', 'Gunung tidak ditemukan.')
     },
   },
 ]

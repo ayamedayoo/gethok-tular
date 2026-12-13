@@ -1,5 +1,6 @@
 import { X, ZoomIn } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   namaBulan,
   previousMonth,
@@ -22,39 +23,96 @@ type Props = {
   /** Ada tile WMS yang gagal dimuat. */
   failed: boolean
   onClose: () => void
+  /** Di HP panel tampil sebagai lembar dari bawah layar. */
+  sheet: boolean
 }
 
-export function LayerPanel({ active, onToggle, month, currentMonth, onMonthFallback, zoom, failed, onClose }: Props) {
+export function LayerPanel({
+  active,
+  onToggle,
+  month,
+  currentMonth,
+  onMonthFallback,
+  zoom,
+  failed,
+  onClose,
+  sheet,
+}: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     headingRef.current?.focus()
+    const oldOverflow = document.body.style.overflow
+    if (sheet) document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.preventDefault()
-      onClose()
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab' || !sheet) return
+      const controls = [
+        ...(panelRef.current?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), a[href]',
+        ) ?? []),
+      ]
+      const first = controls[0],
+        last = controls.at(-1)
+      if (
+        e.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === headingRef.current)
+      ) {
+        e.preventDefault()
+        last?.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first?.focus()
+      }
     }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (sheet) document.body.style.overflow = oldOverflow
+    }
+  }, [onClose, sheet])
 
   const tooFar = zoom < WMS_MIN_ZOOM
-  const fellBack = month.year !== currentMonth.year || month.month !== currentMonth.month
+  const fellBack =
+    month.year !== currentMonth.year || month.month !== currentMonth.month
 
-  return (
+  const panel = (
     <div
+      ref={panelRef}
       role="dialog"
+      aria-modal={sheet || undefined}
       aria-labelledby="judul-lapisan"
-      className="absolute top-17 right-3 z-30 max-h-[calc(100%-80px)] w-[min(320px,calc(100%-24px))] overflow-y-auto rounded-panel bg-kertas p-4 shadow-apung sm:right-4"
+      className={
+        sheet
+          ? 'fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] overflow-y-auto rounded-t-[16px] bg-kertas px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-apung'
+          : 'absolute top-3 right-3 z-10 max-h-[calc(100%-24px)] w-[320px] overflow-y-auto rounded-panel bg-kertas p-4 shadow-apung'
+      }
     >
+      {sheet && (
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-3 h-1 w-10 rounded-full bg-garis-kuat"
+        />
+      )}
       <div className="flex items-start justify-between gap-3">
-        <h2 id="judul-lapisan" ref={headingRef} tabIndex={-1} className="text-[15px] font-bold outline-none">
+        <h2
+          id="judul-lapisan"
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-[15px] font-bold outline-none"
+        >
           Lapisan peta resmi
         </h2>
         <button
           type="button"
           onClick={onClose}
-          className="-mt-1 -mr-1 grid size-8 place-items-center rounded-kecil text-batu hover:bg-abu hover:text-basal"
+          className="-mt-1 -mr-1 grid size-11 place-items-center rounded-kecil text-batu hover:bg-abu hover:text-basal"
         >
           <X className="size-4" aria-hidden="true" />
           <span className="sr-only">Tutup panel lapisan</span>
@@ -64,13 +122,18 @@ export function LayerPanel({ active, onToggle, month, currentMonth, onMonthFallb
       {tooFar && (
         <p className="mt-2 flex items-start gap-2 rounded-kontrol bg-abu px-3 py-2 text-[13px] leading-snug text-batu">
           <ZoomIn className="mt-px size-4 shrink-0" aria-hidden="true" />
-          Lapisan tampil saat peta diperbesar sampai skala kabupaten. Pilih gunung atau perbesar peta.
+          Lapisan tampil saat peta diperbesar sampai skala kabupaten. Pilih
+          gunung atau perbesar peta.
         </p>
       )}
 
       {failed && (
-        <p role="status" className="mt-2 rounded-kontrol bg-basi-muda px-3 py-2 text-[13px] leading-snug text-basi">
-          Sebagian gambar lapisan belum bisa dimuat dari server PVMBG. Peta dasar dan zona tetap bisa dipakai.
+        <p
+          role="status"
+          className="mt-2 rounded-kontrol bg-basi-muda px-3 py-2 text-[13px] leading-snug text-basi"
+        >
+          Sebagian gambar lapisan belum bisa dimuat dari server PVMBG. Peta
+          dasar dan zona tetap bisa dipakai.
         </p>
       )}
 
@@ -81,7 +144,10 @@ export function LayerPanel({ active, onToggle, month, currentMonth, onMonthFallb
           const inputId = `lapisan-${def.id}`
           return (
             <li key={def.id} className="py-2.5">
-              <label htmlFor={inputId} className="flex cursor-pointer items-start gap-3">
+              <label
+                htmlFor={inputId}
+                className="flex min-h-11 cursor-pointer items-center gap-3"
+              >
                 <input
                   id={inputId}
                   type="checkbox"
@@ -105,7 +171,9 @@ export function LayerPanel({ active, onToggle, month, currentMonth, onMonthFallb
                   layer={layer}
                   title={def.title}
                   onError={
-                    def.id === 'prakiraan' && !fellBack ? () => onMonthFallback(previousMonth(currentMonth)) : undefined
+                    def.id === 'prakiraan' && !fellBack
+                      ? () => onMonthFallback(previousMonth(currentMonth))
+                      : undefined
                   }
                 />
               )}
@@ -115,16 +183,42 @@ export function LayerPanel({ active, onToggle, month, currentMonth, onMonthFallb
       </ul>
 
       <p className="mt-2 border-t border-garis pt-3 text-[12.5px] leading-snug text-batu">
-        Sumber lapisan: MAGMA Indonesia, PVMBG. Gambar peta dimuat dari server PVMBG hanya untuk area yang sedang dilihat.
+        Sumber lapisan: MAGMA Indonesia, PVMBG. Gambar peta dimuat dari server
+        PVMBG hanya untuk area yang sedang dilihat.
       </p>
     </div>
   )
 
+  if (!sheet) return panel
+  return createPortal(
+    <>
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-50 bg-basal/35"
+        onClick={onClose}
+      />
+      {panel}
+    </>,
+    document.body,
+  )
 }
 
-function Legend({ layer, title, onError }: { layer: string; title: string; onError?: () => void }) {
+function Legend({
+  layer,
+  title,
+  onError,
+}: {
+  layer: string
+  title: string
+  onError?: () => void
+}) {
   const [failed, setFailed] = useState(false)
-  if (failed) return <p className="mt-1.5 pl-[30px] text-[12.5px] text-batu">Legenda belum bisa dimuat.</p>
+  if (failed)
+    return (
+      <p className="mt-1.5 pl-[30px] text-[12.5px] text-batu">
+        Legenda belum bisa dimuat.
+      </p>
+    )
   return (
     <img
       src={wmsLegendUrl(layer)}

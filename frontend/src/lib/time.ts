@@ -1,9 +1,29 @@
 const TZ = 'Asia/Jakarta'
 
-const tanggal = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: TZ })
-const tanggalPendek = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: TZ })
-const hari = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })
-const jam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: TZ })
+const tanggal = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: TZ,
+})
+const tanggalPendek = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: TZ,
+})
+const hari = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: TZ,
+})
+const jam = new Intl.DateTimeFormat('id-ID', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: TZ,
+})
 
 function toDate(iso: string) {
   return new Date(iso)
@@ -11,12 +31,16 @@ function toDate(iso: string) {
 
 /** "19.40 WIB" */
 export function formatJam(iso: string) {
-  return `${jam.format(toDate(iso)).replace(':', '.')} WIB`
+  return iso && !Number.isNaN(Date.parse(iso))
+    ? `${jam.format(toDate(iso)).replace(':', '.')} WIB`
+    : 'Belum tersedia'
 }
 
 /** "12 Des 2026" */
 export function formatTanggal(iso: string) {
-  return tanggal.format(toDate(iso))
+  return iso && !Number.isNaN(Date.parse(iso))
+    ? tanggal.format(toDate(iso))
+    : 'Belum tersedia'
 }
 
 /** "Sabtu, 12 Desember 2026" */
@@ -26,8 +50,9 @@ export function formatHari(d: Date = new Date()) {
 
 /** "12 Des 2026, 19.40 WIB" */
 export function formatWaktu(iso: string) {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return formatTanggal(iso)
-  return `${formatTanggal(iso)}, ${formatJam(iso)}`
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso)
+    ? formatTanggal(iso)
+    : `${formatTanggal(iso)}, ${formatJam(iso)}`
 }
 
 /** "Hari ini 19.40 WIB", "Kemarin 07.15 WIB", atau "9 Des, 07.15 WIB". */
@@ -61,5 +86,7 @@ export function formatDurasi(detik: number) {
 
 /** Tanggal penetapan zona dari properti TIM, mis. "2024-01-16Z" menjadi "16 Jan 2024". */
 export function formatTanggalZona(tim: string) {
-  return /^\d{4}-\d{2}-\d{2}/.test(tim) ? formatTanggal(`${tim.slice(0, 10)}T00:00:00Z`) : tim
+  return /^\d{4}-\d{2}-\d{2}/.test(tim)
+    ? formatTanggal(`${tim.slice(0, 10)}T00:00:00Z`)
+    : tim
 }

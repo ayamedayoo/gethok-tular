@@ -30,16 +30,29 @@ export function MockBanner() {
     <div className="border-b border-dashed border-nila/35 bg-nila-muda text-[13px] text-nila-tua">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1.5">
         <p>
-          <strong className="font-semibold">Mode data contoh.</strong> Status, angka, dan teks di layar ini bukan data MAGMA.
+          <strong className="font-semibold">Data contoh</strong> · latihan
         </p>
-        <div className="ml-auto flex gap-3">
-          <button type="button" onClick={toggleStale} className="underline decoration-nila/40 underline-offset-2 hover:decoration-nila">
-            {stale ? 'Kembalikan data segar' : 'Uji data kedaluwarsa'}
-          </button>
-          <button type="button" onClick={reset} className="underline decoration-nila/40 underline-offset-2 hover:decoration-nila">
-            Atur ulang
-          </button>
-        </div>
+        <details className="relative ml-auto">
+          <summary className="flex min-h-11 cursor-pointer items-center py-1 text-xs">
+            Pengaturan latihan
+          </summary>
+          <div className="absolute right-0 top-full z-[70] grid min-w-44 gap-3 rounded-xl border border-garis bg-white p-4 shadow-apung">
+            <button
+              type="button"
+              onClick={toggleStale}
+              className="min-h-11 text-left text-xs"
+            >
+              {stale ? 'Kembalikan data segar' : 'Uji data kedaluwarsa'}
+            </button>
+            <button
+              type="button"
+              onClick={reset}
+              className="min-h-11 text-left text-xs"
+            >
+              Atur ulang
+            </button>
+          </div>
+        </details>
       </div>
     </div>
   )

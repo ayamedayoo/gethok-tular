@@ -1,27 +1,37 @@
-@import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/jetbrains-mono';
+@import './screens.css';
 
-/*
- * Token desain Gethok Tular. Penjelasan pilihan ada di frontend/DESIGN.md.
- * Warna level (I–IV) mengikuti konvensi MAGMA dan hanya dipakai untuk level.
- * Aksen nila tidak boleh dipakai untuk menandai bahaya.
- */
+/* Palet identitas navy dan abu vulkanik; warna level tetap mengikuti sumber. */
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-
-  --color-abu: #f3f6f5;
-  --color-abu-2: #e8eeed;
-  --color-garis: #d4e0df;
-  --color-garis-kuat: #a4b9b9;
-  --color-batu: #47616a;
-  --color-basal: #142f3a;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+  --color-navy: #0b1a24;
+  --color-navy-700: #24343f;
+  --color-navy-400: #8a96a3;
+  --color-navy-300: #a3adb7;
+  --color-navy-100: #e3e8ec;
+  --color-navy-50: #eef1f4;
+  --color-abu: #f7f6f2;
+  --color-abu-2: #efede7;
+  --color-garis: #e2dfd6;
+  --color-garis-kuat: #c9c5bc;
+  --color-batu: #6b6761;
+  --color-basal: #171614;
   --color-kertas: #ffffff;
-
-  --color-nila: #176157;
-  --color-nila-tua: #10483f;
-  --color-nila-muda: #e0f0eb;
-  --color-mint: #9cddc9;
-
+  --color-nila: #0b1a24;
+  --color-nila-tua: #0b1a24;
+  --color-nila-muda: #e3e8ec;
+  --color-teal: #0b7285;
+  --color-teal-tua: #0b5563;
+  --color-teal-muda: #ddf1f4;
+  --color-jati: #7a4524;
+  --color-jati-muda: #f4e9df;
+  --color-berubah: #7b3fc4;
+  --color-berubah-tua: #4f2390;
+  --color-berubah-muda: #efe7fa;
+  --color-level-0: #6b6761;
   --color-level-1: #2e7d32;
   --color-level-1-teks: #ffffff;
   --color-level-1-muda: #e3f0e4;
@@ -30,316 +40,282 @@
   --color-level-2-muda: #fbf1cf;
   --color-level-3: #ef7d1f;
   --color-level-3-teks: #2a1200;
-  --color-level-3-muda: #fce5d1;
+  --color-level-3-muda: #fde3cc;
   --color-level-4: #c62828;
   --color-level-4-teks: #ffffff;
   --color-level-4-muda: #f8dcdc;
-
   --color-sim: #b0103f;
   --color-sim-muda: #fbe3ea;
-
   --color-basi: #8a5a00;
   --color-basi-muda: #fff2d4;
-
-  --radius-kecil: 3px;
-  --radius-kontrol: 5px;
-  --radius-panel: 8px;
-
-  --shadow-apung: 0 2px 6px rgb(20 47 58 / 0.13);
+  --radius-kecil: 6px;
+  --radius-kontrol: 16px;
+  --radius-panel: 22px;
+  --shadow-apung: 0 18px 40px -24px rgb(11 26 36 / 0.45);
+  --ease-keluar: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    scroll-padding-top: 90px;
   }
-
   body {
-    background-color: var(--color-abu);
+    background: var(--color-abu);
     color: var(--color-basal);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-
   ::selection {
-    background-color: var(--color-nila-muda);
-    color: var(--color-basal);
+    background: var(--color-navy-100);
+    color: var(--color-navy);
   }
-
   :focus-visible {
-    outline: 2px solid var(--color-nila);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-teal);
+    outline-offset: 4px;
   }
-
   h1,
   h2,
   h3 {
     text-wrap: balance;
   }
-
   p {
     text-wrap: pretty;
   }
-
-  button:enabled {
+  button,
+  summary,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  summary {
     cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
-
 @utility teks-verbatim {
-  /* Teks resmi ditampilkan apa adanya: jaga baris baru dari sumber. */
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-/*
- * Penanda gunung di peta: papan level kecil di atas tiang, kaki tiang tepat di puncak.
- * Nama gunung muncul saat penanda disorot, difokus, atau dipilih.
- */
-@layer components {
-  .gt-map-controls {
-    position: absolute;
-    z-index: 20;
-    top: 0.75rem;
-    right: 0.75rem;
-    display: flex;
-    gap: 0.375rem;
+.gt-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1;
+}
+.gt-marker > svg {
+  filter: drop-shadow(0 1px 2px #0b1a24aa);
+}
+.gt-marker-papan {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: white;
+  color: var(--color-navy);
+  box-shadow: 0 2px 10px #0b1a2433;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.gt-marker-nama {
+  display: inline-block;
+}
+.gt-marker:hover,
+.gt-marker:focus-visible {
+  z-index: 200 !important;
+}
+.gt-marker:hover .gt-marker-papan,
+.gt-marker:focus-visible .gt-marker-papan,
+.gt-marker[aria-current='true'] .gt-marker-papan {
+  display: flex;
+}
+.gt-marker:focus-visible {
+  outline: none;
+}
+.gt-marker:focus-visible > svg {
+  filter: drop-shadow(0 0 3px var(--color-teal));
+}
+.op-marker {
+  background: white;
+  border: 2px solid var(--color-navy);
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+}
+.op-marker.shelter {
+  border-radius: 3px;
+  background: var(--color-navy);
+}
+.op-marker.warning {
+  border-color: var(--color-berubah);
+  background: var(--color-berubah);
+}
+.op-marker span {
+  position: absolute;
+  top: 14px;
+  left: -45px;
+  width: 100px;
+  font-size: 11.5px;
+  text-align: center;
+  background: #fffffff5;
+  border-radius: 6px;
+  padding: 3px;
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+.map-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #e2dfd6;
+}
+.map-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0 !important;
+}
+.map-basemap {
+  position: absolute;
+  top: 12px;
+  left: 64px;
+  display: flex;
+  z-index: 10;
+  border-radius: 16px;
+  padding: 4px;
+  background: white;
+  box-shadow: 0 2px 12px #0b1a241a;
+}
+.map-basemap button {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-batu);
+}
+.map-basemap button[aria-pressed='true'] {
+  background: var(--color-navy);
+  color: white;
+}
+.map-expand {
+  position: absolute;
+  top: 108px;
+  left: 10px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  background: white;
+  border-radius: 13px;
+  box-shadow: 0 2px 12px #0b1a241a;
+  color: var(--color-navy);
+}
+.map-vintage {
+  position: absolute;
+  top: 73px;
+  left: 66px;
+  z-index: 10;
+  padding: 3px 7px;
+  background: #fffffff0;
+  border-radius: 5px;
+  font-size: 11px;
+  color: #3d4245;
+}
+.map-notice {
+  position: absolute;
+  top: 110px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100% - 80px);
+  background: #fffffff5;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+}
+.maplibregl-ctrl-group {
+  border-radius: 14px !important;
+  box-shadow: 0 2px 12px #0b1a241a !important;
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button {
+  width: 44px !important;
+  height: 44px !important;
+}
+.maplibregl-ctrl-attrib {
+  max-width: min(100%, 730px);
+  font: 11px/1.4 var(--font-sans);
+}
+.maplibregl-ctrl-scale {
+  border-color: var(--color-batu) !important;
+  color: var(--color-basal);
+  font: 11px var(--font-sans);
+  background: #ffffffed;
+}
+.operation-map {
+  height: 530px;
+  border-radius: 22px;
+}
+.public-header {
+  background: var(--color-navy);
+  color: white;
+  border-color: var(--color-navy-700);
+}
+.public-nav a {
+  display: inline-flex;
+}
+.nav-option {
+  min-height: 44px;
+  align-items: center;
+}
+.public-header .public-login {
+  color: var(--color-navy-100);
+}
+.public-header .public-login:hover {
+  color: white;
+  background: #ffffff14;
+}
+.bottom-nav a {
+  min-height: 70px;
+}
+.public-footer {
+  font-size: 11.5px;
+}
+
+@media (max-width: 1023px) {
+  .operation-map {
+    height: 380px;
   }
-
-  .gt-map-button {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    border-radius: var(--radius-kontrol);
-    background: var(--color-kertas);
-    padding-inline: 0.625rem;
-    box-shadow: var(--shadow-apung);
-    color: var(--color-basal);
-    font-size: 0.75rem;
-    font-weight: 750;
-    cursor: pointer;
-  }
-
-  .gt-map-button:hover { background: var(--color-nila-muda); }
-
-  .gt-detail-map:has(.gt-map-expanded) { z-index: 50; }
-
-  .gt-evac-meter::after {
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--color-basal) calc(10% - 2px) 10%);
-    content: '';
-  }
-
-  .gt-dusun-marker {
-    width: 16px;
-    height: 16px;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    background: #4fb18a;
-    box-shadow: 0 0 0 2px #132c29;
-    cursor: pointer;
-  }
-
-  .gt-dusun-marker-new { background: #ffae58; }
-
-  .gt-dusun-marker:is(:hover, :focus-visible, [aria-pressed="true"]) {
-    z-index: 1;
-    box-shadow: 0 0 0 3px #132c29, 0 0 0 5px #fff9;
-  }
-
-  .gt-dusun-marker:is(:hover, :focus-visible, [aria-pressed="true"])::after {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
-    border-radius: 4px;
-    background: #132c29;
-    padding: 0.25rem 0.5rem;
-    color: #fff;
-    content: attr(data-label);
-    font-size: 11px;
-    font-weight: 750;
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
-
-  @media (min-width: 640px) {
-    .gt-map-controls { right: 1rem; }
-  }
-
-  .gt-marker {
-    display: block;
-    padding: 0 0 9px;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    line-height: 1;
-  }
-
-  .gt-marker-tiang {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 2px;
-    height: 10px;
-    background: var(--color-basal);
-    border-radius: 1px;
-  }
-
-  .gt-marker-tiang::after {
-    content: "";
-    position: absolute;
-    left: -1.5px;
-    bottom: -2.5px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--color-basal);
-    box-shadow: 0 0 0 1.5px var(--color-kertas);
-  }
-
-  /* Cincin tetap menandai Siaga dan Awas pada citra satelit. */
-  .gt-marker[data-level="3"] .gt-marker-tiang::before,
-  .gt-marker[data-level="4"] .gt-marker-tiang::before {
-    content: "";
-    position: absolute;
-    left: -5px;
-    bottom: -6px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 2px solid var(--color-level-3);
-  }
-
-  .gt-marker[data-level="4"] .gt-marker-tiang::before {
-    border-color: var(--color-level-4);
-  }
-
-  .gt-marker-papan {
-    display: inline-flex;
-    align-items: center;
-    height: 20px;
-    padding: 0 5px;
-    border-radius: 3px;
-    font-size: 11.5px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    box-shadow:
-      0 0 0 1.5px var(--color-kertas),
-      0 2px 4px -1px rgb(31 35 40 / 0.4);
-  }
-
-  .gt-marker[data-level="1"] .gt-marker-papan {
-    height: 17px;
-    font-size: 10.5px;
-  }
-
-  .gt-marker[data-level="1"] {
-    padding-bottom: 7px;
-  }
-
-  .gt-marker[data-level="1"] .gt-marker-tiang {
-    height: 8px;
-  }
-
-  .gt-marker[data-level="1"] .gt-marker-papan { background: var(--color-level-1); color: var(--color-level-1-teks); }
-  .gt-marker[data-level="0"] .gt-marker-papan { background: var(--color-batu); color: var(--color-kertas); }
-  .gt-marker[data-level="2"] .gt-marker-papan { background: var(--color-level-2); color: var(--color-level-2-teks); }
-  .gt-marker[data-level="3"] .gt-marker-papan { background: var(--color-level-3); color: var(--color-level-3-teks); }
-  .gt-marker[data-level="4"] .gt-marker-papan { background: var(--color-level-4); color: var(--color-level-4-teks); }
-
-  .gt-marker-nama {
-    display: inline-block;
-    max-width: 0;
-    overflow: hidden;
-    opacity: 0;
-    font-weight: 700;
-  }
-
-  .gt-marker:hover,
-  .gt-marker:focus-visible {
-    z-index: 200 !important;
-  }
-
-  .gt-marker:hover .gt-marker-nama,
-  .gt-marker:focus-visible .gt-marker-nama,
-  .gt-marker:is([data-level="3"], [data-level="4"]) .gt-marker-nama,
-  .gt-marker[aria-current="true"] .gt-marker-nama {
-    max-width: 14rem;
-    margin-left: 6px;
-    opacity: 1;
-  }
-
-  .gt-marker[aria-current="true"] {
-    padding-bottom: 12px;
-  }
-
-  .gt-marker[aria-current="true"] .gt-marker-papan {
-    height: 28px;
-    padding: 0 8px;
-    font-size: 15px;
-    box-shadow:
-      0 0 0 2px var(--color-kertas),
-      0 0 0 3.5px var(--color-basal),
-      0 6px 14px -4px rgb(31 35 40 / 0.45);
-  }
-
-  .gt-marker[aria-current="true"] .gt-marker-tiang {
-    height: 13px;
-  }
-
-  .gt-marker:focus-visible {
-    outline: none;
-  }
-
-  .gt-marker:focus-visible .gt-marker-papan {
-    box-shadow:
-      0 0 0 2px var(--color-kertas),
-      0 0 0 4px var(--color-nila);
-  }
-
-  /* Kontrol MapLibre mengikuti tema. */
-  .maplibregl-ctrl-group {
-    border-radius: var(--radius-kontrol) !important;
-    box-shadow: var(--shadow-apung) !important;
-  }
-
+}
+@media (max-width: 767px) {
   .maplibregl-ctrl-attrib {
-    font-family: var(--font-sans);
+    max-width: 100% !important;
     font-size: 11px;
   }
-
-  .maplibregl-ctrl-scale {
-    font-family: var(--font-sans);
-    border-color: var(--color-batu) !important;
-    color: var(--color-batu);
-  }
 }
-
-/* MapLibre ships unlayered control rules. Match their cascade layer. */
-.gt-map-frame .maplibregl-ctrl-top-right {
-  top: 3.5rem;
-  right: 0.125rem;
-}
-
-.gt-map-frame:has(.gt-layer-button) .maplibregl-ctrl-top-right { top: 6.75rem; }
-.gt-map-frame .maplibregl-ctrl-group button { width: 44px; height: 40px; }
-
-@media (min-width: 640px) {
-  .gt-map-frame .maplibregl-ctrl-top-right { right: 0.375rem; }
-}
-
-@media (max-width: 639px) {
-  .gt-map-frame:has(.maplibregl-compact-show) .maplibregl-ctrl-scale { visibility: hidden; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -348,5 +324,19 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .lift,
+  .btn,
+  .btn-secondary,
+  .text-action,
+  .nav-option,
+  .village-row,
+  .news-card,
+  .hazard-filters button,
+  .map-basemap button,
+  .map-expand,
+  .hazard-card,
+  .metric-card {
+    translate: none !important;
   }
 }

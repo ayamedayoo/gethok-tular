@@ -1,6 +1,7 @@
+import { useBackendEvents } from './api/events'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, type ReactNode } from 'react'
-import { createBrowserRouter, Outlet, ScrollRestoration, type RouteObject } from 'react-router'
+import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { useHealth } from './api/queries'
 import { AuthProvider } from './auth/AuthProvider'
@@ -16,12 +17,29 @@ const GunungPage = lazy(() => import('./pages/public/GunungPage'))
 const LokasiPage = lazy(() => import('./pages/public/LokasiPage'))
 const RutePage = lazy(() => import('./pages/public/RutePage'))
 const LanggananPage = lazy(() => import('./pages/public/LanggananPage'))
+const KabarListPage = lazy(() => import('./pages/public/KabarListPage'))
 const KabarPage = lazy(() => import('./pages/public/KabarPage'))
 const DashboardPage = lazy(() => import('./pages/ops/DashboardPage'))
 const AbsenPage = lazy(() => import('./pages/ops/AbsenPage'))
 const ZonaPage = lazy(() => import('./pages/ops/ZonaPage'))
 const PoskoPage = lazy(() => import('./pages/ops/PoskoPage'))
 const SimulasiPage = lazy(() => import('./pages/ops/SimulasiPage'))
+
+const VerifyPage = lazy(() =>
+  import('./pages/public/ExtraPages').then((m) => ({ default: m.VerifyPage })),
+)
+const FamilyPage = lazy(() =>
+  import('./pages/public/ExtraPages').then((m) => ({ default: m.FamilyPage })),
+)
+const KentonganPage = lazy(() =>
+  import('./pages/ops/ExtraPages').then((m) => ({ default: m.KentonganPage })),
+)
+const PickupPage = lazy(() =>
+  import('./pages/ops/ExtraPages').then((m) => ({ default: m.PickupPage })),
+)
+const LogisticsPage = lazy(() =>
+  import('./pages/ops/ExtraPages').then((m) => ({ default: m.LogisticsPage })),
+)
 
 function Page({ children }: { children: ReactNode }) {
   return (
@@ -40,21 +58,95 @@ function Page({ children }: { children: ReactNode }) {
 // Status simulasi dibaca dari /api/public/health di tingkat aplikasi, supaya watermark
 // ikut tampil di halaman tanpa layout seperti /masuk.
 function SimulationGuard() {
+  useBackendEvents()
   useHealth()
   return <SimulationWatermark />
 }
 
-const routes: RouteObject[] = [
+const router = createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
-      { index: true, element: <Page><GunungPage /></Page> },
-      { path: 'gunung/:code', element: <Page><GunungPage /></Page> },
-      { path: 'lokasi', element: <Page><LokasiPage /></Page> },
-      { path: 'rute', element: <Page><RutePage /></Page> },
-      { path: 'langganan', element: <Page><LanggananPage /></Page> },
-      { path: 'langganan/:regionId', element: <Page><LanggananPage /></Page> },
-      { path: 'kabar/:id', element: <Page><KabarPage /></Page> },
+      {
+        index: true,
+        element: (
+          <Page>
+            <GunungPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'gunung/:code',
+        element: (
+          <Page>
+            <GunungPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'cek',
+        element: (
+          <Page>
+            <VerifyPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'keluarga',
+        element: (
+          <Page>
+            <FamilyPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'lokasi',
+        element: (
+          <Page>
+            <LokasiPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'rute',
+        element: (
+          <Page>
+            <RutePage />
+          </Page>
+        ),
+      },
+      {
+        path: 'langganan',
+        element: (
+          <Page>
+            <LanggananPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'langganan/:regionId',
+        element: (
+          <Page>
+            <LanggananPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'kabar',
+        element: (
+          <Page>
+            <KabarListPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'kabar/:id',
+        element: (
+          <Page>
+            <KabarPage />
+          </Page>
+        ),
+      },
     ],
   },
   { path: 'masuk', element: <MasukPage /> },
@@ -66,20 +158,74 @@ const routes: RouteObject[] = [
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <Page><DashboardPage /></Page> },
-      { path: 'absen', element: <Page><AbsenPage /></Page> },
-      { path: 'zona', element: <Page><ZonaPage /></Page> },
-      { path: 'posko', element: <Page><PoskoPage /></Page> },
-      { path: 'simulasi', element: <Page><SimulasiPage /></Page> },
+      {
+        index: true,
+        element: (
+          <Page>
+            <DashboardPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'absen',
+        element: (
+          <Page>
+            <AbsenPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'zona',
+        element: (
+          <Page>
+            <ZonaPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'posko',
+        element: (
+          <Page>
+            <PoskoPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'kentongan',
+        element: (
+          <Page>
+            <KentonganPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'jemput',
+        element: (
+          <Page>
+            <PickupPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'logistik',
+        element: (
+          <Page>
+            <LogisticsPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'simulasi',
+        element: (
+          <Page>
+            <SimulasiPage />
+          </Page>
+        ),
+      },
     ],
   },
   { path: '*', element: <NotFoundPage /> },
-]
-
-const router = createBrowserRouter([{
-  element: <><Outlet /><ScrollRestoration /></>,
-  children: routes,
-}])
+])
 
 const queryClient = new QueryClient({
   defaultOptions: {

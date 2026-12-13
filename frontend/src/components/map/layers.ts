@@ -1,5 +1,9 @@
 import type { MultiPolygon, Polygon } from 'geojson'
-import type { GeoJSONSource, Map as MlMap, RasterSourceSpecification } from 'maplibre-gl'
+import type {
+  GeoJSONSource,
+  Map as MlMap,
+  RasterSourceSpecification,
+} from 'maplibre-gl'
 import { useEffect } from 'react'
 import {
   qualifiedLayer,
@@ -22,9 +26,13 @@ function firstLabelLayer(map: MlMap) {
 }
 
 /** Poligon Zona Rekomendasi resmi (dari backend) digambar dengan garis putus-putus warna level. */
-export function useZoneLayer(map: MlMap | null, geometry: Polygon | MultiPolygon | null, color: string) {
+export function useZoneLayer(
+  map: MlMap | null,
+  geometry: Polygon | MultiPolygon | null,
+  color: string,
+) {
   useEffect(() => {
-    if (!map?.getStyle() || !geometry) return
+    if (!map || !geometry) return
     const data = { type: 'Feature' as const, properties: {}, geometry }
     const existing = map.getSource(ZONE_SOURCE) as GeoJSONSource | undefined
     if (existing) {
@@ -32,13 +40,25 @@ export function useZoneLayer(map: MlMap | null, geometry: Polygon | MultiPolygon
     } else {
       map.addSource(ZONE_SOURCE, { type: 'geojson', data })
       const before = firstLabelLayer(map)
-      map.addLayer({ id: ZONE_FILL, type: 'fill', source: ZONE_SOURCE, paint: { 'fill-color': color, 'fill-opacity': 0.14 } }, before)
+      map.addLayer(
+        {
+          id: ZONE_FILL,
+          type: 'fill',
+          source: ZONE_SOURCE,
+          paint: { 'fill-color': color, 'fill-opacity': 0.14 },
+        },
+        before,
+      )
       map.addLayer(
         {
           id: ZONE_LINE,
           type: 'line',
           source: ZONE_SOURCE,
-          paint: { 'line-color': color, 'line-width': 2.5, 'line-dasharray': [2.2, 1.4] },
+          paint: {
+            'line-color': color,
+            'line-width': 2.5,
+            'line-dasharray': [2.2, 1.4],
+          },
         },
         before,
       )
@@ -61,14 +81,19 @@ const wmsId = (id: WmsLayerId) => `wms-${id}`
  * Lapisan WMS resmi PVMBG (F26). Tile hanya diminta saat layer aktif dan zoom 8–15;
  * tidak ada prefetch, dan browser menyimpan tile di cache-nya sendiri.
  */
-export function useWmsLayers(map: MlMap | null, active: WmsLayerId[], month: YearMonth) {
+export function useWmsLayers(
+  map: MlMap | null,
+  active: WmsLayerId[],
+  month: YearMonth,
+) {
   useEffect(() => {
-    if (!map?.getStyle()) return
+    if (!map || !navigator.onLine) return
     for (const def of WMS_LAYERS) {
       const id = wmsId(def.id)
       const on = active.includes(def.id)
       const url = wmsTileUrl(qualifiedLayer(def.id, month))
-      const src = map.getSource(id) as (RasterSourceSpecification & { tiles?: string[] }) | undefined
+      const src = map.getSource(id) as
+        (RasterSourceSpecification & { tiles?: string[] }) | undefined
       const stale = src && src.tiles?.[0] !== url
 
       if ((!on || stale) && map.getLayer(id)) map.removeLayer(id)
@@ -85,7 +110,14 @@ export function useWmsLayers(map: MlMap | null, active: WmsLayerId[], month: Yea
       })
       const before = map.getLayer(ZONE_FILL) ? ZONE_FILL : firstLabelLayer(map)
       map.addLayer(
-        { id, type: 'raster', source: id, minzoom: WMS_MIN_ZOOM, paint: { 'raster-opacity': 0.72, 'raster-fade-duration': 150 } },
+        {
+          id,
+          type: 'raster',
+          source: id,
+          minzoom: WMS_MIN_ZOOM,
+          maxzoom: WMS_MAX_ZOOM + 0.01,
+          paint: { 'raster-opacity': 0.72, 'raster-fade-duration': 150 },
+        },
         before,
       )
     }
