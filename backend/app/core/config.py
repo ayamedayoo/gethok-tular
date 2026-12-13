@@ -95,6 +95,10 @@ class Settings(BaseSettings):
     lahar_threshold_2h_mm: float = 40.0
     lahar_threshold_accum_mm: float = 100.0
     sar_dir: Path = Path("./data/sar")
+    paparan_osm_path: Path | None = None      # ekstrak OSM building=*; kosong = pakai GLADI_OSM_PATH
+    paparan_ukuran_rumah_tangga: float = 3.5  # asumsi perencanaan, bukan angka resmi BPS
+    dp_epsilon_rilis: float = 1.0             # privasi diferensial statistik pengungsian publik
+    dp_anggaran_harian: float = 4.0
 
     # F23 Mata Kedua
     visual_dir: Path = Path("./data/frames")
