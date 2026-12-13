@@ -85,3 +85,22 @@ def test_jatah_tile_tidak_menghabiskan_kuota_data(fake_kv):
     with pytest.raises(MagmaUnavailable):
         c.get_image(WMS, _getmap(bbox="999,0,1000,1"))
     assert n["x"] == client_mod.PETA_PER_MENIT
+
+
+def test_rute_ga_rek_segar_satu_jam_dan_basi_tidak_disimpan(api, monkeypatch):
+    dipakai = {}
+
+    class Palsu:
+        def get_image(self, path, params, ttl_s):
+            dipakai["ttl"] = ttl_s
+            return PNG, "image/png", dipakai.get("basi", False)
+
+    monkeypatch.setattr("app.api.public.get_client", lambda: Palsu())
+    r = api.get("/api/public/peta/wms", params=_getmap())
+    assert dipakai["ttl"] == 3600 and r.headers["x-data-basi"] == "0"
+    assert r.headers["cache-control"] == "public, max-age=3600"
+    api.get("/api/public/peta/wms", params=_getmap(layer="pmbgi:KRB_GA_2023_KSP"))
+    assert dipakai["ttl"] == 86400
+    dipakai["basi"] = True
+    r = api.get("/api/public/peta/wms", params=_getmap())
+    assert r.headers["x-data-basi"] == "1" and r.headers["cache-control"] == "no-store"
