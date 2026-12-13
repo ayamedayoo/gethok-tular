@@ -1,11 +1,15 @@
 import type { Map as MlMap } from 'maplibre-gl'
 import { Layers } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useData } from '../../../api/operations'
 import type {
+  AlertSummary,
   Attribution,
   VolcanoDetail,
   VolcanoSummary,
 } from '../../../api/types'
+import { useHazardEventMarkers } from '../../../components/map/hazardMarkers'
 import { useZoneLayer, useWmsLayers } from '../../../components/map/layers'
 import { ZONE_COLOR } from '../../../components/map/colors'
 import { INDONESIA } from '../../../components/map/bounds'
@@ -32,6 +36,8 @@ type Props = {
   compact: boolean
   className?: string
 }
+
+const EMPTY: AlertSummary[] = []
 
 const nationalPadding = (compact: boolean) =>
   compact
@@ -80,6 +86,10 @@ export function VolcanoMap({
   const selected = volcanoes.find((v) => v.code === selectedCode) ?? null
 
   useVolcanoMarkers(map, volcanoes, selectedCode, onSelect)
+  // Gempa/tsunami dan gerakan tanah ikut tampil di peta beranda (kabar yang punya koordinat).
+  const navigate = useNavigate()
+  const alerts = useData<AlertSummary[]>('/api/public/alerts?limit=50', true, 30000)
+  useHazardEventMarkers(map, alerts.data?.data ?? EMPTY, (id) => navigate(`/kabar/${id}`))
   useZoneLayer(map, geometry, ZONE_COLOR)
   useWmsLayers(map, active, month)
 

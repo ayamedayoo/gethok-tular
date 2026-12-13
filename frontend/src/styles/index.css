@@ -390,3 +390,50 @@
   white-space: nowrap;
   box-shadow: 0 0 0 2px white;
 }
+.gt-event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  z-index: 5;
+}
+.gt-event-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid white;
+  color: white;
+  background: var(--color-teal);
+  box-shadow: 0 1px 4px #0b1a24aa;
+}
+.gt-event.kind-GM .gt-event-dot {
+  background: var(--color-batu);
+}
+.gt-event-dot svg {
+  width: 15px;
+  height: 15px;
+}
+.gt-event .gt-marker-papan {
+  position: absolute;
+  top: 100%;
+  white-space: nowrap;
+}
+.gt-event:hover,
+.gt-event:focus-visible {
+  z-index: 200 !important;
+  outline: none;
+}
+.gt-event:hover .gt-marker-papan,
+.gt-event:focus-visible .gt-marker-papan {
+  display: flex;
+}
+.gt-event:focus-visible .gt-event-dot {
+  box-shadow: 0 0 0 3px var(--color-teal-muda, #ddf1f4);
+}
