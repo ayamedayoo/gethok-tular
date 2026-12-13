@@ -351,6 +351,20 @@ class DamageReport(Base):
     verified_category: Mapped[str | None] = mapped_column(Text, nullable=True)
     verified_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
+    # 0004 (F24): skor saran OpenCLIP, cakupan wilayah, pelapor, waktu verifikasi, isolasi latihan
+    scores: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    region_id: Mapped[str | None] = mapped_column(Text, ForeignKey("regions.id"), nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reported_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    verified_at: Mapped[datetime | None] = mapped_column(TS, nullable=True)
+    simulation_run: Mapped[str] = mapped_column(String(64), default="", server_default="")
+    __table_args__ = (
+        CheckConstraint("suggested_category is null or suggested_category in ('ringan','sedang','berat')",
+                        name="ck_damage_suggested"),
+        CheckConstraint("verified_category is null or verified_category in ('ringan','sedang','berat')",
+                        name="ck_damage_verified"),
+        Index("ix_damage_reports_run_created", "simulation_run", "created_at"),
+    )
 
 
 # ---------- F23 Mata Kedua ----------

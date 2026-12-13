@@ -61,6 +61,10 @@ lalu `docker compose ... restart valhalla`. Backend memakai `VALHALLA_URL=http:/
 `/api/public/route` membalas 503 dengan pesan "ikuti arahan petugas". Rencana jemput memakai estimasi garis lurus
 dan menandai `matrix_source: estimasi_garis_lurus`.
 
+Gladi Digital (F22) memakai ekstrak OSM yang sama. Isi `GLADI_OSM_PATH=/srv/valhalla/merapi.osm.pbf` di `.env`
+(folder `infra/valhalla` sudah terpasang ke backend). Permintaan gladi pertama membangun graf jalan (±30 detik untuk
+Merapi) dan menyimpannya sebagai `merapi.gladi.pkl`. Permintaan berikutnya selesai dalam beberapa detik.
+
 ## Catatan
 
 - `secrets/` dan `.env` di-gitignore. Kunci Ed25519, Fernet, kredensial MAGMA hanya ada di server.

@@ -29,9 +29,18 @@ dependencies = [
   "pillow==13.0.0",
   "ortools==9.15.6755",
   "paho-mqtt==2.2.0",
+  "mesa==3.5.4",
+  "networkx==3.7",
+  "osmium==4.4.0",
+  "scipy==1.18.1",
+  "python-multipart==0.0.34",
 ]
 
 [project.optional-dependencies]
+# F24: saran kategori kerusakan. Berat (PyTorch); pasang CPU-only: pip install torch --index-url https://download.pytorch.org/whl/cpu
+clip = [
+  "open_clip_torch>=3.2",
+]
 dev = [
   "pytest==9.2.0",
   "fakeredis==2.41.0",

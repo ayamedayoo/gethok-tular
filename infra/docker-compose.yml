@@ -34,11 +34,14 @@ services:
       VALKEY_URL: redis://valkey:6379/0
       ED25519_PRIVATE_KEY_PATH: /app/secrets/ed25519.key
       VISUAL_DIR: /app/data/frames
+      DAMAGE_DIR: /app/data/damage
       NTFY_BASE_URL: http://ntfy:80
       SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
     volumes:
       - ../secrets:/app/secrets:ro
       - frames:/app/data/frames
+      - damage:/app/data/damage
+      - ./valhalla:/srv/valhalla        # F22 Gladi: ekstrak OSM yang sama dengan Valhalla (+ cache graf)
     depends_on:
       db: {condition: service_healthy}
       valkey: {condition: service_started}
@@ -109,3 +112,4 @@ volumes:
   ntfycache:
   caddydata:
   frames:
+  damage:

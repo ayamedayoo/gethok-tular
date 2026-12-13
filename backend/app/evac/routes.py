@@ -6,10 +6,11 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from geoalchemy2.shape import from_shape, to_shape
 from pydantic import BaseModel, Field
 from shapely.geometry import Point
@@ -535,3 +536,104 @@ def family_search(request: Request, name: str = Query(..., min_length=3, max_len
                   region_id: str | None = Query(None, max_length=10, pattern=r"^\d+$"), db: Session = Depends(get_db)):
     """Hanya keluarga yang setuju dicari saat check-in. Tidak mengembalikan nama, hanya lokasi pengungsian."""
     return envelope(shelters.family_search(db, name, region_id), None, sim.is_enabled(db))
+
+
+# ======================= F22 Gladi Digital + F25 kalibrasi =======================
+class GladiBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    volcano_code: str = Field("MER", min_length=2, max_length=8, pattern=r"^[A-Z]+$")
+    mode: Literal["foot", "car"] = "foot"
+    reaction_median_min: float | None = Field(None, ge=0, le=240)
+    seed: int = Field(7, ge=0, le=1_000_000)
+
+
+@ops_router.post("/gladi")
+@limiter.limit("6/minute")
+def ops_gladi(request: Request, body: GladiBody | None = None,
+              user: Principal = Depends(require_roles("bpbd", "admin")), db: Session = Depends(get_db)):
+    """Simulasi evakuasi berbasis agen untuk perencanaan. Tidak mengubah data apa pun."""
+    from app.evac import gladi
+    b = body or GladiBody()
+    try:
+        res = gladi.run(db, b.volcano_code, b.mode,
+                        b.reaction_median_min * 60 if b.reaction_median_min is not None else None, b.seed)
+    except gladi.GraphUnavailable as exc:
+        return JSONResponse(error("gladi_unavailable", str(exc)), status_code=503)
+    except ValueError as exc:
+        return JSONResponse(error("gladi_invalid", str(exc)), status_code=422)
+    return envelope(res, attribution(datetime.now(timezone.utc), None, stale_after_s=10 ** 9), res["simulated"])
+
+
+@ops_router.get("/gladi/calibration")
+def ops_gladi_calibration(volcano_code: str = Query("MER", pattern=r"^[A-Z]{2,8}$"),
+                          mode: Literal["foot", "car"] = "foot",
+                          user: Principal = Depends(require_roles("bpbd", "admin")), db: Session = Depends(get_db)):
+    from app.evac import gladi
+    return envelope(gladi.calibrate(db, volcano_code, mode), None, sim.is_enabled(db))
+
+
+# ======================= F24 Laporan kerusakan =======================
+@ops_router.post("/damage", status_code=201)
+@limiter.limit("10/minute")
+async def ops_damage_create(request: Request, photo: UploadFile = File(...),
+                            lat: float = Form(..., ge=-11, le=6), lng: float = Form(..., ge=95, le=141),
+                            region_id: str = Form(..., max_length=10, pattern=r"^\d+$"),
+                            note: str | None = Form(None, max_length=500),
+                            user: Principal = Depends(require_roles("desa", "posko", "bpbd", "admin")),
+                            db: Session = Depends(get_db)):
+    """Foto + lokasi kerusakan. Saran kategori OpenCLIP hanya draf; petugas memverifikasi."""
+    from app.evac import damage
+    from app.evac.context import run_key
+    ensure_region(user, region_id)
+    data = await photo.read(damage.MAX_BYTES + 1)
+    try:
+        r = damage.create(db, data, lat, lng, region_id, note, user.id, run_key(db), get_settings().damage_dir)
+    except damage.DamageError as exc:
+        return JSONResponse(error(exc.code, exc.message), status_code=exc.status)
+    return envelope(damage.report_dict(r), None, bool(r.simulation_run))
+
+
+@ops_router.get("/damage")
+def ops_damage_list(status: Literal["draf", "terverifikasi"] | None = None,
+                    user: Principal = Depends(require_roles("desa", "posko", "bpbd", "admin")),
+                    db: Session = Depends(get_db)):
+    from app.evac import damage
+    from app.evac.context import run_key
+    run = run_key(db)
+    return envelope(damage.list_reports(db, user.can_access_region, run, status), None, bool(run))
+
+
+def _damage_or_404(db: Session, report_id: uuid.UUID, user: Principal):
+    from app.core.models import DamageReport
+    r = db.get(DamageReport, report_id)
+    if not r:
+        raise HTTPException(404, "Laporan kerusakan tidak ditemukan.")
+    if r.region_id:
+        ensure_region(user, r.region_id)
+    return r
+
+
+@ops_router.get("/damage/{report_id}/photo")
+def ops_damage_photo(report_id: uuid.UUID, user: Principal = Depends(require_roles("desa", "posko", "bpbd", "admin")),
+                     db: Session = Depends(get_db)):
+    r = _damage_or_404(db, report_id, user)
+    path = Path(r.photo_path).resolve()
+    if not path.is_file() or get_settings().damage_dir.resolve() not in path.parents:
+        raise HTTPException(404, "Foto tidak tersedia.")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+class DamageVerifyBody(BaseModel):
+    model_config = {"extra": "forbid"}
+    category: Literal["ringan", "sedang", "berat"]
+    confirm: bool = False
+
+
+@ops_router.post("/damage/{report_id}/verify")
+def ops_damage_verify(report_id: uuid.UUID, body: DamageVerifyBody,
+                      user: Principal = Depends(require_roles("desa", "bpbd", "admin")), db: Session = Depends(get_db)):
+    from app.evac import damage
+    if body.confirm is not True:
+        raise HTTPException(422, "Konfirmasi diperlukan.")
+    r = damage.verify(db, _damage_or_404(db, report_id, user), body.category, user.id)
+    return envelope(damage.report_dict(r), None, bool(r.simulation_run))

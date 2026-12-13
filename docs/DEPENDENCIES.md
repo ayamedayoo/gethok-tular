@@ -33,6 +33,15 @@ Dikunci di `backend/pyproject.toml`. Lisensi dibaca dari metadata paket (12 Des 
 | OR-Tools (jemput prioritas F09) | 9.15 | https://github.com/google/or-tools | Apache-2.0 |
 | ↳ protobuf, absl-py, immutabledict, pandas (ikut OR-Tools) | – | – | BSD-3 · Apache-2.0 · MIT · BSD-3 |
 | paho-mqtt (Kentongan Mesh F13) | 2.2.0 | https://github.com/eclipse-paho/paho.mqtt.python | EPL-2.0 / EDL-1.0 (BSD-3) |
+| Mesa (Gladi Digital F22) | 3.5.4 | https://github.com/projectmesa/mesa | Apache-2.0 |
+| NetworkX (graf jalan F22) | 3.7 | https://github.com/networkx/networkx | BSD-3-Clause |
+| pyosmium (baca ekstrak OSM F22) | 4.4.0 | https://github.com/osmcode/pyosmium | BSD-2-Clause |
+| SciPy (indeks spasial F22) | 1.18.1 | https://github.com/scipy/scipy | BSD-3-Clause |
+| ↳ pandas, tqdm (ikut Mesa) | – | – | BSD-3 · MPL-2.0/MIT |
+| python-multipart (unggah foto F24) | 0.0.34 | https://github.com/Kludex/python-multipart | Apache-2.0 |
+| open_clip_torch (opsional, extra `clip`, F24) | 3.x | https://github.com/mlfoundations/open_clip | MIT |
+| ↳ bobot `ViT-B-32` / `laion2b_s34b_b79k` | – | https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K | MIT |
+| ↳ PyTorch CPU (opsional) | 2.x | https://github.com/pytorch/pytorch | BSD-3-Clause |
 
 Alat pengembangan & uji (tidak ikut runtime): pytest 9.2.0 (MIT), fakeredis 2.41.0 (BSD-3), respx 0.23.1 (BSD-3),
 ruff 0.17.7 (MIT), pip-audit 2.7.3 (Apache-2.0). Skema `CAP-v1.2.xsd` (OASIS) disimpan di `backend/tests/data` hanya
