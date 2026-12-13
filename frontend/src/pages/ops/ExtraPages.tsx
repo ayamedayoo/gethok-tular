@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { useData, usePost, usePostTo } from '../../api/operations'
 import {
+  DataSource,
   DataState,
   Metric,
   Notice,
@@ -136,6 +137,9 @@ export function KentonganPage() {
               </option>)}
             </select>
             {preview.data && <p className="teks-verbatim mt-3 text-sm">{preview.data.data.text}</p>}
+            {alerts.data && (
+              <DataSource attribution={alerts.data.attribution} simulated={alerts.data.simulated} />
+            )}
             {preview.error && <Notice>{preview.error.message}</Notice>}
             <button
               className="btn mt-5 w-full"

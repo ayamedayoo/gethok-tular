@@ -178,6 +178,10 @@ export default function OpsLayout() {
               </p>
             </div>
           )}
+          <footer className="ops-legal">
+            Sumber kabar bencana: MAGMA Indonesia, PVMBG. Data warga dan pengungsian dikelola BPBD dan
+            desa; pada versi lomba ini seluruhnya sintetis. Gethok Tular bukan kanal peringatan resmi PVMBG.
+          </footer>
         </main>
       </div>
     </div>

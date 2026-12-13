@@ -3287,3 +3287,14 @@ tbody tr:hover {
     margin-bottom: 8px;
   }
 }
+.ops-legal {
+  padding: 0 28px 28px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--color-batu);
+}
+@media (max-width: 640px) {
+  .ops-legal {
+    padding: 0 16px 24px;
+  }
+}
