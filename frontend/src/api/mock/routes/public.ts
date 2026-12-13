@@ -1,5 +1,5 @@
 import type { Health, VolcanoDetail } from '../../types'
-import { MERAPI, VOLCANOES, recommendationFor } from '../data/volcanoes'
+import { VOLCANOES, recommendationFor } from '../volcanoes'
 import { circle } from '../geo'
 import { fail, hoursAgo, ok, plain } from '../http'
 import type { MockRoute } from '../router'
@@ -15,7 +15,7 @@ function detail(code: string): VolcanoDetail | null {
   const v = VOLCANOES.find((x) => x.code === code)
   if (!v) return null
   const rec = recommendationFor(v.code, v.name, v.level)
-  const issued = hoursAgo(v.code === MERAPI.code ? 5 : 11)
+  const issued = hoursAgo(v.code === 'MER' ? 5 : 11)
   // Contoh F06: zona resmi Lewotobi masih 5 km (TIM 2024) sementara VAR terbaru menyebut 6 km.
   const zoneKm = ZONE_KM[v.code] ?? rec.radius_km
   return {
