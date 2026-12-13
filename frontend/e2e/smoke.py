@@ -90,7 +90,10 @@ with sync_playwright() as p:
     page.get_by_text("Check-in tersimpan. Progres Absen evakuasi diperbarui.", exact=True).wait_for()
     go("/ops/absen")
     expect(page.get_by_text(f"{safe + 1} / {total} KK aman", exact=True).first).to_be_visible()
-    page.get_by_role("button", name=homes[1]["dusun"], exact=False).first.click()
+    dusun = homes[1]["dusun"]
+    # Penanda peta juga memakai nama dusun. Tombol daftar mempunyai status aria-pressed.
+    page.get_by_role("button", pressed=False).filter(has=page.get_by_text(dusun, exact=True)).click()
+    expect(page.get_by_role("heading", name=f"Keluarga belum aman · {dusun}", exact=True)).to_be_visible()
     page.get_by_role("button", name="Tandai mengungsi mandiri", exact=True).first.click()
     expect(page.get_by_text(f"{safe + 2} / {total} KK aman", exact=True).first).to_be_visible()
     with page.expect_download() as download:
