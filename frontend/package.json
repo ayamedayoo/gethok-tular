@@ -12,7 +12,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@tabler/icons-react": "^3.58.0",
     "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^0.577.0",
     "maplibre-gl": "^5.24.1",

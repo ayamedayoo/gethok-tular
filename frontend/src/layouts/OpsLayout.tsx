@@ -37,11 +37,11 @@ export default function OpsLayout() {
     <div className="flex min-h-dvh flex-col">
       <MockBanner />
       <div className="flex flex-1 flex-col lg:flex-row">
-        <aside className="border-b border-garis bg-abu-2 lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
-          <div className="flex items-center justify-between px-4 py-3 lg:py-4">
+        <aside className="border-b border-garis bg-kertas lg:w-56 lg:shrink-0 lg:border-r lg:border-b-0">
+          <div className="flex items-center justify-between px-4 py-3 lg:border-b lg:border-garis lg:py-5">
             <Brand to="/ops" />
           </div>
-          <nav aria-label="Navigasi petugas" className="overflow-x-auto px-2 pb-2 lg:px-3">
+          <nav aria-label="Navigasi petugas" className="overflow-x-auto px-2 pb-2 lg:px-3 lg:py-4">
             <ul className="flex gap-1 lg:flex-col">
               {items.map(({ to, label, icon: Icon, end }) => (
                 <li key={to}>
@@ -49,8 +49,8 @@ export default function OpsLayout() {
                     to={to}
                     end={end}
                     className={({ isActive }) =>
-                      `flex items-center gap-2.5 whitespace-nowrap rounded-kontrol px-3 py-2 text-[15px] transition-colors duration-150 ${
-                        isActive ? 'bg-kertas font-semibold text-nila-tua shadow-[0_1px_2px_rgb(31_35_40/0.08)]' : 'text-batu hover:bg-kertas/60 hover:text-basal'
+                      `flex min-h-10 items-center gap-2.5 rounded-kontrol border-l-2 px-2.5 text-sm whitespace-nowrap ${
+                        isActive ? 'border-nila bg-nila-muda font-semibold text-nila-tua' : 'border-transparent text-batu hover:bg-abu hover:text-basal'
                       }`
                     }
                   >
