@@ -41,7 +41,8 @@ jobs:
       - name: gitleaks (seluruh riwayat)
         run: |
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 \
-            detect --source /repo --config /repo/.gitleaks.toml --redact -v
+            detect --source /repo --config /repo/.gitleaks.toml \
+              --gitleaks-ignore-path /repo/.gitleaksignore --redact -v
 
   frontend:
     runs-on: ubuntu-latest
