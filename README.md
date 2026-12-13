@@ -110,10 +110,11 @@ atau [panduan satu origin lewat Caddy](infra/README.md#deploy-staging-satu-origi
 [Paket adopsi untuk BPBD](docs/ADOPSI_BPBD.md).
 
 ### Akun demo
-Kata sandi akun backend demo mengikuti `SEED_DEMO_PASSWORD` di `backend/.env`.
+Kata sandi akun backend demo mengikuti `SEED_DEMO_PASSWORD` di `backend/.env`. Akun `juri` untuk dewan juri memakai `SEED_JURI_PASSWORD` (bila kosong, ikut `SEED_DEMO_PASSWORD`).
 
 | Akun | Peran | Bisa apa |
 |---|---|---|
+| `juri` | admin | Akun dewan juri: semua fitur dan semua wilayah |
 | `admin` | admin | Kuota API, Mode Simulasi, semua fitur |
 | `bpbd.sleman`, `bpbd.magelang` | bpbd | Dashboard, setujui zona & jalan putus, pengungsian, logistik, laporan evaluasi |
 | `desa.cangkringan` | desa | Warga rentan & jemput, umumkan ke kentongan, naskah pengumuman |

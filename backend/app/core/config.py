@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     fernet_key: str = ""
     ed25519_private_key_path: Path = Path("./secrets/ed25519.key")
     seed_demo_password: str = ""
+    seed_juri_password: str = ""
     simulation_enabled: bool = False
     scheduler_enabled: bool = False
 
