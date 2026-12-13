@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #202835; }
+      #root { width: 100%; height: 100%; font-family: 'Outfit', sans-serif; }
+      .label-demo { position: absolute; z-index: 100; top: 36px; right: 52px; padding: 12px 20px; border-radius: 16px; background: #202835; border: 2px solid #e64e1e; color: #fff; font: 700 25px 'Outfit', sans-serif; letter-spacing: 0.04em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="329.0" data-width="1920" data-height="1080">
+      <div id="pembuka" data-composition-id="pembuka" data-composition-src="compositions/pembuka.html" data-start="0.0" data-duration="16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="celah" data-composition-id="celah" data-composition-src="compositions/celah.html" data-start="16.0" data-duration="17" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="arsitektur" data-composition-id="arsitektur" data-composition-src="compositions/arsitektur.html" data-start="33.0" data-duration="27" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="status" data-composition-id="status" data-composition-src="compositions/status.html" data-start="60.0" data-duration="21" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="kabar" data-composition-id="kabar" data-composition-src="compositions/kabar.html" data-start="81.0" data-duration="18" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="lokasirute" data-composition-id="lokasirute" data-composition-src="compositions/lokasirute.html" data-start="99.0" data-duration="18" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="smswa" data-composition-id="smswa" data-composition-src="compositions/smswa.html" data-start="117.0" data-duration="23" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="kentongan" data-composition-id="kentongan" data-composition-src="compositions/kentongan.html" data-start="140.0" data-duration="27" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="masjid" data-composition-id="masjid" data-composition-src="compositions/masjid.html" data-start="167.0" data-duration="22" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="videotron" data-composition-id="videotron" data-composition-src="compositions/videotron.html" data-start="189.0" data-duration="15" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="darurat" data-composition-id="darurat" data-composition-src="compositions/darurat.html" data-start="204.0" data-duration="18" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="petugas" data-composition-id="petugas" data-composition-src="compositions/petugas.html" data-start="222.0" data-duration="18" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="evakuasi" data-composition-id="evakuasi" data-composition-src="compositions/evakuasi.html" data-start="240.0" data-duration="30" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="sains" data-composition-id="sains" data-composition-src="compositions/sains.html" data-start="270.0" data-duration="24" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="efektivitas" data-composition-id="efektivitas" data-composition-src="compositions/efektivitas.html" data-start="294.0" data-duration="22" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="penutup" data-composition-id="penutup" data-composition-src="compositions/penutup.html" data-start="316.0" data-duration="13" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="suara-latar" src="assets/latar.wav" data-start="0" data-duration="329.0" data-track-index="2"></audio>
+      <div class="label-demo">DEMO · DATA CONTOH</div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

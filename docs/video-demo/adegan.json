@@ -1,0 +1,82 @@
+[
+ {
+  "id": "pembuka",
+  "mulai": 0.0,
+  "durasi": 16
+ },
+ {
+  "id": "celah",
+  "mulai": 16.0,
+  "durasi": 17
+ },
+ {
+  "id": "arsitektur",
+  "mulai": 33.0,
+  "durasi": 27
+ },
+ {
+  "id": "status",
+  "mulai": 60.0,
+  "durasi": 21
+ },
+ {
+  "id": "kabar",
+  "mulai": 81.0,
+  "durasi": 18
+ },
+ {
+  "id": "lokasirute",
+  "mulai": 99.0,
+  "durasi": 18
+ },
+ {
+  "id": "smswa",
+  "mulai": 117.0,
+  "durasi": 23
+ },
+ {
+  "id": "kentongan",
+  "mulai": 140.0,
+  "durasi": 27
+ },
+ {
+  "id": "masjid",
+  "mulai": 167.0,
+  "durasi": 22
+ },
+ {
+  "id": "videotron",
+  "mulai": 189.0,
+  "durasi": 15
+ },
+ {
+  "id": "darurat",
+  "mulai": 204.0,
+  "durasi": 18
+ },
+ {
+  "id": "petugas",
+  "mulai": 222.0,
+  "durasi": 18
+ },
+ {
+  "id": "evakuasi",
+  "mulai": 240.0,
+  "durasi": 30
+ },
+ {
+  "id": "sains",
+  "mulai": 270.0,
+  "durasi": 24
+ },
+ {
+  "id": "efektivitas",
+  "mulai": 294.0,
+  "durasi": 22
+ },
+ {
+  "id": "penutup",
+  "mulai": 316.0,
+  "durasi": 13
+ }
+]

@@ -1,0 +1,60 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; overflow: hidden; background: #202835; font-family: 'Outfit', sans-serif; color: #fff; }
+  .latar { position: absolute; inset: 0; background: radial-gradient(1300px 900px at 75% 45%, #343e4d 0%, #202835 64%); }
+  .bab { position: absolute; left: 150px; top: 64px; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #e64e1e; }
+  .teks { position: absolute; left: 150px; top: 230px; width: 820px; }
+  .judul { font-size: 70px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin-top: 24px; font-size: 32px; line-height: 1.38; color: rgba(255,255,255,0.84); }
+  .poin { margin-top: 30px; display: flex; flex-direction: column; gap: 16px; }
+  .poin div { font-size: 28px; line-height: 1.3; padding-left: 34px; position: relative; color: rgba(255,255,255,0.92); }
+  .poin div::before { content: ''; position: absolute; left: 0; top: 11px; width: 14px; height: 14px; border-radius: 4px; background: #e64e1e; }
+  .hp { position: absolute; width: 390px; height: 844px; border-radius: 56px; background: #05090c; padding: 13px; box-shadow: 0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 2px #3a4556; }
+  .hp .layar { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #f7f6f2; }
+  .hp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .pc { position: absolute; border-radius: 16px; overflow: hidden; background: #f7f6f2; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  .pc .bilah { height: 36px; background: #161c26; display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+  .pc .bilah i { width: 12px; height: 12px; border-radius: 50%; background: #4a5568; display: block; }
+  .pc .isi { position: relative; overflow: hidden; }
+  .pc .isi img { position: absolute; left: 0; top: 0; width: 100%; }
+  .chip { position: absolute; padding: 15px 22px; border-radius: 16px; background: #fff; color: #202835; font-size: 26px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+  .chip b { color: #e64e1e; }
+  .kotak { position: absolute; border-radius: 22px; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.16); padding: 22px 26px; }
+  .kotak h4 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .kotak p { font-size: 21px; line-height: 1.35; color: rgba(255,255,255,0.78); }
+  .kode { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+  .sumber { position: absolute; left: 150px; bottom: 56px; font-size: 19px; color: rgba(255,255,255,0.6); }
+  .label-est { display: inline-block; padding: 6px 14px; border-radius: 10px; background: #fff2d4; color: #8a5a00; font-size: 22px; font-weight: 800; letter-spacing: 0.06em; }
+</style>
+  <div id="root" data-composition-id="smswa" data-width="1920" data-height="1080">
+
+    <div class="latar"></div>
+    <div id="sw-bab" class="bab clip" data-start="0" data-duration="23" style="">KANAL · SMS & WHATSAPP</div>
+    <div id="sw-t" class="teks clip" data-start="0" data-duration="23" style="width:700px;"><div class="judul">HP biasa pun bisa menerima</div><div class="sub">Warga cukup mengirim SMS ke nomor desa. Satu ponsel Android dengan kartu SIM biasa di kantor desa menjadi gerbang SMS.</div><div class="poin"><div>Perintah DAFTAR, BERHENTI, CEK, INFO</div><div>Perangkat desa bisa mendaftarkan lansia</div><div>Nomor disimpan terenkripsi</div><div>WhatsApp Business opsional</div></div></div>
+    <div class="clip" data-start="0" data-duration="11.6" style="position:absolute; left:1000px; top:150px; width:760px; height:800px; border-radius:30px; background:#111722; padding:34px;">
+      <div style="font-size:22px; color:rgba(255,255,255,0.6); margin-bottom:22px;">SMS · Nomor gerbang desa Cangkringan</div>
+      <div id="sw-b1" style="margin-left:auto; width:fit-content; padding:16px 22px; font-size:25px; line-height:1.35; max-width:520px; border-radius:22px 22px 6px 22px; background:#e64e1e; font-weight:700;">DAFTAR CANGKRINGAN</div>
+      <div id="sw-b2" style="margin-top:18px; width:fit-content; padding:16px 22px; font-size:25px; line-height:1.35; max-width:520px; border-radius:22px 22px 22px 6px; background:#fff; color:#202835;">Terdaftar: kabar gunung api untuk Kec. Cangkringan. Ketik BERHENTI untuk berhenti.</div>
+      <div id="sw-b3" style="margin-top:26px; width:fit-content; padding:16px 22px; font-size:25px; line-height:1.35; max-width:520px; border-radius:22px 22px 22px 6px; background:#fff; color:#202835;"><b>[Gunung Merapi] Laporan Aktivitas 13/12 06:00 WIB</b><br>Masyarakat tidak melakukan kegiatan apa pun di daerah potensi bahaya. Kode cek: <b>A1F3</b><br><span style="font-size:20px; color:#5a6474;">Sumber MAGMA-PVMBG, bukan kanal resmi</span></div>
+      <div id="sw-b4" style="margin-top:18px; margin-left:auto; width:fit-content; padding:16px 22px; font-size:25px; line-height:1.35; max-width:520px; border-radius:22px 22px 6px 22px; background:#e64e1e; font-weight:700;">CEK A1F3</div>
+    </div>
+    <div id="sw-pc" class="pc clip" data-start="11.4" data-duration="11.6" style="left:940px; top:170px; width:860px; height:560px;"><div class="bilah"><i></i><i></i><i></i></div><div class="isi" style="height:524px;"><img id="sw-pc-img" src="assets/pc-kanal.png" alt=""></div></div>
+    <div id="sw-c" class="chip clip" data-start="12.2" data-duration="10.8" style="left:940px; top:780px;">Petugas melihat <b>pelanggan per wilayah</b> dan riwayat kirim</div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#sw-t", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.3);
+    tl.fromTo("#sw-t .poin div", { x: -20, opacity: 0 }, { x: 0, opacity: 1, stagger: 1.6, duration: 0.5, ease: "power3.out" }, 3.0);
+    tl.fromTo("#sw-b1", { y: 26, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 1.4);
+    tl.fromTo("#sw-b2", { y: 26, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 3.0);
+    tl.fromTo("#sw-b3", { y: 26, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 5.2);
+    tl.fromTo("#sw-b4", { y: 26, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 8.4);
+    tl.to("#sw-b1, #sw-b2, #sw-b3, #sw-b4", { opacity: 0, duration: 0.4, ease: "power2.in" }, 11.0);
+    tl.fromTo("#sw-pc", { y: 80, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: "power3.out" }, 11.5);
+    tl.to("#sw-pc-img", { y: -160, duration: 8, ease: "sine.inOut" }, 13.5);
+    tl.fromTo("#sw-c", { y: 26, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 12.4);
+    tl.to("#root", { opacity: 0, duration: 0.35, ease: "power2.in" }, 22.6);
+    window.__timelines["smswa"] = tl;
+  </script>
+</template>

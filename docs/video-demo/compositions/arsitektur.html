@@ -1,0 +1,86 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; overflow: hidden; background: #202835; font-family: 'Outfit', sans-serif; color: #fff; }
+  .latar { position: absolute; inset: 0; background: radial-gradient(1300px 900px at 75% 45%, #343e4d 0%, #202835 64%); }
+  .bab { position: absolute; left: 150px; top: 64px; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #e64e1e; }
+  .teks { position: absolute; left: 150px; top: 230px; width: 820px; }
+  .judul { font-size: 70px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin-top: 24px; font-size: 32px; line-height: 1.38; color: rgba(255,255,255,0.84); }
+  .poin { margin-top: 30px; display: flex; flex-direction: column; gap: 16px; }
+  .poin div { font-size: 28px; line-height: 1.3; padding-left: 34px; position: relative; color: rgba(255,255,255,0.92); }
+  .poin div::before { content: ''; position: absolute; left: 0; top: 11px; width: 14px; height: 14px; border-radius: 4px; background: #e64e1e; }
+  .hp { position: absolute; width: 390px; height: 844px; border-radius: 56px; background: #05090c; padding: 13px; box-shadow: 0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 2px #3a4556; }
+  .hp .layar { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #f7f6f2; }
+  .hp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .pc { position: absolute; border-radius: 16px; overflow: hidden; background: #f7f6f2; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  .pc .bilah { height: 36px; background: #161c26; display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+  .pc .bilah i { width: 12px; height: 12px; border-radius: 50%; background: #4a5568; display: block; }
+  .pc .isi { position: relative; overflow: hidden; }
+  .pc .isi img { position: absolute; left: 0; top: 0; width: 100%; }
+  .chip { position: absolute; padding: 15px 22px; border-radius: 16px; background: #fff; color: #202835; font-size: 26px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+  .chip b { color: #e64e1e; }
+  .kotak { position: absolute; border-radius: 22px; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.16); padding: 22px 26px; }
+  .kotak h4 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .kotak p { font-size: 21px; line-height: 1.35; color: rgba(255,255,255,0.78); }
+  .kode { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+  .sumber { position: absolute; left: 150px; bottom: 56px; font-size: 19px; color: rgba(255,255,255,0.6); }
+  .label-est { display: inline-block; padding: 6px 14px; border-radius: 10px; background: #fff2d4; color: #8a5a00; font-size: 22px; font-weight: 800; letter-spacing: 0.06em; }
+</style>
+  <div id="root" data-composition-id="arsitektur" data-width="1920" data-height="1080">
+
+    <div class="latar"></div>
+    <div id="ar-bab" class="bab clip" data-start="0" data-duration="27" style="">CARA KERJA</div>
+    <div id="ar-t" class="clip" data-start="0" data-duration="27" style="position:absolute; left:150px; top:118px; width:1100px;"><div style="font-size:54px; font-weight:800; letter-spacing:-0.02em;">Satu pintu ke MAGMA, enam jalan ke warga</div></div>
+    <div class="clip" data-start="0" data-duration="27" style="position:absolute; inset:0;"><svg width="1920" height="1080" style="position:absolute; inset:0;">
+      <path id="ar-g1" d="M 530 540 L 760 540" fill="none" stroke="#e64e1e" stroke-width="4" stroke-dasharray="230" stroke-dashoffset="230"/>
+      <path class="gr" d="M 1210 540 C 1300 540, 1300 204, 1390 204" fill="none" stroke="#e64e1e" stroke-width="4" stroke-dasharray="320" stroke-dashoffset="320"/><path class="gr" d="M 1210 540 C 1300 540, 1300 332, 1390 332" fill="none" stroke="#e64e1e" stroke-width="4" stroke-dasharray="320" stroke-dashoffset="320"/><path class="gr" d="M 1210 540 C 1300 540, 1300 460, 1390 460" fill="none" stroke="#e64e1e" stroke-width="4" stroke-dasharray="320" stroke-dashoffset="320"/><path class="gr" d="M 1210 540 C 1300 540, 1300 588, 1390 588" fill="none" stroke="#e64e1e" stroke-width="4" stroke-dasharray="320" stroke-dashoffset="320"/><path class="gr" d="M 1210 540 C 1300 540, 1300 716, 1390 716" fill="none" stroke="#e64e1e" stroke-width="4" stroke-dasharray="320" stroke-dashoffset="320"/><path class="gr" d="M 1210 540 C 1300 540, 1300 844, 1390 844" fill="none" stroke="#e64e1e" stroke-width="4" stroke-dasharray="320" stroke-dashoffset="320"/><circle class="dn dn0" r="9" fill="#ffffff" cx="1210" cy="540" opacity="0"/><circle class="dn dn1" r="9" fill="#ffffff" cx="1210" cy="540" opacity="0"/><circle class="dn dn2" r="9" fill="#ffffff" cx="1210" cy="540" opacity="0"/><circle class="dn dn3" r="9" fill="#ffffff" cx="1210" cy="540" opacity="0"/><circle class="dn dn4" r="9" fill="#ffffff" cx="1210" cy="540" opacity="0"/><circle class="dn dn5" r="9" fill="#ffffff" cx="1210" cy="540" opacity="0"/>
+      <circle id="ar-d0" r="10" fill="#ffffff" cx="530" cy="540" opacity="0"/>
+    </svg></div>
+    <div id="ar-magma" class="kotak clip" data-start="0" data-duration="27" style="left:150px; top:330px; width:380px; height:420px;"><h4>API MAGMA Indonesia</h4><p>PVMBG · Badan Geologi</p><div class="kode" style="margin-top:22px; font-size:19px; line-height:1.75; color:rgba(255,255,255,0.85);">VAR · VEN · VONA<br>status gunung api<br>gempa & tsunami<br>gerakan tanah<br>peta WMS · CAP</div></div>
+    <div id="ar-server" class="kotak clip" data-start="0" data-duration="27" style="left:760px; top:300px; width:450px; height:480px; background:rgba(230,78,30,0.12); border-color:#e64e1e;"><div style="display:flex; align-items:center; gap:14px;"><img src="assets/mark-terang.png" alt="" style="width:54px; height:54px; object-fit:contain;"><h4 style="margin:0;">Server Gethok Tular</h4></div><div class="poin" style="margin-top:18px; gap:12px;"><div style="font-size:21px;">Login 1x/jam, token terenkripsi</div><div style="font-size:21px;">Kuota 50/menit, cache, polling 2–30 menit</div><div style="font-size:21px;">Teks resmi tidak diubah</div><div style="font-size:21px;">Tanda tangan Ed25519 + log transparansi</div><div style="font-size:21px;">Cocokkan kecamatan & zona bahaya</div></div></div>
+    <div id="ar-kanal" class="clip" data-start="0" data-duration="27" style="position:absolute; inset:0;"><div class="kn" style="position:absolute; left:1390px; top:150px; width:400px; height:108px; border-radius:18px; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.18); padding:16px 22px;"><div style="font-size:28px; font-weight:800;">HP warga</div><div style="font-size:20px; color:rgba(255,255,255,0.72); margin-top:4px;">web & PWA, notifikasi ntfy</div></div><div class="kn" style="position:absolute; left:1390px; top:278px; width:400px; height:108px; border-radius:18px; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.18); padding:16px 22px;"><div style="font-size:28px; font-weight:800;">SMS</div><div style="font-size:20px; color:rgba(255,255,255,0.72); margin-top:4px;">HP gerbang desa + SIM biasa</div></div><div class="kn" style="position:absolute; left:1390px; top:406px; width:400px; height:108px; border-radius:18px; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.18); padding:16px 22px;"><div style="font-size:28px; font-weight:800;">WhatsApp</div><div style="font-size:20px; color:rgba(255,255,255,0.72); margin-top:4px;">opsional, Business API</div></div><div class="kn" style="position:absolute; left:1390px; top:534px; width:400px; height:108px; border-radius:18px; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.18); padding:16px 22px;"><div style="font-size:28px; font-weight:800;">Videotron desa</div><div style="font-size:20px; color:rgba(255,255,255,0.72); margin-top:4px;">papan layar penuh</div></div><div class="kn" style="position:absolute; left:1390px; top:662px; width:400px; height:108px; border-radius:18px; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.18); padding:16px 22px;"><div style="font-size:28px; font-weight:800;">Kentongan LoRa</div><div style="font-size:20px; color:rgba(255,255,255,0.72); margin-top:4px;">node ESP32, mesh 920 MHz</div></div><div class="kn" style="position:absolute; left:1390px; top:790px; width:400px; height:108px; border-radius:18px; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.18); padding:16px 22px;"><div style="font-size:28px; font-weight:800;">Pengeras suara masjid</div><div style="font-size:20px; color:rgba(255,255,255,0.72); margin-top:4px;">audio naskah + nada data</div></div></div>
+    <div id="ar-c" class="chip clip" data-start="17" data-duration="10" style="left:150px; top:860px;">Hanya server yang memanggil MAGMA. <b>Kunci rahasia tidak pernah sampai ke HP.</b></div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#ar-t", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.2);
+    tl.fromTo("#ar-magma", { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, 0.8);
+    tl.to("#ar-g1", { strokeDashoffset: 0, duration: 1.0, ease: "power2.inOut" }, 2.2);
+    tl.fromTo("#ar-server", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.6)" }, 3.0);
+    tl.fromTo(".poin div", { x: -20, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.55, duration: 0.45, ease: "power3.out" }, 4.0);
+    tl.to(".gr", { strokeDashoffset: 0, duration: 0.8, stagger: 0.35, ease: "power2.inOut" }, 7.6);
+    tl.fromTo(".kn", { x: 40, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.35, duration: 0.55, ease: "power3.out" }, 7.9);
+    tl.fromTo("#ar-d0", { attr: { cx: 530 }, opacity: 1 }, { attr: { cx: 760 }, opacity: 1, duration: 0.7, ease: "power1.inOut" }, 11.0); tl.set("#ar-d0", { opacity: 0 }, 11.72);
+    tl.fromTo("#ar-d0", { attr: { cx: 530 }, opacity: 1 }, { attr: { cx: 760 }, opacity: 1, duration: 0.7, ease: "power1.inOut" }, 14.0); tl.set("#ar-d0", { opacity: 0 }, 14.72);
+    tl.fromTo("#ar-d0", { attr: { cx: 530 }, opacity: 1 }, { attr: { cx: 760 }, opacity: 1, duration: 0.7, ease: "power1.inOut" }, 20.0); tl.set("#ar-d0", { opacity: 0 }, 20.72);
+    tl.fromTo("#ar-d0", { attr: { cx: 530 }, opacity: 1 }, { attr: { cx: 760 }, opacity: 1, duration: 0.7, ease: "power1.inOut" }, 23.0); tl.set("#ar-d0", { opacity: 0 }, 23.72);
+    tl.fromTo(".dn0", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 204 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 11.8); tl.set(".dn0", { opacity: 0 }, 12.42);
+    tl.fromTo(".dn1", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 332 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 11.92); tl.set(".dn1", { opacity: 0 }, 12.54);
+    tl.fromTo(".dn2", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 460 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 12.040000000000001); tl.set(".dn2", { opacity: 0 }, 12.66);
+    tl.fromTo(".dn3", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 588 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 12.16); tl.set(".dn3", { opacity: 0 }, 12.78);
+    tl.fromTo(".dn4", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 716 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 12.280000000000001); tl.set(".dn4", { opacity: 0 }, 12.9);
+    tl.fromTo(".dn5", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 844 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 12.4); tl.set(".dn5", { opacity: 0 }, 13.02);
+    tl.fromTo(".dn0", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 204 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 14.8); tl.set(".dn0", { opacity: 0 }, 15.42);
+    tl.fromTo(".dn1", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 332 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 14.92); tl.set(".dn1", { opacity: 0 }, 15.54);
+    tl.fromTo(".dn2", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 460 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 15.040000000000001); tl.set(".dn2", { opacity: 0 }, 15.66);
+    tl.fromTo(".dn3", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 588 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 15.16); tl.set(".dn3", { opacity: 0 }, 15.78);
+    tl.fromTo(".dn4", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 716 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 15.280000000000001); tl.set(".dn4", { opacity: 0 }, 15.9);
+    tl.fromTo(".dn5", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 844 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 15.4); tl.set(".dn5", { opacity: 0 }, 16.02);
+    tl.fromTo(".dn0", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 204 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 20.8); tl.set(".dn0", { opacity: 0 }, 21.42);
+    tl.fromTo(".dn1", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 332 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 20.92); tl.set(".dn1", { opacity: 0 }, 21.540000000000003);
+    tl.fromTo(".dn2", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 460 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 21.04); tl.set(".dn2", { opacity: 0 }, 21.66);
+    tl.fromTo(".dn3", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 588 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 21.16); tl.set(".dn3", { opacity: 0 }, 21.78);
+    tl.fromTo(".dn4", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 716 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 21.28); tl.set(".dn4", { opacity: 0 }, 21.900000000000002);
+    tl.fromTo(".dn5", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 844 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 21.400000000000002); tl.set(".dn5", { opacity: 0 }, 22.020000000000003);
+    tl.fromTo(".dn0", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 204 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 23.8); tl.set(".dn0", { opacity: 0 }, 24.42);
+    tl.fromTo(".dn1", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 332 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 23.92); tl.set(".dn1", { opacity: 0 }, 24.540000000000003);
+    tl.fromTo(".dn2", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 460 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 24.04); tl.set(".dn2", { opacity: 0 }, 24.66);
+    tl.fromTo(".dn3", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 588 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 24.16); tl.set(".dn3", { opacity: 0 }, 24.78);
+    tl.fromTo(".dn4", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 716 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 24.28); tl.set(".dn4", { opacity: 0 }, 24.900000000000002);
+    tl.fromTo(".dn5", { attr: { cx: 1210, cy: 540 }, opacity: 1 }, { attr: { cx: 1390, cy: 844 }, opacity: 1, duration: 0.6, ease: "power1.in" }, 24.400000000000002); tl.set(".dn5", { opacity: 0 }, 25.020000000000003);
+    tl.fromTo("#ar-c", { y: 26, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 17.2);
+    tl.to("#root", { opacity: 0, duration: 0.35, ease: "power2.in" }, 26.6);
+    window.__timelines["arsitektur"] = tl;
+  </script>
+</template>

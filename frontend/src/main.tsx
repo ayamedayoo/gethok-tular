@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './styles/index.css'
 import { applyAkses } from './lib/akses'
 import App from './App'
+import { muatUlangSekali } from './lib/muatUlang'
 
 applyAkses()
 createRoot(document.getElementById('root')!).render(
@@ -10,6 +11,11 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Rilis baru mengganti nama berkas JS; tab lama dimuat ulang sekali agar tidak gagal memuat halaman.
+window.addEventListener('vite:preloadError', (event) => {
+  if (muatUlangSekali()) event.preventDefault()
+})
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
