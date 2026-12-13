@@ -200,7 +200,7 @@ export function PapanPage() {
             <Mountain aria-hidden="true" />
             <span>Gunung {g.nama}</span>
             {g.status && <span className={`lvl lvl-${g.level}`}>{g.status}</span>}
-            {g.sejak && <span>Berlaku sejak {formatTanggalZona(g.sejak)}</span>}
+            {g.sejak && <span>Laporan terakhir {formatTanggalZona(g.sejak)}</span>}
           </div>
         ))}
         {p.gunung.length > 0 && (
