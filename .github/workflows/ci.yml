@@ -24,9 +24,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
+      - run: python -m pip install --upgrade pip==26.3.1
       - run: pip install -e ".[dev]"
-      - run: ruff check app tests ../scripts
+      - run: ruff check app tests ../scripts ../iot/mesh-gateway
       - run: pytest -p no:warnings
+      - run: pytest -p no:warnings ../iot/mesh-gateway
       - run: pip-audit --skip-editable
 
   secrets:

@@ -1,0 +1,24 @@
+{
+  "data": {
+    "text": "[SIMULASI] GT|0001|MERAPI L4|Dalam radius 7km dr puncak G. Merapi|13/12 03:24|MAGMA-PVMBG bukan kanal resmi",
+    "bytes": 107,
+    "sent_at": "2026-12-12T20:24:43.588052Z",
+    "targets": [
+      {
+        "region_id": "3404170",
+        "topic": "gt/v1/3404170/down/alert",
+        "ok": true
+      }
+    ],
+    "simulated": true,
+    "note": "Node hanya menampilkan pesan. Pengeras suara berbunyi setelah perangkat desa menekan 'umumkan'."
+  },
+  "attribution": {
+    "source": "MAGMA Indonesia, PVMBG",
+    "fetched_at": "2026-12-12T20:24:35.385803Z",
+    "source_updated_at": "2026-12-12T20:24:35.380213Z",
+    "stale": false,
+    "disclaimer": "Gethok Tular bukan kanal peringatan resmi PVMBG."
+  },
+  "simulated": true
+}

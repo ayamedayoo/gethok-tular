@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.models import Alert, Checkin, Region, Shelter
+from app.evac.context import run_key
 from app.magma.service import norm_name
 
 GROUPS = ("balita", "lansia", "disabilitas", "ibu_hamil")
@@ -48,15 +49,18 @@ def _vona_active(db: Session, volcano_name: str | None) -> bool:
                and (a.meta or {}).get("color_code") not in ASH_OK for a in rows)
 
 
-def needs(db: Session, shelter_id=None, days: int = 1) -> dict:
+def needs(db: Session, shelter_id=None, days: int = 1, can_access=None) -> dict:
     cfg = load_config()
     q = select(Shelter)
     if shelter_id:
         q = q.where(Shelter.id == shelter_id)
     out = []
     for s in db.scalars(q).all():
+        if can_access and not can_access(s.region_id):
+            continue
         active = db.scalars(select(Checkin).where(Checkin.shelter_id == s.id,
-                                                  Checkin.checked_out_at.is_(None))).all()
+                                                  Checkin.checked_out_at.is_(None),
+                                                  Checkin.simulation_run == run_key(db))).all()
         people = sum(c.people for c in active)
         comp = {g: sum(int((c.composition or {}).get(g, 0)) for c in active) for g in GROUPS}
         region = db.get(Region, s.region_id)

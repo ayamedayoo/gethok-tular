@@ -26,6 +26,9 @@ os.environ.update({
     "APP_BASE_URL": "https://gethok.test",
     "SCHEDULER_ENABLED": "false",
     "SIMULATION_ENABLED": "false",
+    "VALHALLA_URL": "http://valhalla.test",
+    "PICKUP_SOLVER_SECONDS": "1",
+    "MQTT_ENABLED": "false",
 })
 
 import fakeredis  # noqa: E402
@@ -79,9 +82,10 @@ def migrated():
     return True
 
 
-TABLES = ("transparency_log", "alert_deliveries", "alert_targets", "alerts", "checkins", "vulnerable_persons",
+TABLES = ("evac_pickups", "evac_self_evacuations", "evac_episodes",
+          "transparency_log", "alert_deliveries", "alert_targets", "alerts", "checkins", "vulnerable_persons",
           "households", "shelters", "hazard_zones", "road_blocks", "mesh_reports", "mesh_nodes", "sim_events",
-          "app_state", "magma_cache", "magma_token", "users", "regions", "visual_frames")
+          "app_state", "magma_cache", "magma_token", "users", "regions", "visual_frames", "vehicles", "pickup_plans")
 
 
 @pytest.fixture
@@ -95,6 +99,8 @@ def db(migrated):
     s.flush()
     seed_shelters(s)
     seed_users(s)
+    from app.evac.seed_demo import seed_households
+    seed_households(s)
     s.commit()
     yield s
     s.close()

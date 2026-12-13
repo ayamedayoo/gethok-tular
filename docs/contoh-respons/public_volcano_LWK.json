@@ -1,0 +1,394 @@
+{
+  "data": {
+    "code": "LWK",
+    "name": "Lewotobi Laki-laki",
+    "smithsonian_id": 264180,
+    "province": "Nusa Tenggara Timur",
+    "regency": "Larantuka",
+    "lat": -8.5389,
+    "lng": 122.7682,
+    "elevation_m": 1584,
+    "level": 3,
+    "status_text": "Level III (Siaga)",
+    "level_since": "2026-07-15",
+    "has_vona": true,
+    "magma_url": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
+    "var_latest": {
+      "gunung_api": {
+        "code": "LWK",
+        "nama": "Lewotobi Laki-laki",
+        "deskripsi": "Terletak di Kab/Kota Larantuka, Nusa Tenggara Timur dengan posisi geografis di Latitude -8.5389°LU, Longitude 122.7682°BT dan memiliki ketinggian 1584.0 mdpl",
+        "status": 2,
+        "koordinat": {
+          "latitude": -8.5389,
+          "longitude": 122.7682
+        },
+        "elevation": 1584.0
+      },
+      "laporan_terakhir": {
+        "noticenumber": "202612042400",
+        "tanggal": "2026-12-04",
+        "dibuat_oleh": "Emanuel Rofinus Bere, A.Md.Kom.",
+        "visual": {
+          "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-II.  Teramati asap kawah utama berwarna putih dengan intensitas tipis, sedang hingga tebal tinggi sekitar 50-200 meter dari puncak. ",
+          "lainnya": "Nihil",
+          "foto": "https://magma.vsi.esdm.go.id/img/ga/LWK/LWK202612042400.png"
+        },
+        "klimatologi": {
+          "deskripsi": "Cuaca cerah hingga hujan, angin lemah ke arah utara dan barat laut. Suhu udara sekitar 24.3-33.3&deg;C. "
+        },
+        "gempa": {
+          "deskripsi": [
+            "23 kali Tremor Non-Harmonik dengan amplitudo 2.2-4.4 mm dan lama gempa 60.0-150.0 detik. ",
+            "18 kali gempa Tektonik Jauh dengan amplitudo 2.2-47.3 mm, S-P 13.4-33.1 detik dan lama gempa 40.0-150.0 detik. ",
+            "3 kali gempa Tektonik Lokal dengan amplitudo 2.2-14.8 mm, S-P 3.8-10.0 detik dan lama gempa 24.0-31.0 detik. ",
+            "3 kali gempa Low Frequency dengan amplitudo 7.4-22.2 mm dan lama gempa 26.0-30.0 detik. ",
+            "1 kali gempa Hembusan dengan amplitudo 7.4 mm dan lama gempa 37.0 detik. ",
+            "5 kali gempa Vulkanik Dalam dengan amplitudo 2.2-22.2 mm, S-P 1.5-2.3 detik dan lama gempa 11.0-25.0 detik. "
+          ],
+          "grafik": ""
+        },
+        "rekomendasi": "\n1. Masyarakat di sekitar G. Lewotobi Laki-laki dan pengunjung/wisatawan tidak melakukan aktivitas apapun dalam radius 4 Km dari pusat erupsi G. Lewotobi Laki-laki .\n\n2. Masyarakat agar tenang dan mengikuti arahan Pemda serta tidak mempercayai isu-isu yang tidak jelas sumbernya.\n\n3. Masyarakat di sekitar G. Lewotobi Laki-laki mewaspadai potensi banjir lahar hujan pada sungai-sungai yang berhulu di puncak G. Lewotobi Laki-laki jika terjadi hujan dengan intensitas tinggi terutama daerah Dulipali, Padang Pasir, Nobo, Nurabelen, Klatanlo, Hokeng jaya, Boru, Nawakote.\n\n4. Masyarakat yang terdampak hujan abu G. Lewotobi Laki-laki, memakai masker/penutup hidung-mulut untuk menghindari bahaya abu vulkanik pada sistem pernafasan.\n\n5. Pemerintah Daerah senantiasa berkoordinasi dengan Pos Pengamatan G. Lewotobi Laki-laki di Desa Pululera, Kecamatan Wulanggitang, Kabupaten Folres Timur, Provinsi Nusa Tenggara Timur atau Pusat Vulkanologi dan Mitigasi Becana Geologi, Badan Geologi di Bandung. \n\n6. Pusat Vulkanologi dan Mitigasi Bencana Geologi akan selalu berkoordinasi dengan BPBD Provinsi Nusa Tenggara Timur dan Satlak PB setempat dalam memberikan informasi tentang kegiatan G. Lewotobi Laki-laki. Untuk informasi lebih jelas dapat mengubungi Pos Pengamatan G. Lewotobi Laki-laki atau mengubungi Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG), Badan Geologi, Kementrian Energi dan Sumber Daya Mineral pada nomor telepon 022-7272606"
+      },
+      "url": "https://vsi.esdm.go.id/data/api/v2/volcano/var/LWK/202612042400",
+      "share": {
+        "url": "https://magma.esdm.go.id/volcano/activity-report/84e9226d-8b23-4699-b68b-7e95efbb7891/detail",
+        "description": "Laporan 24 Jam Aktivitas Gunung Api Lewotobi Laki-laki. Tanggal 2026-12-04 pukul 00:00-24:00 WITA. https://magma.esdm.go.id/volcano/activity-report/84e9226d-8b23-4699-b68b-7e95efbb7891/detail",
+        "photo": "https://magma.vsi.esdm.go.id/img/ga/LWK/LWK202612042400.png"
+      }
+    },
+    "ven_latest": null,
+    "vona_latest": null,
+    "recent_alerts": [],
+    "official_zone": {
+      "NAMOBJ": "LEWOTOBI LAKI LAKI",
+      "TIM": "2024-01-16Z",
+      "STSAPI": 3,
+      "THNREK": 2024,
+      "REKOM": "Masyarakat di sekitar G. Lewotobi Laki-laki dan pengunjung/wisatawan tidak melakukan aktivitas apapun dalam radius 5 Km dari pusat erupsi ...",
+      "RADUM": 5000,
+      "KOORDX": 122.767357197,
+      "KOORDY": -8.53809798883
+    },
+    "official_zone_geometry": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              122.767357,
+              -8.492879
+            ],
+            [
+              122.771316,
+              -8.493051
+            ],
+            [
+              122.775244,
+              -8.493566
+            ],
+            [
+              122.779112,
+              -8.49442
+            ],
+            [
+              122.782891,
+              -8.495606
+            ],
+            [
+              122.786552,
+              -8.497116
+            ],
+            [
+              122.790067,
+              -8.498938
+            ],
+            [
+              122.793408,
+              -8.501057
+            ],
+            [
+              122.796552,
+              -8.503459
+            ],
+            [
+              122.799473,
+              -8.506124
+            ],
+            [
+              122.80215,
+              -8.509032
+            ],
+            [
+              122.804562,
+              -8.512162
+            ],
+            [
+              122.806691,
+              -8.515489
+            ],
+            [
+              122.808521,
+              -8.518988
+            ],
+            [
+              122.810037,
+              -8.522632
+            ],
+            [
+              122.811229,
+              -8.526395
+            ],
+            [
+              122.812086,
+              -8.530246
+            ],
+            [
+              122.812603,
+              -8.534157
+            ],
+            [
+              122.812776,
+              -8.538098
+            ],
+            [
+              122.812603,
+              -8.542039
+            ],
+            [
+              122.812086,
+              -8.54595
+            ],
+            [
+              122.811229,
+              -8.549801
+            ],
+            [
+              122.810037,
+              -8.553564
+            ],
+            [
+              122.808521,
+              -8.557208
+            ],
+            [
+              122.806691,
+              -8.560707
+            ],
+            [
+              122.804562,
+              -8.564034
+            ],
+            [
+              122.80215,
+              -8.567164
+            ],
+            [
+              122.799473,
+              -8.570072
+            ],
+            [
+              122.796552,
+              -8.572737
+            ],
+            [
+              122.793408,
+              -8.575139
+            ],
+            [
+              122.790067,
+              -8.577258
+            ],
+            [
+              122.786552,
+              -8.57908
+            ],
+            [
+              122.782891,
+              -8.58059
+            ],
+            [
+              122.779112,
+              -8.581776
+            ],
+            [
+              122.775244,
+              -8.58263
+            ],
+            [
+              122.771316,
+              -8.583145
+            ],
+            [
+              122.767357,
+              -8.583317
+            ],
+            [
+              122.763399,
+              -8.583145
+            ],
+            [
+              122.75947,
+              -8.58263
+            ],
+            [
+              122.755602,
+              -8.581776
+            ],
+            [
+              122.751823,
+              -8.58059
+            ],
+            [
+              122.748162,
+              -8.57908
+            ],
+            [
+              122.744648,
+              -8.577258
+            ],
+            [
+              122.741306,
+              -8.575139
+            ],
+            [
+              122.738162,
+              -8.572737
+            ],
+            [
+              122.735241,
+              -8.570072
+            ],
+            [
+              122.732564,
+              -8.567164
+            ],
+            [
+              122.730152,
+              -8.564034
+            ],
+            [
+              122.728023,
+              -8.560707
+            ],
+            [
+              122.726194,
+              -8.557208
+            ],
+            [
+              122.724677,
+              -8.553564
+            ],
+            [
+              122.723486,
+              -8.549801
+            ],
+            [
+              122.722628,
+              -8.54595
+            ],
+            [
+              122.722111,
+              -8.542039
+            ],
+            [
+              122.721938,
+              -8.538098
+            ],
+            [
+              122.722111,
+              -8.534157
+            ],
+            [
+              122.722628,
+              -8.530246
+            ],
+            [
+              122.723486,
+              -8.526395
+            ],
+            [
+              122.724677,
+              -8.522632
+            ],
+            [
+              122.726194,
+              -8.518988
+            ],
+            [
+              122.728023,
+              -8.515489
+            ],
+            [
+              122.730152,
+              -8.512162
+            ],
+            [
+              122.732564,
+              -8.509032
+            ],
+            [
+              122.735241,
+              -8.506124
+            ],
+            [
+              122.738162,
+              -8.503459
+            ],
+            [
+              122.741306,
+              -8.501057
+            ],
+            [
+              122.744648,
+              -8.498938
+            ],
+            [
+              122.748162,
+              -8.497116
+            ],
+            [
+              122.751823,
+              -8.495606
+            ],
+            [
+              122.755602,
+              -8.49442
+            ],
+            [
+              122.75947,
+              -8.493566
+            ],
+            [
+              122.763399,
+              -8.493051
+            ],
+            [
+              122.767357,
+              -8.492879
+            ]
+          ]
+        ]
+      ]
+    },
+    "official_zone_label": "Zona Rekomendasi PVMBG per 16 Jan 2024",
+    "zone_mismatch": {
+      "var_radius_km": 4.0,
+      "zone_radius_km": 5.0,
+      "message": "Rekomendasi terbaru (VAR 05/12/2026 00.00 WIB) berbeda dengan zona di peta. Ikuti rekomendasi terbaru.",
+      "var_text": "\n1. Masyarakat di sekitar G. Lewotobi Laki-laki dan pengunjung/wisatawan tidak melakukan aktivitas apapun dalam radius 4 Km dari pusat erupsi G. Lewotobi Laki-laki .\n\n2. Masyarakat agar tenang dan mengikuti arahan Pemda serta tidak mempercayai isu-isu yang tidak jelas sumbernya.\n\n3. Masyarakat di sekitar G. Lewotobi Laki-laki mewaspadai potensi banjir lahar hujan pada sungai-sungai yang berhulu di puncak G. Lewotobi Laki-laki jika terjadi hujan dengan intensitas tinggi terutama daerah Dulipali, Padang Pasir, Nobo, Nurabelen, Klatanlo, Hokeng jaya, Boru, Nawakote.\n\n4. Masyarakat yang terdampak hujan abu G. Lewotobi Laki-laki, memakai masker/penutup hidung-mulut untuk menghindari bahaya abu vulkanik pada sistem pernafasan.\n\n5. Pemerintah Daerah senantiasa berkoordinasi dengan Pos Pengamatan G. Lewotobi Laki-laki di Desa Pululera, Kecamatan Wulanggitang, Kabupaten Folres Timur, Provinsi Nusa Tenggara Timur atau Pusat Vulkanologi dan Mitigasi Becana Geologi, Badan Geologi di Bandung. \n\n6. Pusat Vulkanologi dan Mitigasi Bencana Geologi akan selalu berkoordinasi dengan BPBD Provinsi Nusa Tenggara Timur dan Satlak PB setempat dalam memberikan informasi tentang kegiatan G. Lewotobi Laki-laki. Untuk informasi lebih jelas dapat mengubungi Pos Pengamatan G. Lewotobi Laki-laki atau mengubungi Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG), Badan Geologi, Kementrian Energi dan Sumber Daya Mineral pada nomor telepon 022-7272606",
+      "zone_text": "Masyarakat di sekitar G. Lewotobi Laki-laki dan pengunjung/wisatawan tidak melakukan aktivitas apapun dalam radius 5 Km dari pusat erupsi ...",
+      "var_issued_at": "2026-12-04T17:00:00Z",
+      "zone_date": "2024-01-16Z",
+      "simulated": false
+    }
+  },
+  "attribution": {
+    "source": "MAGMA Indonesia, PVMBG",
+    "fetched_at": "2026-12-12T20:24:35.060912Z",
+    "source_updated_at": null,
+    "stale": false,
+    "disclaimer": "Gethok Tular bukan kanal peringatan resmi PVMBG."
+  },
+  "simulated": false
+}

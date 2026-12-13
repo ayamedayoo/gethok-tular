@@ -26,6 +26,7 @@ from app.core.envelope import attribution, envelope
 from app.core.kv import get_kv
 from app.core.models import Alert, AlertTarget, Checkin, HazardZone, Region, Shelter, TransparencyLog
 from app.core.ratelimit import limiter
+from app.evac.context import run_key
 from app.magma.client import MagmaUnavailable, get_client
 from app.magma.service import MagmaService, norm_name
 from app.simulation import service as sim
@@ -102,8 +103,23 @@ def volcano_detail(code: str, db: Session = Depends(get_db)):
         "ven_latest": ven if ven and ven.get("code_ga") == code else None,
         "vona_latest": vona if vona and vona.get("code_id") == code else None,
         "recent_alerts": [public_alert(a) for a in recent],
+        **_zone_fields(db, code),
     }
     return envelope(data, attribution(vs.fetched_at, vs.source_updated_at))
+
+
+def _zone_fields(db: Session, code: str, simulated: bool = False) -> dict:
+    """F06: zona resmi ga_rek (cache 24 jam) + peringatan bila radius VAR terbaru berbeda."""
+    try:
+        from app.evac import zones
+        z = zones.ensure_official(db, code)
+        return {"official_zone": z.official_props if z else None,
+                "official_zone_geometry": zones.zone_dict(z)["geometry"] if z else None,
+                "official_zone_label": zones.label_for(z) if z else None,
+                "zone_mismatch": zones.compare(db, code, simulated=simulated)}
+    except Exception:  # noqa: BLE001 - detail gunung tetap tampil walau zona gagal diambil
+        return {"official_zone": None, "official_zone_geometry": None, "official_zone_label": None,
+                "zone_mismatch": None}
 
 
 # ---------------- lokasi (F03) ----------------
@@ -171,6 +187,8 @@ def demo_regions(db: Session = Depends(get_db)):
 # ---------------- kabar (F04) ----------------
 def _alerts(db: Session, simulated: bool, region_id: str | None, limit: int) -> list[dict]:
     q = select(Alert).where(Alert.simulated.is_(simulated))
+    if simulated:
+        q = q.where(Alert.source_id.startswith("SIM-" + run_key(db) + "-"))
     if region_id:
         q = q.join(AlertTarget, AlertTarget.alert_id == Alert.id).where(AlertTarget.region_id == region_id)
     rows = db.scalars(q.order_by(Alert.detected_at.desc()).limit(limit)).all()
@@ -190,8 +208,12 @@ def alerts(region_id: str | None = Query(None, max_length=10), limit: int = Quer
 @router.get("/alerts/{alert_id}")
 def alert_detail(alert_id: uuid.UUID, db: Session = Depends(get_db)):
     a = db.get(Alert, alert_id)
-    if not a or (a.simulated and not sim.is_enabled(db)):
+    if not a or a.simulated:
         raise HTTPException(404, "kabar tidak ditemukan")
+    return _alert_response(db, a)
+
+
+def _alert_response(db: Session, a: Alert):
     targets = db.scalars(select(AlertTarget).where(AlertTarget.alert_id == a.id)).all()
     data = public_alert(a, [t.region_id for t in targets])
     data["target_reasons"] = {t.region_id: t.reason for t in targets}
@@ -330,7 +352,7 @@ def feed_geojson(region_id: str, db: Session = Depends(get_db)):
     for s in db.scalars(select(Shelter).where(Shelter.region_id == r.id)).all():
         p = to_shape(s.geom)
         occ = db.scalar(select(func.coalesce(func.sum(Checkin.people), 0)).where(
-            Checkin.shelter_id == s.id, Checkin.checked_out_at.is_(None)))
+            Checkin.shelter_id == s.id, Checkin.checked_out_at.is_(None), Checkin.simulation_run == ""))
         shelters.append({"name": s.name, "lat": p.y, "lng": p.x, "capacity": s.capacity, "occupied": int(occ)})
     zones = []
     vname = norm_name(((r.hazard or {}).get("volcano") or {}).get("namobj"))
@@ -394,3 +416,37 @@ def sim_volcanoes(db: Session = Depends(get_db)):
         out.append(v)
     out.sort(key=lambda x: (-(x["level"] or 0), x["name"]))
     return envelope(out, None, True)
+
+
+@router.get("/sim/alerts/{alert_id}")
+def sim_alert_detail(alert_id: uuid.UUID, db: Session = Depends(get_db)):
+    _require_sim(db)
+    a = db.get(Alert, alert_id)
+    if not a or not a.simulated or not a.source_id.startswith("SIM-" + run_key(db) + "-"):
+        raise HTTPException(404, "Kabar tidak tersedia pada sesi latihan ini.")
+    return _alert_response(db, a)
+
+
+@router.get("/sim/volcanoes/{code}")
+def sim_volcano_detail(code: str, db: Session = Depends(get_db)):
+    _require_sim(db)
+    response = volcano_detail(code, db)
+    data = response["data"]
+    data.update(_zone_fields(db, code.upper(), simulated=True))
+    simulated = sim_volcanoes(db)["data"]
+    override = next((v for v in simulated if v["code"] == code.upper()), None)
+    if override:
+        data.update(override)
+    recent = db.scalars(select(Alert).where(
+        Alert.volcano_code == code.upper(), Alert.simulated.is_(True),
+        Alert.source_id.startswith("SIM-" + run_key(db) + "-"),
+    ).order_by(Alert.detected_at.desc())).all()
+    data["recent_alerts"] = [public_alert(a) for a in recent]
+    var = next((a for a in recent if a.source_type == "VAR"), None)
+    if var:
+        data["var_latest"] = {
+            "noticenumber": var.source_id, "issued_at": var.source_issued_at.isoformat() if var.source_issued_at else None,
+            "recommendation": (var.meta or {}).get("recommendation") or var.text_verbatim,
+            "period": None, "visual": None, "seismic": None, "url": None,
+        }
+    return envelope(data, response["attribution"], True)
