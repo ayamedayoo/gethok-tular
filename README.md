@@ -4,6 +4,8 @@
 
 Dibuat untuk **MAGMA API Hackathon 2026** oleh William, Samuel (ketua), dan Faris.
 
+**Coba langsung:** https://ayamedayoo.github.io/gethok-tular/ — demo mode contoh (data contoh di browser, tanpa backend). Halaman petugas: akun `admin`, `bpbd.sleman`, `desa.glagaharjo`, atau `posko.kepuharjo` dengan kata sandi apa saja yang tidak kosong.
+
 Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis lengkap ada di [docs/PRD.md](docs/PRD.md).
 
 ---
@@ -101,6 +103,7 @@ Log transparansi bisa diverifikasi siapa pun: `python scripts/verify_log.py http
 ## 7. Tautan repository dan video
 
 - Repository: https://github.com/ayamedayoo/gethok-tular
+- Demo daring (mode contoh, tanpa backend): https://ayamedayoo.github.io/gethok-tular/
 - Video demonstrasi: *(menyusul, Minggu 13 Des)*
 
 ---
