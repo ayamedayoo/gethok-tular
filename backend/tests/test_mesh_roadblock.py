@@ -17,3 +17,14 @@ def test_mesh_road_report_on_service_boundary(db, lat, lng):
     assert block.status == "perlu_verifikasi"
     geom = to_shape(block.geom)
     assert geom.length > 0 and SERVICE_BOUNDS.covers(geom)
+
+
+def test_wifi_report_must_match_authenticated_topic(db):
+    topic = "gt/v1/3404170/up/report/wifi-kalitengah"
+    data = {"node_id": "another-node", "code": 2}
+    assert service.handle_up(db, topic, data) is None
+    assert db.query(MeshReport).count() == 0
+
+    data["node_id"] = "wifi-kalitengah"
+    assert service.handle_up(db, topic, data) == "report"
+    assert db.query(MeshReport).one().node_id == "wifi-kalitengah"

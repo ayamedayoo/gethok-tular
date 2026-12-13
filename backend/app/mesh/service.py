@@ -89,11 +89,14 @@ def _node(db: Session, node_id: str, region_id: str) -> MeshNode | None:
 def handle_up(db: Session, topic_: str, data: dict) -> str | None:
     """Pesan naik dari gateway. Kembalikan jenis yang diproses, atau None bila ditolak."""
     parts = topic_.split("/")
-    if len(parts) != 5 or parts[0] != "gt" or parts[1] != "v1" or parts[3] != "up" or not parts[2].isdigit():
+    if (len(parts) not in (5, 6) or parts[:2] != ["gt", "v1"]
+            or parts[3] != "up" or not parts[2].isascii() or not parts[2].isdigit()):
         return None
     region_id, kind = parts[2], parts[4]
     node_id = str(data.get("node_id") or "")[:20]
     if not node_id or not node_id.replace("!", "").replace("-", "").replace("_", "").isalnum():
+        return None
+    if len(parts) == 6 and data.get("node_id") != parts[5]:
         return None
     run = ""
     if kind == "report" and data.get("simulated") is True:

@@ -67,7 +67,8 @@ void relayOn() {
 bool publish(const char* kind, JsonDocument& doc) {
   doc["node_id"] = NODE_ID;
   char buf[256]; size_t n = serializeJson(doc, buf);
-  return mqtt.publish(topic("up", kind).c_str(), (const uint8_t*)buf, n, false);
+  const String nodeTopic = topic("up", kind) + "/" + NODE_ID;
+  return mqtt.publish(nodeTopic.c_str(), (const uint8_t*)buf, n, false);
 }
 
 void onMessage(char* t, byte* payload, unsigned int len) {
@@ -108,7 +109,8 @@ void connect() {
   while (WiFi.status() != WL_CONNECTED) { WiFi.begin(WIFI_SSID, WIFI_PASS); delay(3000); }
   while (!mqtt.connected()) {
     if (mqtt.connect(NODE_ID, MQTT_USER, MQTT_PASS)) {
-      mqtt.subscribe(topic("down", "#").c_str(), 1);
+      mqtt.subscribe(topic("down", "alert").c_str(), 1);
+      mqtt.subscribe(topic("down", "sound").c_str(), 1);
       show("Tersambung\n" + lastText);
     } else delay(5000);
   }

@@ -27,7 +27,13 @@ Dashboard ──(konfirmasi)──► Backend ──MQTT/TLS──► Mosquitto 
 | naik | `gt/v1/{kec}/up/report` | `{node_id, code 1–3, people, lat, lng, raw}`. Kode 3 dengan koordinat membuat kandidat jalan putus untuk diverifikasi BPBD. Untuk laporan latihan, gateway menyertakan `simulated: true` dan `simulation_run` dari pengumuman sesi. |
 | naik | `gt/v1/{kec}/up/node` | `{node_id, battery}` |
 
-Broker mewajibkan TLS (port 8883) dan memakai ACL per pengguna (`infra/mosquitto/acl`). `{kec}` adalah id kecamatan,
+Tabel untuk pesan naik berlaku pada gateway LoRa. Node WiFi selalu menambahkan `/{node_id}` ke topik naik,
+misalnya `gt/v1/3404170/up/report/wifi-kalitengah`.
+
+Broker mewajibkan TLS (port 8883) dan memakai ACL per akun. Gateway memakai akun `gateway-<kec>` dan
+`MQTT_GATEWAY_PASSWORD` dari penyimpanan rahasia saat menjalankan `gateway.py`. Node WiFi memakai akun
+`node-<kec>-<node_id>` dan password perangkatnya di `secrets.h`. Ikuti
+[panduan pembuatan akun](../infra/README.md#akun-perangkat-mqtt-per-kecamatan). `{kec}` adalah id kecamatan,
 misalnya `3404170` untuk Cangkringan. Teks kabar selalu diakhiri `MAGMA-PVMBG bukan kanal resmi`. Pesan simulasi
 diawali `[SIMULASI]`. Kabar latihan masih bisa ditampilkan dan memicu buzzer pendek. Relay pengeras suara hanya
 dipakai untuk kabar operasi. Pada ESP32 WiFi, timer satu kali mematikan relay walaupun loop sambung ulang sedang

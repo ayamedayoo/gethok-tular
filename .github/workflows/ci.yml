@@ -29,6 +29,8 @@ jobs:
       - run: ruff check app tests ../scripts ../iot/mesh-gateway
       - run: pytest -p no:warnings
       - run: pytest -p no:warnings ../iot/mesh-gateway
+      - run: sh infra/mosquitto/test-acl.sh
+        working-directory: .
       - run: pip-audit --skip-editable
 
   secrets:

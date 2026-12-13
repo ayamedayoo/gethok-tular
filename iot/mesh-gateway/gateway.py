@@ -135,6 +135,9 @@ class Gateway:
 
     # ---------- MQTT ----------
     def _on_connect(self, client, userdata, flags, rc, properties=None):
+        if rc.is_failure:
+            log.error("broker menolak koneksi MQTT (%s)", rc)
+            return
         log.info("MQTT tersambung (%s)", rc)
         for r in self.regions:
             client.subscribe(f"gt/v1/{r}/down/#", qos=1)
@@ -225,7 +228,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Gateway Kentongan Mesh (MQTT <-> Meshtastic)")
     ap.add_argument("--host", required=True)
     ap.add_argument("--port", type=int, default=8883)
-    ap.add_argument("--user", default="gateway")
+    ap.add_argument("--user", help="akun MQTT (bawaan gateway-<id kecamatan>)")
     ap.add_argument("--ca", help="sertifikat CA broker (TLS)")
     ap.add_argument("--no-tls", action="store_true", help="hanya untuk broker lokal pengembangan")
     ap.add_argument("--serial", help="port USB papan gateway, mis. COM5 atau /dev/ttyUSB0")
@@ -234,10 +237,11 @@ def main() -> None:
     ap.add_argument("--nodes", help="JSON {node_id: region_id} bila gateway melayani lebih dari satu kecamatan")
     ap.add_argument("--fake", action="store_true", help="tanpa papan LoRa: tiruan konsol")
     a = ap.parse_args()
-    if not all(r.isdigit() for r in a.region):
+    if not all(r.isascii() and r.isdigit() for r in a.region):
         ap.error("--region harus id kecamatan (angka)")
     if not a.fake and len(set(a.region)) != 1:
         ap.error("satu gateway radio melayani satu kecamatan dan satu channel privat")
+    a.user = a.user or f"gateway-{a.region[0]}"
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     Gateway(a).run()
 
