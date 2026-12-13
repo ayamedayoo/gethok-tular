@@ -16,6 +16,14 @@ function pending() {
 }
 export const pickupRoutes: MockRoute[] = [
   {
+    method: 'GET', path: '/api/ops/vehicles', auth: ['admin', 'bpbd', 'desa'],
+    handler: () => ok([0, 1, 2].map((i) => {
+      const s = getState().operations.shelters[i]
+      return { id: `vehicle-${i + 1}`, name: `Kendaraan desa ${i + 1}`, seats: 8, wheelchair: i === 1, status: 'tersedia',
+        lat: i < 2 ? s.lat : null, lng: i < 2 ? s.lng : null }
+    }), { disaster: false, simulated: getState().simulation.enabled }),
+  },
+  {
     method: 'GET',
     path: '/api/ops/vulnerable',
     auth: ['admin', 'bpbd', 'desa'],

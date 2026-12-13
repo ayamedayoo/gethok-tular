@@ -60,7 +60,7 @@ Nama Kinahrejo/Pangukrejo dalam skenario memakai titik referensi OSM Kanarejo/Pa
 
 ### Peta dan akses tanpa koneksi
 
-Peta memakai MapLibre asli dengan citra Sentinel-2 EOxCloudless 2016 sebagai tampilan awal. Tombol Peta/Satelit mempertahankan posisi dan lapisan. Tombol maksimalkan memperluas peta; tombol pulihkan atau Escape mengembalikan ukurannya. Citra historis memiliki label tahun dan atribusi. NASA Blue Marble menjadi cadangan jika sumber utama gagal.
+Peta memakai MapLibre dengan Esri World Imagery sebagai satelit awal dan Sentinel-2 EOxCloudless 2016 sebagai cadangan. Pilihan peta RBI/Satelit mempertahankan posisi dan lapisan. Tombol maksimalkan memperluas peta; tombol pulihkan atau Escape mengembalikan ukurannya. Esri adalah layanan proprietary; alternatif citra terbuka EOxCloudless 2016 dan gaya vektor OpenFreeMap tersedia di implementasi. Atribusi tiap sumber ditampilkan pada peta.
 
 Build produksi menyimpan kerangka aplikasi, font, dan modul halaman melalui service worker setelah kunjungan pertama berhasil. Halaman yang belum dikunjungi dapat dibuka tanpa koneksi setelah pemasangan cache selesai. Data API, respons petugas, tile peta, dan domain eksternal tidak disimpan oleh service worker. Peta dasar dan citra tetap memerlukan jaringan; data server pada mode live dapat gagal saat offline. Antrean check-in terpisah dari cache ini.
 
@@ -70,7 +70,7 @@ Klien live menyesuaikan nama field backend yang sudah tersedia: status gunung, l
 
 ### Pengecekan frontend — 13 Desember 2026
 
-- 54 pengujian unit lulus, build produksi dan ESLint lulus.
+- 100 pengujian unit mencakup normalisasi respons backend, QR, arah VONA, check-in manual, dan logistik. Jalankan `npm test`, `npm run build`, dan `npm run lint` dari folder frontend.
 - Audit npm: 0 kerentanan; pemindaian direktori frontend dengan gitleaks: tidak ada temuan.
 - Alur latihan: aktivasi, persetujuan zona, 260/420 KK aman, check-in menjadi 261, mengungsi mandiri menjadi 262, cetak tanpa nama keluarga, penghentian simulasi.
 - Peta: satelit sebagai pilihan awal, tile berhasil dimuat, maksimalkan dan Escape, pencarian/filter Kabar, serta tidak ada luapan horizontal pada lebar 360 dan 768 piksel.
@@ -80,3 +80,13 @@ Klien live menyesuaikan nama field backend yang sudah tersedia: status gunung, l
 - Review UI/UX: ukuran target sentuh, hierarki, konsistensi, navigasi keyboard dan cetak diperiksa. Area tabel logistik dapat difokuskan; panel peta menahan fokus pada HP dan menutup sebelum peta dipulihkan.
 - Keadaan kosong, gagal, kedaluwarsa, lokasi ditolak, status belum tersedia serta hasil verifikasi diperiksa dengan respons uji pada klien live.
 - Skrip browser memblokir seluruh domain ESDM. Pengujian tidak memanggil API maupun WMS ESDM.
+
+### Kelengkapan alur frontend
+
+- **Posko (F08):** pilih kode/QR atau tanpa kode. Kedatangan manual memakai nama, jumlah anggota, komposisi, dan persetujuan pencarian; menambah okupansi tanpa mengklaim KK terdaftar sudah aman. Kamera dan gambar QR dibaca lokal. Antrean offline mempertahankan `request_id` dan menolak sesi latihan berbeda.
+- **Cek keaslian (F15):** pindai kamera atau gambar QR berisi kode/tautan `/cek?code=…`; kode diperiksa melalui backend. URL dalam QR tidak dibuka. Teks pesan tetap bisa ditempel.
+- **VONA (F18):** arah dari `vch_other` atau pernyataan eksplisit dalam laporan tampil di peta dan kartu kompas. Teks sumber dan waktu terbit tetap ada. Arah ambigu tidak diganti dengan perkiraan; panah tidak menunjukkan luas atau jangkauan terdampak.
+- **Logistik (F20):** filter pengungsian dan 1–30 hari, seluruh item dari backend, komposisi penghuni, dasar hitung, syarat VONA, dan CSV. Frontend live tidak menghitung ulang rasio; kebutuhan sekali pemberian tetap mengikuti hasil server.
+- **Dashboard (F10):** lapisan pengungsian, kendaraan, jalan putus, dan laporan mesh terbuka dapat dinyalakan/dimatikan. Penanda dapat difokuskan dan membuka rincian. Posisi kendaraan yang belum tersedia tetap kosong; posisi terdaftar tidak disebut GPS waktu nyata. Akun posko tidak memanggil endpoint khusus desa/BPBD.
+
+Uji browser mode contoh: `python frontend/e2e/frontend_complete.py` dari root repo, dengan `UI_BASE_URL` menuju server mode mock. Uji integrasi backend fixture: `frontend/e2e/smoke.py` di CI, termasuk check-in manual, logistik tujuh hari, CSV, dan dekode gambar QR.

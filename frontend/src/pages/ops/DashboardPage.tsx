@@ -10,7 +10,7 @@ import type {
   HazardZone,
   Shelter,
 } from '../../api/types'
-import { OperationalMap } from '../../components/map/OperationalMap'
+import { OperationsOverview } from '../../components/map/OperationsOverview'
 import {
   DataSource,
   DataState,
@@ -60,16 +60,7 @@ export default function DashboardPage() {
               />
             </div>
             <div className="split">
-              <OperationalMap
-                zones={zones.data?.data ?? []}
-                points={
-                  shelters.data?.data.map((s) => ({
-                    ...s,
-                    kind: 'shelter',
-                    warning: s.in_zone,
-                  })) ?? []
-                }
-              />
+              <OperationsOverview zones={zones.data?.data ?? []} shelters={shelters.data?.data ?? []} />
               <Panel title="Pelaksanaan evakuasi">
                 {p ? (
                   <>

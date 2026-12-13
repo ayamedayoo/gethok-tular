@@ -416,23 +416,26 @@ export const operationsRoutes: MockRoute[] = [
       if (existing) return ok(existing, { simulated: true, disaster: false })
       const home = ops.households.find((h) => h.code === b.household_code)
       const shelter = ops.shelters.find((s) => s.id === b.shelter_id)
-      if (!home || !shelter)
+      if (!shelter || (b.household_code && !home))
         return fail(
           422,
           'input',
           'Kode keluarga atau pengungsian tidak ditemukan.',
         )
-      if (
+      const members = home?.members ?? Number(b.people)
+      if (!home && (typeof b.head_name !== 'string' || !b.head_name.trim() || b.head_name.length > 120 || !Number.isInteger(members) || members < 1 || members > 30))
+        return fail(422, 'input', 'Isi nama kepala keluarga dan jumlah anggota (1–30).')
+      if (home && (
         ops.checkins.some(
           (c) => c.household_code === home.code && !c.checked_out_at,
         )
-      )
+      ))
         return fail(409, 'duplicate', 'Keluarga sudah tercatat masuk.')
       if (shelter.in_zone && approved())
         return fail(422, 'zone', 'Pengungsian berada dalam zona aktif.')
-      if (shelter.occupied + home.members > shelter.capacity)
+      if (shelter.occupied + members > shelter.capacity)
         return fail(409, 'full', 'Kapasitas pengungsian tidak cukup.')
-      if (isSafe(home))
+      if (home && isSafe(home))
         return fail(
           409,
           'duplicate',
@@ -444,7 +447,7 @@ export const operationsRoutes: MockRoute[] = [
           (x) => !Number.isInteger(x) || Number(x) < 0,
         ) ||
         Object.values(composition).reduce<number>((n, x) => n + Number(x), 0) >
-          home.members
+          members
       )
         return fail(
           422,
@@ -454,10 +457,10 @@ export const operationsRoutes: MockRoute[] = [
       const checkin = {
         id: crypto.randomUUID(),
         request_id: String(b.request_id),
-        household_code: home.code,
-        head_name: home.head_name,
+        household_code: home?.code ?? null,
+        head_name: home?.head_name ?? String(b.head_name).trim(),
         shelter_id: shelter.id,
-        people: home.members,
+        people: members,
         composition: {
           balita: Number(composition.balita ?? 0),
           lansia: Number(composition.lansia ?? 0),
@@ -475,13 +478,13 @@ export const operationsRoutes: MockRoute[] = [
           checkins: [checkin, ...s.operations.checkins],
           shelters: s.operations.shelters.map((x) => {
             if (x.id === shelter.id)
-              return { ...x, occupied: x.occupied + home.members }
-            if (home.status === 'perlu_pindah' && x.name === home.shelter_name)
+              return { ...x, occupied: x.occupied + members }
+            if (home?.status === 'perlu_pindah' && x.name === home.shelter_name)
               return { ...x, occupied: Math.max(0, x.occupied - home.members) }
             return x
           }),
           households: s.operations.households.map((h) =>
-            h.id === home.id
+            h.id === home?.id
               ? { ...h, status: 'aman', shelter_name: shelter.name }
               : h,
           ),
@@ -616,7 +619,7 @@ export function advanceScenario() {
     user: null,
     body: {
       request_id: 'scenario-' + home.id,
-      household_code: home.code,
+      household_code: home?.code ?? null,
       shelter_id: shelter.id,
       composition: {},
     },

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { normalizeResponse, responseErrorMessage } from './normalize'
+import { readFileSync } from 'node:fs'
+import type { VolcanoDetail, LogisticsNeeds } from './types'
 
 const envelope = (data: unknown) => ({
   data,
@@ -7,6 +9,19 @@ const envelope = (data: unknown) => ({
   simulated: false,
 })
 describe('format backend utama', () => {
+  it('membaca arah dan teks VONA dari fixture backend asli', () => {
+    const raw = JSON.parse(readFileSync('../backend/fixtures/magma/vona_detail.json', 'utf8')).data
+    const result = normalizeResponse('/api/public/volcanoes/SMR', envelope({ vona_latest: raw })) as { data: VolcanoDetail }
+    expect(result.data.vona_latest?.ash_direction).toBe('Ash cloud moving to east.')
+    expect(result.data.vona_latest?.text).toBe(raw.description)
+    expect(result.data.vona_latest?.issued_at).toBe(raw.issued_utc)
+    const fallback = normalizeResponse('/api/public/volcanoes/SMR', envelope({ vona_latest: { ...raw, vch_other: null } })) as { data: VolcanoDetail }
+    expect(fallback.data.vona_latest?.ash_direction).toBe('Ash cloud moving to east.')
+  })
+  it('mempertahankan periode, alasan, dan komposisi logistik dari server', () => {
+    const data = { label: 'Rasio BPBD', days: 7, shelters: [{ shelter_id: 's1', people: 10, composition: { balita: 2 }, items: [{ key: 'popok', jumlah: 84, alasan: 'Data komposisi' }] }] }
+    expect((normalizeResponse('/api/ops/recovery/needs?days=7', envelope(data)) as { data: LogisticsNeeds }).data).toEqual(data)
+  })
   it('mengambil titik gempa dari meta backend, dan mengabaikan koordinat di luar Indonesia', () => {
     const result = normalizeResponse('/api/public/alerts?limit=50', envelope([
       { id: 'a', source_type: 'EQ', meta: { lat: '-8.21', lng: '110.52', place: 'Selatan Jawa' } },
@@ -23,8 +38,12 @@ describe('format backend utama', () => {
         { key: 'air_minum', nama: 'Air minum', jumlah: 17.5, satuan: 'liter' },
         { key: 'masker', nama: 'Masker', jumlah: 14, satuan: 'buah' },
       ],
-    }] })) as { data: { name: string; water_l: number; masks: number }[] }
-    expect(result.data[0]).toMatchObject({ name: 'Posko Uji', water_l: 17.5, masks: 14 })
+    }] })) as { data: { shelters: { shelter: string; items: { key: string; jumlah: number }[] }[] } }
+    expect(result.data.shelters[0].shelter).toBe('Posko Uji')
+    expect(result.data.shelters[0].items).toEqual([
+      { key: 'air_minum', nama: 'Air minum', jumlah: 17.5, satuan: 'liter' },
+      { key: 'masker', nama: 'Masker', jumlah: 14, satuan: 'buah' },
+    ])
   })
   it('meneruskan teks level sumber dan tidak memberi level saat status hilang', () => {
     const result = normalizeResponse(

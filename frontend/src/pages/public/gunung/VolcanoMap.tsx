@@ -15,6 +15,7 @@ import { ZONE_COLOR } from '../../../components/map/colors'
 import { INDONESIA } from '../../../components/map/bounds'
 import { MapView } from '../../../components/map/MapView'
 import { useVolcanoMarkers } from '../../../components/map/volcanoMarkers'
+import { useVonaDirection } from '../../../components/map/vonaDirection'
 import { SourceBadge } from '../../../components/SourceBadge'
 import { formatTanggalZona } from '../../../lib/time'
 import { prefersReducedMotion } from '../../../lib/useMediaQuery'
@@ -86,6 +87,7 @@ export function VolcanoMap({
   const selected = volcanoes.find((v) => v.code === selectedCode) ?? null
 
   useVolcanoMarkers(map, volcanoes, selectedCode, onSelect)
+  useVonaDirection(map, detail?.code === selectedCode ? detail : null)
   // Gempa/tsunami dan gerakan tanah ikut tampil di peta beranda (kabar yang punya koordinat).
   const navigate = useNavigate()
   const alerts = useData<AlertSummary[]>('/api/public/alerts?limit=50', true, 30000)

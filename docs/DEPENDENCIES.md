@@ -97,7 +97,8 @@ Alat audit antarmuka terpisah: axe-core 4.14.1 (MPL-2.0), https://registry.npmjs
 | Sumber | Pemakaian | Lisensi dan atribusi |
 |---|---|---|
 | OpenFreeMap / OpenMapTiles | Peta vektor dan label jalan | Gaya BSD-3-Clause, data OpenStreetMap ODbL. Atribusi pada kontrol peta. https://openfreemap.org/ |
-| EOxCloudless / Sentinel-2 2016 | Citra satelit awal, tile sampai zoom 14 | CC BY 4.0. Atribusi EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) pada peta dan hasil tangkapan layar. Layanan publik mengikuti fair use tanpa jaminan uptime. https://cloudless.eox.at/documentation/faq |
+| Esri World Imagery | Citra satelit awal | Layanan proprietary; penggunaan mengikuti ketentuan Esri dan atribusi penyedia citra pada peta. Alternatif citra terbuka yang tersedia: EOxCloudless 2016; alternatif gaya vektor: OpenFreeMap. https://www.esri.com/content/dam/arcgisonline/docs/tou_summary.pdf |
+| EOxCloudless / Sentinel-2 2016 | Cadangan citra satelit, tile sampai zoom 14 | CC BY 4.0. Atribusi EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) pada peta dan hasil tangkapan layar. Layanan publik mengikuti fair use tanpa jaminan uptime. https://cloudless.eox.at/documentation/faq |
 | NASA Blue Marble / GIBS | Cadangan citra historis jika sumber utama gagal | Data NASA terbuka, ucapan terima kasih NASA Blue Marble / GIBS pada peta. https://nasa-gibs.github.io/gibs-api-docs/access-basics/ |
 | AWS Terrain Tiles | Relief terrarium | Data terbuka dengan atribusi Terrain Tiles / AWS Open Data dan sumber asal. https://registry.opendata.aws/terrain-tiles/ |
 | OpenStreetMap / Overpass | Titik referensi dusun dalam contoh Merapi | ODbL 1.0. Kalitengah Lor node 10980585803, Kalitengah Kidul 10980585802, Srunen 10980585796, Petung 10980601905. Nama Kinahrejo/Pangukrejo mengikuti brief, dengan titik referensi Kanarejo 10979143110/Pangunrejo 10980601910. Titik referensi bukan koordinat rumah warga. |

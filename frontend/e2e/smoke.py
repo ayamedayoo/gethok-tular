@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -81,7 +82,7 @@ with sync_playwright() as p:
     homes = get(f"/api/ops/evac-progress/{progress['episode']['id']}/households?status=belum")
     assert len(homes) >= 2
     home = homes[0]
-    shelter = next(s for s in get("/api/public/shelters") if not s["in_zone"] and s["remaining"] >= home["members"])
+    shelter = next(s for s in get("/api/public/shelters") if not s["in_zone"] and s["remaining"] >= home["members"] + 4)
     go("/ops/posko")
     page.get_by_label("Pengungsian", exact=True).select_option(shelter["id"])
     page.get_by_label("Kode kartu keluarga").fill(home["code"])
@@ -99,6 +100,53 @@ with sync_playwright() as p:
     content = report.read_text(encoding="utf-8")
     assert progress["episode"]["recommendation_text"] in content
     assert all(h["head_name"] not in content and h["code"] not in content for h in homes)
+
+    # Kedatangan tanpa kode: dihitung pada okupansi, bukan sebagai KK terdaftar yang aman.
+    go("/ops/posko")
+    page.get_by_label("Pengungsian", exact=True).select_option(shelter["id"])
+    occupied = next(s for s in get("/api/public/shelters") if s["id"] == shelter["id"])["occupied"]
+    initial_needs = get(f"/api/ops/recovery/needs?days=7&shelter_id={shelter['id']}")
+    initial_diapers = next(it["jumlah"] for it in initial_needs["shelters"][0]["items"] if it["key"] == "popok")
+    diapers = initial_diapers + 42
+    page.get_by_text("Tanpa kode", exact=True).click()
+    page.get_by_label("Nama kepala keluarga", exact=True).fill("Keluarga Uji Manual")
+    page.get_by_label("Jumlah anggota keluarga", exact=True).fill("4")
+    page.get_by_label("Balita", exact=True).fill("1")
+    with page.expect_response(lambda r: r.url.endswith("/api/ops/checkins") and r.request.method == "POST") as response:
+        page.get_by_role("button", name="Catat check-in", exact=True).click()
+    assert response.value.ok, response.value.text()
+    manual = response.value.json()["data"]
+    assert manual["household_code"] is None and manual["people"] == 4
+    page.get_by_text("Kedatangan manual tersimpan. Okupansi pengungsian diperbarui.", exact=True).wait_for()
+    assert next(s for s in get("/api/public/shelters") if s["id"] == shelter["id"])["occupied"] == occupied + 4
+    assert get("/api/ops/evac-progress?volcano_code=MER")["totals"]["safe_households"] == safe + 2
+
+    go("/ops/logistik")
+    page.get_by_label("Pengungsian", exact=True).select_option(shelter["id"])
+    page.get_by_label("Periode kebutuhan", exact=True).select_option("7")
+    expect(page.get_by_role("row").filter(has_text="Popok bayi").get_by_text(f"{diapers:,}".replace(",", "."), exact=True)).to_be_visible()
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Ekspor CSV", exact=True).click()
+    supplies = OUT / "logistik-7-hari.csv"
+    download.value.save_as(supplies)
+    csv = supplies.read_text(encoding="utf-8-sig")
+    assert f'"Popok bayi","{diapers}","buah"' in csv
+    assert '"Selimut / tikar"' in csv and "Keluarga Uji Manual" not in csv
+    go("/ops/posko")
+    page.get_by_text("Keluarga Uji Manual", exact=True).locator("..").get_by_role("button", name="Check-out", exact=True).click()
+    expect(page.get_by_text("Keluarga Uji Manual", exact=True)).to_have_count(0)
+
+    # Gambar QR benar-benar didekode lalu dikirim ke endpoint verifikasi backend.
+    code = get("/api/public/sim/alerts?limit=1")[0]["short_code"]
+    qr = OUT / "kode-keaslian.png"
+    subprocess.run(["node", "--input-type=module", "-e", "import QRCode from 'qrcode'; await QRCode.toFile(process.argv[1], process.argv[2], {width:320});", str(qr), code],
+                   cwd=Path(__file__).resolve().parents[1], check=True)
+    go("/cek")
+    with page.expect_response(lambda r: r.url.endswith("/api/public/verify")) as response:
+        page.get_by_label("Gambar QR", exact=True).set_input_files(qr)
+    assert response.value.ok, response.value.text()
+    assert response.value.json()["data"]["result"] in ("asli", "match")
+    expect(page.get_by_label("Teks pesan atau kode keaslian", exact=True)).to_have_value(code.upper())
 
     go("/ops/jemput")
     with page.expect_response(lambda r: r.url.endswith("/api/ops/pickups/plan"), timeout=45000) as response:

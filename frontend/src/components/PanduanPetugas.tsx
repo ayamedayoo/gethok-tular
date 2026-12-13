@@ -116,7 +116,9 @@ export function AlurKerja() {
           Mulai tur
         </button>
       </div>
-      <div className="mt-2 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <details className="workflow-details">
+        <summary>Lihat urutan kerja <span>{alur.reduce((n, f) => n + f.langkah.length, 0)} langkah</span><ChevronRight aria-hidden="true" /></summary>
+        <div className="mt-2 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {alur.map((f, k) => (
           <div key={f.fase}>
             <p className="text-[12px] font-bold tracking-wide text-teal-tua uppercase">{f.fase}</p>
@@ -144,7 +146,8 @@ export function AlurKerja() {
             </ol>
           </div>
         ))}
-      </div>
+        </div>
+      </details>
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { mockLogistics } from '../logistics'
 import { MERAPI, recommendationFor } from '../data/volcanoes'
 import { RECOMMENDATION } from '../data/evacuation'
 import roads from '../data/roads.json'
@@ -302,15 +303,10 @@ export const communityRoutes: MockRoute[] = [
     method: 'GET',
     path: '/api/ops/recovery/needs',
     auth: ['admin', 'bpbd'],
-    handler: () =>
-      ok(
-        getState().operations.shelters.map((s) => ({
-          name: s.name,
-          people: s.occupied,
-          water_l: s.occupied * 2.5,
-          masks: s.occupied,
-        })),
-        { disaster: false, simulated: getState().simulation.enabled },
-      ),
+    handler: ({ query }) => {
+      const days = Number(query.get('days') ?? '1')
+      if (!Number.isInteger(days) || days < 1 || days > 30) return fail(422, 'days', 'Periode harus 1–30 hari.')
+      return ok(mockLogistics(days, query.get('shelter_id')), { disaster: false, simulated: getState().simulation.enabled })
+    },
   },
 ]
