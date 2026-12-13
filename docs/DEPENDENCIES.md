@@ -38,6 +38,9 @@ untuk validasi feed CAP.
 ## Frontend (npm)
 | Nama | Versi | Sumber | Lisensi |
 |---|---|---|---|
+| `@fontsource-variable/geist` | 5.3.1 | https://www.npmjs.com/package/@fontsource-variable/geist | OFL-1.1 |
+| `@tabler/icons-react` | 3.58.0 | https://github.com/tabler/tabler-icons | MIT |
+| `@tabler/icons` (dependensi `@tabler/icons-react`) | 3.58.0 | https://github.com/tabler/tabler-icons | MIT |
 
 ## Infrastruktur / runtime
 | Nama | Versi | Sumber | Lisensi |
