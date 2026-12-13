@@ -65,16 +65,18 @@ def seed_users(db) -> int:
     pw = get_settings().seed_demo_password or os.environ.get("SEED_DEMO_PASSWORD", "")
     # Akun juri berperan admin; kata sandinya terpisah supaya juri tidak memegang sandi akun lain.
     pw_juri = get_settings().seed_juri_password or os.environ.get("SEED_JURI_PASSWORD", "")
-    if len(pw_juri) < 12:
+    # Panitia meminta sandi juri yang mudah diketik di formulir, jadi batasnya 8 karakter.
+    if len(pw_juri) < 8:
         if pw_juri:
-            print("SEED_JURI_PASSWORD kurang dari 12 karakter; akun juri memakai SEED_DEMO_PASSWORD.", file=sys.stderr)
+            print("SEED_JURI_PASSWORD kurang dari 8 karakter; akun juri memakai SEED_DEMO_PASSWORD.", file=sys.stderr)
         pw_juri = pw
     if len(pw) < 12:
         print("SEED_DEMO_PASSWORD belum diisi (min. 12 karakter); akun demo selain juri dilewati.", file=sys.stderr)
     n = 0
     for u in _load("users_demo.json")["users"]:
-        sandi = pw_juri if u["username"] == "juri" else pw
-        if len(sandi) < 12 or db.scalar(select(User).where(User.username == u["username"])):
+        juri = u["username"] == "juri_id"
+        sandi = pw_juri if juri else pw
+        if len(sandi) < (8 if juri else 12) or db.scalar(select(User).where(User.username == u["username"])):
             continue
         db.add(User(username=u["username"], role=u["role"], region_scope=u["region_scope"],
                     password_hash=hash_password(sandi), failed_logins=0))

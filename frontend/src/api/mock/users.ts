@@ -7,7 +7,7 @@ export const MOCK_USERS: User[] = [
   { id: 'u-desa', username: 'desa.glagaharjo', display_name: 'Perangkat Desa Glagaharjo', role: 'desa', region_scope: ['3404170'] },
   { id: 'u-posko', username: 'posko.kepuharjo', display_name: 'Petugas Posko Kepuharjo', role: 'posko', region_scope: ['3404170'] },
   { id: 'u-pengamat', username: 'pengamat', display_name: 'Pengamat', role: 'pengamat', region_scope: ['*'] },
-  { id: 'u-juri', username: 'juri', display_name: 'Dewan Juri', role: 'admin', region_scope: ['*'] },
+  { id: 'u-juri', username: 'juri_id', display_name: 'Dewan Juri', role: 'admin', region_scope: ['*'] },
 ]
 
 const PREFIX = 'mock-token.'

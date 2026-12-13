@@ -18,7 +18,7 @@ const HOME: Record<Role, string> = {
 }
 
 const AKUN_CONTOH = [
-  { username: 'juri', peran: 'Dewan juri', tugas: 'Semua menu dan semua wilayah, setara admin, untuk penilaian.' },
+  { username: 'juri_id', peran: 'Dewan juri', tugas: 'Semua menu dan semua wilayah, setara admin, untuk penilaian.' },
   { username: 'bpbd.sleman', peran: 'Operator BPBD', tugas: 'Pantau wilayah, kirim kabar, atur zona, posko, logistik, dan kanal SMS/WA.' },
   { username: 'desa.glagaharjo', peran: 'Perangkat desa', tugas: 'Absen evakuasi warga desa, jemput warga rentan, lapor kerusakan.' },
   { username: 'posko.kepuharjo', peran: 'Petugas posko', tugas: 'Catat pengungsi yang tiba di barak dan kebutuhan logistiknya.' },
