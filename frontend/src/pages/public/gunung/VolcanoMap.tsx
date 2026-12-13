@@ -6,10 +6,8 @@ import { useZoneLayer, useWmsLayers } from '../../../components/map/layers'
 import { INDONESIA } from '../../../components/map/bounds'
 import { MapView } from '../../../components/map/MapView'
 import { useVolcanoMarkers } from '../../../components/map/volcanoMarkers'
-import { SourceBadge } from '../../../components/SourceBadge'
 import { LEVEL_STYLE } from '../../../lib/levels'
 import { formatTanggalZona } from '../../../lib/time'
-import { prefersReducedMotion } from '../../../lib/useMediaQuery'
 import { currentMonthWib, type WmsLayerId, type YearMonth } from '../../../lib/wms'
 import { LayerPanel } from './LayerPanel'
 
@@ -19,9 +17,9 @@ type Props = {
   detail: VolcanoDetail | null
   onSelect: (code: string) => void
   attribution: Attribution | null
-  simulated: boolean
   /** Tata letak HP: peta di tengah halaman, lebih pendek, gestur kooperatif. */
   compact: boolean
+  selection?: VolcanoSummary
   className?: string
 }
 
@@ -38,7 +36,7 @@ function bounds(geometry: NonNullable<VolcanoDetail['official_zone_geometry']>):
   ]
 }
 
-export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribution, simulated, compact, className = '' }: Props) {
+export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribution, compact, selection, className = '' }: Props) {
   const [map, setMap] = useState<MlMap | null>(null)
   const [zoom, setZoom] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
@@ -49,10 +47,11 @@ export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribut
   const layerButton = useRef<HTMLButtonElement>(null)
 
   const geometry = detail?.code === selectedCode ? detail.official_zone_geometry : null
-  const selected = volcanoes.find((v) => v.code === selectedCode) ?? null
+  const selected = selection ?? volcanoes.find((v) => v.code === selectedCode)
+  const zoneColor = selected?.level ? LEVEL_STYLE[selected.level].hex : '#dbdde2'
 
   useVolcanoMarkers(map, volcanoes, selectedCode, onSelect)
-  useZoneLayer(map, geometry, selected ? LEVEL_STYLE[selected.level].hex : '#1f2328')
+  useZoneLayer(map, geometry, zoneColor)
   useWmsLayers(map, active, month)
 
   useEffect(() => {
@@ -74,16 +73,15 @@ export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribut
   const hadSelection = useRef(false)
   useEffect(() => {
     if (!map) return
-    const duration = prefersReducedMotion() ? 0 : 1100
     const padding = compact ? 28 : 72
     if (geometry) {
-      map.fitBounds(bounds(geometry), { padding, maxZoom: 12.5, duration })
+      map.fitBounds(bounds(geometry), { padding, maxZoom: 12.5, duration: 0 })
       hadSelection.current = true
     } else if (selected) {
-      map.flyTo({ center: [selected.lng, selected.lat], zoom: 10.5, duration })
+      map.jumpTo({ center: [selected.lng, selected.lat], zoom: 10.5 })
       hadSelection.current = true
     } else if (hadSelection.current) {
-      map.fitBounds(INDONESIA, { padding: 24, duration })
+      map.fitBounds(INDONESIA, { padding: 24, duration: 0 })
       hadSelection.current = false
     }
   }, [map, geometry, selected, compact])
@@ -111,13 +109,12 @@ export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribut
         type="button"
         aria-expanded={panelOpen}
         onClick={() => setPanelOpen((o) => !o)}
-        className="absolute top-3 right-3 z-10 inline-flex h-9 items-center gap-2 rounded-kontrol bg-kertas px-3 text-sm font-semibold shadow-apung hover:bg-abu"
+        aria-label="Lapisan peta dan legenda"
+        title="Lapisan peta dan legenda"
+        className="gt-layer-button gt-map-button absolute top-17 right-3 z-10 sm:right-4"
       >
         <Layers className="size-4" aria-hidden="true" />
-        Lapisan
-        <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-nila px-1 text-[11px] text-kertas">
-          {active.length}
-        </span>
+        <span className="hidden sm:inline">Lapisan</span>
       </button>
 
       {panelOpen && (
@@ -130,23 +127,16 @@ export function VolcanoMap({ volcanoes, selectedCode, detail, onSelect, attribut
           zoom={map ? zoom || map.getZoom() : 0}
           failed={wmsFailed}
           onClose={closePanel}
-          sheet={compact}
         />
       )}
 
-      {!compact && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex max-w-[340px] flex-col items-start gap-2">
-          {geometry && zoneDate && selected && (
-            <p className="pointer-events-auto inline-flex items-center gap-2 rounded-kontrol bg-kertas/95 px-3 py-1.5 text-[12.5px] font-semibold shadow-apung">
-              <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
-                <rect x="1" y="1" width="20" height="10" rx="2" fill={LEVEL_STYLE[selected.level].hex} fillOpacity="0.16" stroke={LEVEL_STYLE[selected.level].hex} strokeWidth="2" strokeDasharray="4 2.5" />
-              </svg>
-              Zona Rekomendasi PVMBG per {formatTanggalZona(zoneDate)}
-            </p>
-          )}
-          <SourceBadge variant="overlay" attribution={attribution} simulated={simulated} className="pointer-events-auto" />
-        </div>
+      {geometry && zoneDate && (
+        <p className="pointer-events-none absolute bottom-16 left-3 z-10 flex max-w-[calc(100%-24px)] items-center gap-2 rounded-kontrol bg-kertas/95 px-3 py-2 text-xs font-semibold shadow-apung sm:bottom-10">
+          <span className="w-5 shrink-0 border-t-2 border-dashed" style={{ borderColor: zoneColor }} aria-hidden="true" />
+          Zona Rekomendasi PVMBG per {formatTanggalZona(zoneDate)}
+        </p>
       )}
+      {attribution?.stale && <span className="sr-only">Data peta mungkin kedaluwarsa.</span>}
     </MapView>
   )
 }

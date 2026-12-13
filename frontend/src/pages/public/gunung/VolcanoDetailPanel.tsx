@@ -1,4 +1,4 @@
-import { BellRing, ChevronLeft, ExternalLink, LocateFixed, TriangleAlert } from 'lucide-react'
+import { BellRing, ChevronLeft, ExternalLink, LocateFixed, Mountain, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Attribution, VolcanoDetail } from '../../../api/types'
@@ -23,7 +23,7 @@ const VONA_DOT: Record<string, string> = { GREEN: '#2f8f46', YELLOW: '#e0b100', 
 export function VolcanoDetailPanel({ volcano: v, attribution, simulated, mapSlot, bandClassName = '' }: Props) {
   const var_ = v.var_latest
   const zone = v.official_zone
-  const style = LEVEL_STYLE[v.level]
+  const style = v.level ? LEVEL_STYLE[v.level] : { ring: 'border-garis', soft: 'bg-kertas', hex: '#5b6058' }
 
   return (
     <article aria-labelledby="judul-gunung">
@@ -37,15 +37,15 @@ export function VolcanoDetailPanel({ volcano: v, attribution, simulated, mapSlot
         </Link>
 
         <header className="mt-4 flex items-start gap-4">
-          <LevelBlock level={v.level} size="lg" />
+          {v.level ? <LevelBlock level={v.level} size="lg" /> : <Mountain className="size-9 shrink-0" aria-hidden="true" />}
           <div className="min-w-0 pt-0.5">
             <h1 id="judul-gunung" className="text-[28px] leading-tight font-bold tracking-[-0.02em]">
               {v.name}
             </h1>
             <p className="mt-1 text-[17px] font-semibold">{v.level_text}</p>
             <p className="mt-0.5 text-sm text-kertas/70">
-              Berlaku sejak <span className="tabular">{formatTanggal(v.status_since)}</span>
-              {v.province && <>. {v.province}</>}
+              {v.status_since && <>Berlaku sejak <span className="tabular">{formatTanggal(v.status_since)}</span>{v.province && ' · '}</>}
+              {v.province}
             </p>
           </div>
         </header>
@@ -55,7 +55,7 @@ export function VolcanoDetailPanel({ volcano: v, attribution, simulated, mapSlot
         <div role="alert" className="mt-6 rounded-panel border border-level-3 bg-level-3-muda p-4">
           <p className="flex items-start gap-2 font-semibold text-level-3-teks">
             <TriangleAlert className="mt-0.5 size-[18px] shrink-0" aria-hidden="true" />
-            Rekomendasi terbaru (VAR {formatWaktu(var_.issued_at)}) berbeda dengan zona di peta. Ikuti rekomendasi terbaru.
+            Rekomendasi terbaru {var_.issued_at && `(VAR ${formatWaktu(var_.issued_at)})`} berbeda dengan zona di peta. Ikuti rekomendasi terbaru.
           </p>
           <div className="mt-2 space-y-2 pl-[26px] text-sm leading-relaxed text-level-3-teks">
             <p>
@@ -82,7 +82,7 @@ export function VolcanoDetailPanel({ volcano: v, attribution, simulated, mapSlot
             <p className="teks-verbatim text-[16px] leading-relaxed">{var_.recommendation}</p>
           </div>
           <p className="tabular mt-2 text-[13px] text-batu">
-            Dari laporan VAR terbit {formatWaktu(var_.issued_at)}, nomor {var_.noticenumber}.
+            Laporan VAR {var_.noticenumber}{var_.issued_at && ` · ${formatWaktu(var_.issued_at)}`}
           </p>
         </section>
       )}

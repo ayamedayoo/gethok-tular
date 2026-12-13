@@ -24,6 +24,6 @@ export function isLevel(n: number): n is VolcanoLevel {
 }
 
 /** Urutan daftar gunung: level tertinggi dulu, lalu nama (PRD F02). */
-export function byLevelThenName<T extends { level: VolcanoLevel; name: string }>(a: T, b: T) {
-  return b.level - a.level || a.name.localeCompare(b.name, 'id')
+export function byLevelThenName<T extends { level: VolcanoLevel | null; name: string }>(a: T, b: T) {
+  return (b.level ?? 0) - (a.level ?? 0) || a.name.localeCompare(b.name, 'id')
 }

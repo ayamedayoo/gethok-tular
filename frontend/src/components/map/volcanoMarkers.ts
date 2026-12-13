@@ -7,13 +7,13 @@ function markerElement(v: VolcanoSummary) {
   const el = document.createElement('button')
   el.type = 'button'
   el.className = 'gt-marker'
-  el.dataset.level = String(v.level)
+  el.dataset.level = String(v.level ?? 0)
   el.setAttribute('aria-label', `${v.name}, ${v.level_text}`)
 
   const papan = document.createElement('span')
   papan.className = 'gt-marker-papan'
   const angka = document.createElement('span')
-  angka.textContent = ROMAWI[v.level]
+  angka.textContent = v.level ? ROMAWI[v.level] : '?'
   const nama = document.createElement('span')
   nama.className = 'gt-marker-nama'
   nama.textContent = v.name
@@ -47,13 +47,14 @@ export function useVolcanoMarkers(
     const current = markers.current
     for (const v of volcanoes) {
       const el = markerElement(v)
-      el.style.zIndex = String(v.level * 10)
+      const level = v.level ?? 0
+      el.style.zIndex = String(level * 10)
       el.addEventListener('click', (e) => {
         e.stopPropagation()
         onSelectRef.current(v.code)
       })
       const marker = new maplibregl.Marker({ element: el, anchor: 'bottom-left' }).setLngLat([v.lng, v.lat]).addTo(map)
-      current.set(v.code, { marker, el, level: v.level })
+      current.set(v.code, { marker, el, level })
     }
     return () => {
       current.forEach(({ marker }) => marker.remove())

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, type ReactNode } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Outlet, ScrollRestoration, type RouteObject } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { useHealth } from './api/queries'
 import { AuthProvider } from './auth/AuthProvider'
@@ -44,7 +44,7 @@ function SimulationGuard() {
   return <SimulationWatermark />
 }
 
-const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     element: <PublicLayout />,
     children: [
@@ -74,7 +74,12 @@ const router = createBrowserRouter([
     ],
   },
   { path: '*', element: <NotFoundPage /> },
-])
+]
+
+const router = createBrowserRouter([{
+  element: <><Outlet /><ScrollRestoration /></>,
+  children: routes,
+}])
 
 const queryClient = new QueryClient({
   defaultOptions: {

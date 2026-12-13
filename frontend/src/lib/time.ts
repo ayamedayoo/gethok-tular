@@ -26,6 +26,7 @@ export function formatHari(d: Date = new Date()) {
 
 /** "12 Des 2026, 19.40 WIB" */
 export function formatWaktu(iso: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return formatTanggal(iso)
   return `${formatTanggal(iso)}, ${formatJam(iso)}`
 }
 
