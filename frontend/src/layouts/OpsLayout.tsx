@@ -1,6 +1,9 @@
 import {
   Boxes,
+  Footprints,
+  HousePlus,
   Radio,
+  RouteOff,
   Truck,
   ClipboardCheck,
   FlaskConical,
@@ -53,6 +56,12 @@ const NAV: NavItem[] = [
     icon: Shapes,
     roles: ['bpbd', 'desa'],
   },
+  {
+    to: '/ops/jalan',
+    label: 'Jalan putus',
+    icon: RouteOff,
+    roles: ['bpbd', 'desa'],
+  },
   { to: '/ops/posko', label: 'Posko', icon: Tent, roles: ['bpbd', 'posko'] },
   {
     to: '/ops/kentongan',
@@ -79,6 +88,13 @@ const NAV: NavItem[] = [
     icon: MessageSquareText,
     roles: ['bpbd', 'desa'],
   },
+  {
+    to: '/ops/kerusakan',
+    label: 'Kerusakan',
+    icon: HousePlus,
+    roles: ['bpbd', 'desa', 'posko'],
+  },
+  { to: '/ops/gladi', label: 'Gladi digital', icon: Footprints, roles: ['bpbd'] },
   {
     to: '/ops/simulasi',
     label: 'Mode simulasi',

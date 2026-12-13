@@ -22,14 +22,15 @@ Dashboard ──(konfirmasi)──► Backend ──MQTT/TLS──► Mosquitto 
 | Arah | Topik | Isi |
 |---|---|---|
 | turun | `gt/v1/{kec}/down/alert` | `{alert_id, short_code, mesh_text, node_group, simulated}`. Dikirim hanya setelah operator menekan Umumkan dan mengonfirmasi. |
-| turun | `gt/v1/{kec}/down/sound` | perintah bunyi pengeras suara, juga dengan konfirmasi |
+| turun | `gt/v1/{kec}/down/sound` | `{alert_id, short_code, node_id, pattern, simulated}`. Perintah terkonfirmasi untuk kabar operasi. `node_id: null` untuk grup atau ID node untuk tujuan tunggal. |
 | naik | `gt/v1/{kec}/up/ack` | `{node_id, alert_id}` |
 | naik | `gt/v1/{kec}/up/report` | `{node_id, code 1–3, people, lat, lng, raw}`. Kode 3 (jalan putus) menjadi penutupan jalan berstatus *perlu verifikasi*. Penutupan ini tidak dipakai rute sampai BPBD menyetujuinya. |
 | naik | `gt/v1/{kec}/up/node` | `{node_id, battery}` |
 
 Broker mewajibkan TLS (port 8883) dan memakai ACL per pengguna (`infra/mosquitto/acl`). `{kec}` adalah id kecamatan,
 misalnya `3404170` untuk Cangkringan. Teks kabar selalu diakhiri `MAGMA-PVMBG bukan kanal resmi`. Pesan simulasi
-diawali `[SIMULASI]`.
+diawali `[SIMULASI]`. Kabar latihan masih bisa ditampilkan dan memicu buzzer pendek. Relay pengeras suara hanya
+dipakai untuk kabar operasi. Perbarui backend, gateway, dan firmware WiFi bersama agar protokol bunyi cocok.
 
 ## Demo tanpa papan LoRa
 

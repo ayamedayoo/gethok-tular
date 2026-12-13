@@ -22,6 +22,9 @@ const KabarPage = lazy(() => import('./pages/public/KabarPage'))
 const DashboardPage = lazy(() => import('./pages/ops/DashboardPage'))
 const AbsenPage = lazy(() => import('./pages/ops/AbsenPage'))
 const ZonaPage = lazy(() => import('./pages/ops/ZonaPage'))
+const JalanPage = lazy(() => import('./pages/ops/JalanPage'))
+const GladiPage = lazy(() => import('./pages/ops/GladiPage'))
+const KerusakanPage = lazy(() => import('./pages/ops/KerusakanPage'))
 const PoskoPage = lazy(() => import('./pages/ops/PoskoPage'))
 const SimulasiPage = lazy(() => import('./pages/ops/SimulasiPage'))
 
@@ -243,6 +246,14 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'jalan',
+        element: (
+          <Page>
+            <JalanPage />
+          </Page>
+        ),
+      },
+      {
         path: 'posko',
         element: (
           <Page>
@@ -279,6 +290,14 @@ const router = createBrowserRouter([
         element: (
           <Page>
             <SainsIndexPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'gladi',
+        element: (
+          <Page>
+            <GladiPage />
           </Page>
         ),
       },
@@ -335,6 +354,14 @@ const router = createBrowserRouter([
         element: (
           <Page>
             <KanalPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'kerusakan',
+        element: (
+          <Page>
+            <KerusakanPage />
           </Page>
         ),
       },

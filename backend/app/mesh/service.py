@@ -63,7 +63,10 @@ def announce(db: Session, a: Alert, region_ids: list[str], user_id: uuid.UUID) -
 
 def sound(db: Session, a: Alert, region_id: str, node_id: str | None) -> bool:
     t = mqtt.topic(region_id, "down", "sound")
-    ok = mqtt.bus().publish(t, {"alert_id": str(a.id), "node_id": node_id, "pattern": "umumkan"})
+    ok = mqtt.bus().publish(t, {
+        "alert_id": str(a.id), "short_code": a.short_code[:4], "node_id": node_id,
+        "pattern": "umumkan", "simulated": a.simulated,
+    })
     db.add(AlertDelivery(alert_id=a.id, channel="mesh", target=t, status="bunyi" if ok else "gagal"))
     db.commit()
     return ok

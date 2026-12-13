@@ -29,3 +29,15 @@ export function usePost<T = unknown>(path: string) {
     },
   })
 }
+
+/** Seperti usePost, tetapi path ditentukan saat memanggil (aksi per baris daftar). */
+export function usePostTo<T = unknown>() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ path, body }: { path: string; body: unknown }) =>
+      api.post<Envelope<T>>(path, body),
+    onSuccess: async () => {
+      await qc.invalidateQueries()
+    },
+  })
+}

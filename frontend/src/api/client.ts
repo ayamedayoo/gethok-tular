@@ -81,7 +81,9 @@ async function viaNetwork<T>(
   retried = false,
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const form = body instanceof FormData
+  // FormData (unggah foto) membawa boundary sendiri; jangan timpa Content-Type.
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json'
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
 
   let res: Response
@@ -92,7 +94,9 @@ async function viaNetwork<T>(
       body:
         body === undefined
           ? undefined
-          : JSON.stringify(
+          : form
+            ? body
+            : JSON.stringify(
               path === '/api/ops/simulation'
                 ? {
                     enabled: (body as { enabled: boolean }).enabled,
@@ -127,8 +131,20 @@ function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
     : viaNetwork<T>(method, path, body)
 }
 
+/** Gambar dari endpoint petugas (butuh token), sebagai object URL untuk <img>. */
+async function blobUrl(path: string, retried = false): Promise<string> {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    credentials: 'include',
+  })
+  if (res.status === 401 && !retried && (await refreshToken())) return blobUrl(path, true)
+  if (!res.ok) throw new ApiError(res.status, 'image', 'Foto tidak tersedia.')
+  return URL.createObjectURL(await res.blob())
+}
+
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
+  image: (path: string) => blobUrl(path),
   post: <T>(path: string, body?: unknown) =>
     request<T>('POST', path, body ?? {}),
   delete: <T>(path: string) => request<T>('DELETE', path),

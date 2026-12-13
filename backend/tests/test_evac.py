@@ -421,6 +421,35 @@ def test_announce_requires_confirm_and_publishes(api, hazards, ntfy):
         assert service.handle_up(db, "gt/v1/3404170/down/alert", {"node_id": "a"}) is None
         assert api.post("/api/ops/mesh/sound", json={"alert_id": str(a.id), "region_id": "3404170"},
                         headers=hd).status_code == 422
+        assert api.post("/api/ops/mesh/sound", json={
+            "alert_id": str(a.id), "region_id": "3404170", "confirm": True,
+        }, headers=hd).status_code == 409
+        assert len(bus.sent) == 1
+    finally:
+        mqtt.set_bus(None)
+
+
+def test_sound_requires_target_in_requested_region(api, db):
+    from app.core.models import Alert, MeshNode
+    from app.mesh import mqtt
+
+    a = Alert(source_type="VAR", source_id="uji-bunyi", title="Uji", text_verbatim="Uji", simulated=False)
+    node = MeshNode(id="!abcd1234", name="Node uji", region_id="3404170")
+    db.add_all([a, node])
+    db.commit()
+    hd = login(api, "bpbd.sleman")
+    body = {"alert_id": str(a.id), "region_id": "3404170", "node_id": "!00000000", "confirm": True}
+    bus = mqtt.MemoryBus()
+    mqtt.set_bus(bus)
+    try:
+        assert api.post("/api/ops/mesh/sound", headers=hd, json=body).status_code == 404
+        assert not bus.sent
+        body["node_id"] = node.id
+        assert api.post("/api/ops/mesh/sound", headers=hd, json=body).status_code == 200
+        topic, payload = bus.sent[0]
+        assert topic == "gt/v1/3404170/down/sound"
+        assert payload["node_id"] == node.id and payload["short_code"] == a.short_code[:4]
+        assert payload["simulated"] is False
     finally:
         mqtt.set_bus(None)
 
