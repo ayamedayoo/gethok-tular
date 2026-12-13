@@ -108,7 +108,9 @@ def _include_optional(app: FastAPI) -> None:
     """Router modul anggota lain (evac, mesh) dipasang bila sudah ada."""
     import importlib
 
-    for mod in ("app.evac.routes", "app.mesh.routes", "app.dampak.routes", "app.kanal.routes"):
+    for mod in ("app.evac.routes", "app.mesh.routes", "app.dampak.routes", "app.kanal.routes",
+                "app.sains.abu_routes", "app.sains.gempa_routes", "app.sains.helicorder_routes",
+                "app.sains.lahar_routes", "app.sains.sar_routes", "app.sains.paparan_routes"):
         try:
             m = importlib.import_module(mod)
         except ModuleNotFoundError:
