@@ -1,5 +1,9 @@
 """Uji parser pesan naik gateway (tanpa radio, tanpa broker): python -m pytest iot/mesh-gateway"""
-from gateway import parse_up
+import json
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+from gateway import BEL, Gateway, Radio, parse_up
 
 
 def test_report_with_location():
@@ -22,3 +26,32 @@ def test_ack_and_rejects():
     assert datetime.fromisoformat(payload["rx_at"].replace("Z", "+00:00")).tzinfo is not None
     for bad in ("GTR|x|9|1", "halo", "GTR|x|3|1|abc", "GT|A1F3|MERAPI L3|..."):
         assert parse_up(bad, None) is None
+
+
+def test_sound_routes_to_the_addressed_mesh_node():
+    gateway = Gateway.__new__(Gateway)
+    gateway.radio = Radio(None, 1, True, None, None)
+    gateway.radio.fake = False
+    gateway.radio.iface = Mock()
+    packet = {"node_id": "!abcd1234", "short_code": "a1f3", "pattern": "umumkan", "simulated": False}
+    topic = "gt/v1/3404170/down/sound"
+
+    def send(payload, retain=False):
+        gateway._on_message(None, None, SimpleNamespace(topic=topic, payload=json.dumps(payload).encode(), retain=retain))
+
+    send(packet)
+    (message,), kwargs = gateway.radio.iface.sendText.call_args
+    assert message.startswith(BEL + "GT|A1F3|")
+    assert kwargs == {"destinationId": "!abcd1234", "channelIndex": 1}
+    gateway.radio.iface.reset_mock()
+
+    send(dict(packet, simulated=True))
+    send(packet, retain=True)
+    send(dict(packet, node_id="wifi-node"))
+    send(dict(packet, node_id=""))
+    send(dict(packet, short_code=""))
+    send({key: value for key, value in packet.items() if key != "node_id"})
+    gateway.radio.iface.sendText.assert_not_called()
+
+    send(dict(packet, node_id=None))
+    assert gateway.radio.iface.sendText.call_args.kwargs["destinationId"] == "^all"
