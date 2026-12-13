@@ -13,7 +13,12 @@ def test_report_radio_id_wins_and_no_location():
 
 
 def test_ack_and_rejects():
-    assert parse_up("GTA|!a1b2c3|a1f3", None) == ("ack", {"node_id": "!a1b2c3", "short_code": "A1F3",
-                                                         "rx_at": parse_up("GTA|!a1b2c3|a1f3", None)[1]["rx_at"]})
+    from datetime import datetime
+
+    kind, payload = parse_up("GTA|!a1b2c3|a1f3", None)
+    assert kind == "ack"
+    assert payload["node_id"] == "!a1b2c3"
+    assert payload["short_code"] == "A1F3"
+    assert datetime.fromisoformat(payload["rx_at"].replace("Z", "+00:00")).tzinfo is not None
     for bad in ("GTR|x|9|1", "halo", "GTR|x|3|1|abc", "GT|A1F3|MERAPI L3|..."):
         assert parse_up(bad, None) is None
