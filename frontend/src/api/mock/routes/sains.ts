@@ -41,10 +41,10 @@ function sainsOk<T>(data: T, extra: Record<string, unknown> = {}): MockResponse 
 // ---------------- kecamatan sekitar Merapi (titik referensi mendekati lokasi sebenarnya) ----------------
 type Kec = [id: string, nama: string, kabupaten: string, lat: number, lng: number]
 const KECAMATAN: Kec[] = [
-  ['3404070', 'Cangkringan', 'Sleman', -7.6603, 110.4612],
-  ['3404080', 'Pakem', 'Sleman', -7.6672, 110.4199],
-  ['3404090', 'Turi', 'Sleman', -7.6516, 110.3786],
-  ['3404060', 'Ngemplak', 'Sleman', -7.7061, 110.4436],
+  ['3404170', 'Cangkringan', 'Sleman', -7.6603, 110.4612],
+  ['3404160', 'Pakem', 'Sleman', -7.6672, 110.4199],
+  ['3404150', 'Turi', 'Sleman', -7.6516, 110.3786],
+  ['3404110', 'Ngemplak', 'Sleman', -7.7061, 110.4436],
   ['3310010', 'Kemalang', 'Klaten', -7.6187, 110.5232],
   ['3310020', 'Manisrenggo', 'Klaten', -7.6766, 110.5153],
   ['3310030', 'Karangnongko', 'Klaten', -7.6738, 110.5585],
@@ -521,12 +521,12 @@ const LAHAR_ADVICE: Record<LaharLevel, string> = {
 }
 type River = [name: string, bearing: number, mm1h: number, kec: string[]]
 const RIVERS: River[] = [
-  ['Kali Gendol', 165, 1.0, ['3404070']],
-  ['Kali Opak', 178, 0.8, ['3404070', '3404060']],
+  ['Kali Gendol', 165, 1.0, ['3404170']],
+  ['Kali Opak', 178, 0.8, ['3404170', '3404110']],
   ['Kali Woro', 128, 0.7, ['3310010', '3310020']],
-  ['Kali Kuning', 190, 0.45, ['3404080']],
-  ['Kali Boyong', 200, 0.4, ['3404080', '3404090']],
-  ['Kali Krasak', 228, 0.3, ['3404090', '3308120']],
+  ['Kali Kuning', 190, 0.45, ['3404160']],
+  ['Kali Boyong', 200, 0.4, ['3404160', '3404150']],
+  ['Kali Krasak', 228, 0.3, ['3404150', '3308120']],
   ['Kali Putih', 252, 0.25, ['3308120']],
   ['Kali Pabelan', 292, 0.2, ['3308130', '3308140']],
   ['Kali Apu', 20, 0.15, ['3309010']],
@@ -676,9 +676,9 @@ export function sarResult(code: string, scope: string[]): SarResult | null {
   })
   const total = +features.reduce((n, f) => n + f.properties.luas_km2, 0).toFixed(4)
   const share: [string, number, number][] = [
-    ['3404070', 0.52, 4.1],
+    ['3404170', 0.52, 4.1],
     ['3310010', 0.21, 6.3],
-    ['3404080', 0.12, 7.9],
+    ['3404160', 0.12, 7.9],
     ['3309010', 0.07, 5.6],
   ]
   const ringkasan = share

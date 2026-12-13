@@ -28,9 +28,9 @@ export function seedHouseholds(): HouseholdRow[] {
 }
 
 export const SHELTERS: Shelter[] = [
-  { id: 'wukirsari', name: 'Barak Pengungsian Wukirsari', lat: -7.6581057, lng: 110.4441981, capacity: 400, occupied: 186, region_id: '3404070', facilities: { toilet: true, dapur: true, ramah_disabilitas: true }, is_assembly_point: false, in_zone: false },
-  { id: 'argomulyo', name: 'Balai Desa Argomulyo', lat: -7.6704915, lng: 110.4623034, capacity: 400, occupied: 368, region_id: '3404070', facilities: { toilet: true, dapur: true, ramah_disabilitas: false }, is_assembly_point: false, in_zone: false },
-  { id: 'glagaharjo', name: 'Barak Glagaharjo', lat: -7.6016399, lng: 110.4609847, capacity: 200, occupied: 15, region_id: '3404070', facilities: { toilet: true, dapur: true, ramah_disabilitas: false }, is_assembly_point: false, in_zone: true },
+  { id: 'wukirsari', name: 'Barak Pengungsian Wukirsari', lat: -7.6581057, lng: 110.4441981, capacity: 400, occupied: 186, region_id: '3404170', facilities: { toilet: true, dapur: true, ramah_disabilitas: true }, is_assembly_point: false, in_zone: false },
+  { id: 'argomulyo', name: 'Balai Desa Argomulyo', lat: -7.6704915, lng: 110.4623034, capacity: 400, occupied: 368, region_id: '3404170', facilities: { toilet: true, dapur: true, ramah_disabilitas: false }, is_assembly_point: false, in_zone: false },
+  { id: 'glagaharjo', name: 'Barak Glagaharjo', lat: -7.6016399, lng: 110.4609847, capacity: 200, occupied: 15, region_id: '3404170', facilities: { toilet: true, dapur: true, ramah_disabilitas: false }, is_assembly_point: false, in_zone: true },
 ]
 export type DemoCheckin = Checkin & { request_id: string; searchable: boolean }
 export type OperationsState = {
@@ -67,17 +67,17 @@ function seedMesh(): Pick<OperationsState, 'roadBlocks' | 'meshReports'> {
     ],
     meshReports: [
       {
-        id: 'mr-3', node_id: 'node-a', node_name: 'Glagaharjo', region_id: '3404070', code: 3, label: 'Jalan putus',
+        id: 'mr-3', node_id: 'node-a', node_name: 'Glagaharjo', region_id: '3404170', code: 3, label: 'Jalan putus',
         people: null, lat: DEMO_BLOCK_POINT.lat, lng: DEMO_BLOCK_POINT.lng, raw: 'GTR|!node-a|3|0|-7.6296,110.4557',
         received_at: at(4), handled_at: null, road_block_id: 'rb-mesh-1', simulated: true,
       },
       {
-        id: 'mr-2', node_id: 'node-b', node_name: 'Kepuharjo', region_id: '3404070', code: 2, label: 'Butuh jemput',
+        id: 'mr-2', node_id: 'node-b', node_name: 'Kepuharjo', region_id: '3404170', code: 2, label: 'Butuh jemput',
         people: 4, lat: -7.602714, lng: 110.449065, raw: 'GTR|!node-b|2|4|-7.6027,110.4491',
         received_at: at(9), handled_at: null, road_block_id: null, simulated: true,
       },
       {
-        id: 'mr-1', node_id: 'node-a', node_name: 'Glagaharjo', region_id: '3404070', code: 1, label: 'Evakuasi selesai',
+        id: 'mr-1', node_id: 'node-a', node_name: 'Glagaharjo', region_id: '3404170', code: 1, label: 'Evakuasi selesai',
         people: 215, lat: -7.5838586, lng: 110.4577446, raw: 'GTR|!node-a|1|215|-7.5839,110.4577',
         received_at: at(2), handled_at: null, road_block_id: null, simulated: true,
       },

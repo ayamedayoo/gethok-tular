@@ -4,7 +4,7 @@ import { fail, ok } from '../http'
 import type { MockRoute } from '../router'
 import { getState } from '../store'
 
-const NAMA: Record<string, string> = { '3404070': 'Cangkringan', '3404170': 'Cangkringan', '3404060': 'Pakem' }
+const NAMA: Record<string, string> = { '3404170': 'Cangkringan', '3404160': 'Pakem', '3404110': 'Ngemplak' }
 const DISCLAIMER =
   'Sumber: MAGMA Indonesia, PVMBG. Bukan kanal peringatan resmi PVMBG. Ikuti arahan BPBD dan perangkat desa.'
 

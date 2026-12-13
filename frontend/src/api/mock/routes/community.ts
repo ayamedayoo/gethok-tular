@@ -9,7 +9,7 @@ import { getState } from '../store'
 import type { AlertDetail } from '../../types'
 
 const district = {
-  id: '3404070',
+  id: '3404170',
   name: 'Cangkringan',
   level: 'district' as const,
 }

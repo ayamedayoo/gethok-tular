@@ -582,7 +582,7 @@ export const operationsRoutes: MockRoute[] = [
     auth: [...roles],
     handler: () => active()
       ? ok({ text: '[SIMULASI] GT|A1F3|MERAPI L3|Radius 7km dr puncak|MAGMA-PVMBG bukan kanal resmi',
-          regions: ['3404070'] }, { simulated: true })
+          regions: ['3404170'] }, { simulated: true })
       : fail(422, 'simulation', 'Aktifkan latihan untuk mencoba jaringan contoh.'),
   },
   {

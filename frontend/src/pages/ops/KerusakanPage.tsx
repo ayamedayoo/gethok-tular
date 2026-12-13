@@ -52,7 +52,7 @@ export default function KerusakanPage() {
   const [note, setNote] = useState('')
   const [locating, setLocating] = useState(false)
   const onPoint = useCallback((lat: number, lng: number) => setPick({ lat, lng }), [])
-  const region = user?.region_scope.find((r) => /^\d{7}$/.test(r)) ?? '3404070'
+  const region = user?.region_scope.find((r) => /^\d{7}$/.test(r)) ?? '3404170'
 
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : ''), [file])
   useEffect(() => () => {

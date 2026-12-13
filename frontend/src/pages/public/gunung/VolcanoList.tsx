@@ -169,7 +169,7 @@ function LevelSection({
           <li key={v.code}>
             <Link
               to={`/gunung/${v.code}`}
-              aria-label={`${v.name}, ${v.level_text}, berlaku sejak ${formatTanggal(v.status_since)}`}
+              aria-label={`${v.name}, ${v.level_text}, laporan terakhir ${formatTanggal(v.status_since)}`}
               className="volcano-row lift group -mx-2 flex items-center gap-3 rounded-kontrol px-2 py-2.5 transition-colors duration-150 hover:bg-kertas"
             >
               <FotoGunung
@@ -189,7 +189,7 @@ function LevelSection({
                 )}
               </span>
               <span className="tabular shrink-0 text-right text-[12.5px] leading-tight text-batu">
-                sejak
+                laporan
                 <br />
                 {formatTanggal(v.status_since)}
               </span>
