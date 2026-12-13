@@ -3329,11 +3329,11 @@ tbody tr:hover {
   background: var(--color-navy-50);
 }
 @media (max-width: 1023px) {
-  /* di ponsel tombol pindah ke kanan agar tidak menimpa pilihan level di kiri */
+  /* di ponsel tombol naik ke atas bilah level agar tidak saling menimpa */
   .d-beranda .d-gulir {
     left: auto;
     right: 10px;
-    bottom: 62px;
+    bottom: 116px;
     translate: none;
   }
 }

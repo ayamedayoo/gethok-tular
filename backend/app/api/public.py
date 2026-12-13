@@ -122,6 +122,40 @@ def _zone_fields(db: Session, code: str, simulated: bool = False) -> dict:
                 "zone_mismatch": None}
 
 
+# ---------------- proksi layer peta resmi (F06) ----------------
+_WMS_PATH = "/api/public/geohazard/map-layer/wms"
+_WMS_BOLEH = {"GetMap", "GetLegendGraphic"}
+
+
+@router.get("/peta/wms")
+@limiter.limit("240/minute")
+def peta_wms(request: Request):
+    """Gambar layer WMS resmi lewat server kita: browser tidak memanggil MAGMA langsung (CORS, kuota, cache)."""
+    from app.magma.whitelist import EndpointNotAllowed
+
+    params = {k: v for k, v in request.query_params.items()}
+    req = params.get("request") or params.get("REQUEST")
+    if req not in _WMS_BOLEH:
+        raise HTTPException(400, "Hanya GetMap dan GetLegendGraphic")
+    for k in ("width", "height", "WIDTH", "HEIGHT"):
+        if k in params and (not params[k].isdigit() or not 1 <= int(params[k]) <= 512):
+            raise HTTPException(400, "Ukuran gambar 1-512 piksel")
+    fmt = params.get("format") or params.get("FORMAT") or "image/png"
+    if fmt != "image/png":
+        raise HTTPException(400, "Format hanya image/png")
+    try:
+        isi, tipe, basi = get_client().get_image(_WMS_PATH, params)
+    except EndpointNotAllowed as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except MagmaUnavailable as exc:
+        _unavailable(exc)
+    return Response(isi, media_type=tipe, headers={
+        "Cache-Control": "public, max-age=3600",
+        "X-Sumber": "MAGMA Indonesia, PVMBG",
+        "X-Data-Basi": "1" if basi else "0",
+    })
+
+
 # ---------------- lokasi (F03) ----------------
 @router.get("/location-check")
 def location_check(lat: float = Query(..., ge=-11, le=6), lng: float = Query(..., ge=95, le=141),

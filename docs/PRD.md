@@ -313,7 +313,7 @@ Format: *cerita pengguna → perilaku → kriteria penerimaan (AC)*.
 
 ### F05 — Langganan & push (P0, Samuel)
 **Perilaku:**
-- Warga berlangganan **tanpa akun**: topik ntfy per kecamatan, misal `gt-kec-3404070` (ID kecamatan dari API wilayah). Tidak ada data pribadi yang disimpan.
+- Warga berlangganan **tanpa akun**: topik ntfy per kecamatan, misal `gt-kec-3404170` (ID kecamatan dari API wilayah). Tidak ada data pribadi yang disimpan.
 - Halaman langganan menampilkan: tombol "Buka di aplikasi ntfy", QR topik, dan petunjuk instalasi ntfy versi F-Droid (tanpa Firebase).
 - Opsi web: Server-Sent Events dari backend ke PWA saat halaman terbuka.
 - Format pesan push:

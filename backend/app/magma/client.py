@@ -115,6 +115,33 @@ def guess_source_updated_at(payload: Any) -> datetime | None:
     return None
 
 
+# Jatah tile peta di dalam kuota MAGMA (60/menit, 5000/hari) agar data status tidak kehabisan jatah.
+PETA_PER_MENIT = 25
+PETA_PER_HARI = 1500
+
+
+def _jatah_peta(kv, now: float) -> None:
+    menit = f"rl:peta:{int(now // 60)}"
+    hari = f"rl:peta:hari:{int(now // 86400)}"
+    n = kv.incr(menit)
+    if n == 1:
+        kv.expire(menit, 120)
+    if n > PETA_PER_MENIT:
+        raise QuotaBlocked("Jatah tile peta per menit habis", 60 - now % 60)
+    h = kv.incr(hari)
+    if h == 1:
+        kv.expire(hari, 2 * 86400)
+    if h > PETA_PER_HARI:
+        raise QuotaBlocked("Jatah tile peta harian habis", 86400 - now % 86400)
+
+
+# PNG 1x1 transparan untuk mode fixture: peta tetap jalan tanpa server MAGMA.
+_PNG_KOSONG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000d49444154789c6360000002000105fe02fea70000000049454e44ae426082"
+)
+
+
 def cache_key(path: str, params: dict[str, Any] | None) -> str:
     if not params:
         return path
@@ -157,6 +184,56 @@ class MagmaClient:
         sua = guess_source_updated_at(payload)
         self.cache.put(ep.name, key, payload, payload_hash(payload), now, sua)
         return MagmaResult(payload, now, sua, False, False, ep.name)
+
+    # ---------------- gambar WMS (proksi peta) ----------------
+    def get_image(self, path: str, params: dict[str, Any], *, ttl_s: int = 86400) -> tuple[bytes, str, bool]:
+        """Gambar WMS (GetMap/GetLegendGraphic) lewat whitelist, kuota, dan cache Valkey.
+
+        Browser tidak memanggil server MAGMA langsung. Kembalian: (isi, content-type, basi).
+        """
+        ep, _ = match("GET", path)
+        if ep.name != "wms":
+            raise EndpointNotAllowed(f"{path} bukan layer peta")
+        check_wms_params({k: str(v) for k, v in params.items()})
+        import base64
+        import hashlib
+
+        from app.core.kv import get_kv
+        kv = get_kv()  # decode_responses=True: gambar disimpan sebagai base64
+        h = hashlib.sha256(cache_key(path, params).encode()).hexdigest()
+        k_isi, k_tipe, k_segar = f"wmsimg:{h}", f"wmsimg:{h}:tipe", f"wmsimg:{h}:segar"
+        b64, tipe_lama = kv.get(k_isi), kv.get(k_tipe)
+        lama = base64.b64decode(b64) if b64 else None
+        tipe_lama = (tipe_lama.decode() if isinstance(tipe_lama, bytes) else tipe_lama) or "image/png"
+        if lama is not None and kv.get(k_segar):
+            return lama, tipe_lama, False
+        if self.mode == "fixture":
+            return _PNG_KOSONG, "image/png", False
+        try:
+            assert self.http is not None
+            _jatah_peta(kv, self.clock())
+            if self.quota:
+                self.quota.acquire(ep.name, ep.priority)
+            resp = self.http.get(self.base_url + path, params=params)
+            if resp.status_code == 429:
+                wait = _retry_after_s(resp.headers.get("Retry-After"), self.clock())
+                if self.quota:
+                    self.quota.block_until(self.clock() + wait)
+                raise QuotaBlocked("MAGMA 429", wait)
+            ctype = resp.headers.get("content-type", "").split(";")[0].strip()
+            if resp.status_code >= 400 or not ctype.startswith("image/"):
+                raise MagmaHTTPError(resp.status_code if resp.status_code >= 400 else 415,
+                                     f"layer peta tidak mengembalikan gambar ({ctype or 'tanpa tipe'})")
+        except (QuotaBlocked, httpx.HTTPError, MagmaHTTPError) as exc:
+            if lama is not None:
+                log.warning("WMS gambar gagal (%s); pakai cache lama", exc)
+                return lama, tipe_lama, True
+            raise MagmaUnavailable(str(exc)) from exc
+        simpan = 7 * 86400
+        kv.set(k_isi, base64.b64encode(resp.content).decode(), ex=simpan)
+        kv.set(k_tipe, ctype, ex=simpan)
+        kv.set(k_segar, "1", ex=ttl_s)
+        return resp.content, ctype, False
 
     # ---------------- fixture ----------------
     def _fixture(self, name: str, groups: tuple[str, ...], params: dict[str, Any] | None) -> Any:

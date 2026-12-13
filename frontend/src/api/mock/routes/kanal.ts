@@ -11,10 +11,10 @@ const ROLES = ['desa', 'bpbd', 'admin'] as const
 const TOPIC_RE = /^([0-9]{7}|G:[A-Z]{3,4})$/
 
 export const KANAL_REGIONS: DemoRegion[] = [
-  { id: '3404060', name: 'NGEMPLAK', city_id: '3404' },
-  { id: '3404070', name: 'CANGKRINGAN', city_id: '3404' },
-  { id: '3404080', name: 'PAKEM', city_id: '3404' },
-  { id: '3404090', name: 'TURI', city_id: '3404' },
+  { id: '3404110', name: 'NGEMPLAK', city_id: '3404' },
+  { id: '3404170', name: 'CANGKRINGAN', city_id: '3404' },
+  { id: '3404160', name: 'PAKEM', city_id: '3404' },
+  { id: '3404150', name: 'TURI', city_id: '3404' },
   { id: '3310010', name: 'KEMALANG', city_id: '3310' },
   { id: '3309010', name: 'SELO', city_id: '3309' },
 ]
@@ -23,7 +23,7 @@ type Row = Pelanggan & { topic: string; active: boolean }
 
 function seed(): Row[] {
   const tails = ['4821', '1193', '7350', '0062', '5518', '9024', '3307', '6645', '2289', '8170', '4402', '0915']
-  const topics = ['3404070', '3404070', '3404070', '3404070', '3404070', '3404080', '3404080', '3404090', '3310010', 'G:MER', 'G:MER', '3404060']
+  const topics = ['3404170', '3404170', '3404170', '3404170', '3404170', '3404160', '3404160', '3404150', '3310010', 'G:MER', 'G:MER', '3404110']
   return tails.map((t, i) => ({
     id: `sub-${i + 1}`,
     nomor: `+62•••••${t}`,

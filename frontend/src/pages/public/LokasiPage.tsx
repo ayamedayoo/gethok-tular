@@ -121,7 +121,7 @@ export default function LokasiPage() {
               onChange={(e) => e.target.value && choose(-7.584, 110.458)}
             >
               <option value="">Pilih wilayah</option>
-              <option value="3404070">
+              <option value="3404170">
                 Cangkringan · Sleman
               </option>
             </select>

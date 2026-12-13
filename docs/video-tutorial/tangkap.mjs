@@ -36,5 +36,5 @@ await pc.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.t
 await tunggu(4000)
 await pc.screenshot({ path: `${OUT}/pc-ops.png` }); console.log('ok pc-ops')
 for (const [u, n] of [['/ops/absen', 'pc-absen'], ['/ops/jemput', 'pc-jemput'], ['/ops/kanal', 'pc-kanal'], ['/ops/sains/abu', 'pc-abu'], ['/ops/kentongan', 'pc-kentongan']]) await foto(pc, u, n, { tunggu: 4500 })
-await foto(pc, '/papan/3404070', 'pc-papan', { tunggu: 4000 })
+await foto(pc, '/papan/3404170', 'pc-papan', { tunggu: 4000 })
 await browser.close()

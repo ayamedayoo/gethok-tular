@@ -184,7 +184,7 @@ export const recoveryRoutes: MockRoute[] = [
         id: `dmg-${Date.now().toString(36)}`,
         lat: +lat.toFixed(6),
         lng: +lng.toFixed(6),
-        region_id: String(b.region_id ?? '3404070'),
+        region_id: String(b.region_id ?? '3404170'),
         suggested_category: top,
         suggestion: scores,
         suggestion_label: 'draf, diverifikasi petugas',

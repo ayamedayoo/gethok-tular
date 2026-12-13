@@ -83,7 +83,7 @@ export function VolcanoDetailPanel({
             </h1>
             <p className="mt-1 text-[17px] font-semibold">{v.level_text}</p>
             <p className="mt-0.5 text-sm text-kertas/70">
-              Berlaku sejak{' '}
+              Laporan terakhir{' '}
               <span className="tabular">{formatTanggal(v.status_since)}</span>
               {v.province && <>. {v.province}</>}
             </p>
