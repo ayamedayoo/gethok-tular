@@ -7,6 +7,7 @@ import type {
   VolcanoSummary,
 } from '../../../api/types'
 import { useZoneLayer, useWmsLayers } from '../../../components/map/layers'
+import { ZONE_COLOR } from '../../../components/map/colors'
 import { INDONESIA } from '../../../components/map/bounds'
 import { MapView } from '../../../components/map/MapView'
 import { useVolcanoMarkers } from '../../../components/map/volcanoMarkers'
@@ -31,6 +32,11 @@ type Props = {
   compact: boolean
   className?: string
 }
+
+const nationalPadding = (compact: boolean) =>
+  compact
+    ? { top: 64, bottom: 118, left: 12, right: 12 }
+    : { top: 60, bottom: 84, left: 40, right: 40 }
 
 /** Lapisan yang menyala di halaman gunung (PRD F26). Tile tetap hanya diminta di zoom ≥ 8. */
 const DEFAULT_LAYERS: WmsLayerId[] = ['ga_rek', 'KRB_GA_2023_KSP']
@@ -74,7 +80,7 @@ export function VolcanoMap({
   const selected = volcanoes.find((v) => v.code === selectedCode) ?? null
 
   useVolcanoMarkers(map, volcanoes, selectedCode, onSelect)
-  useZoneLayer(map, geometry, '#171614')
+  useZoneLayer(map, geometry, ZONE_COLOR)
   useWmsLayers(map, active, month)
 
   useEffect(() => {
@@ -92,6 +98,16 @@ export function VolcanoMap({
     }
   }, [map])
 
+  // Pandangan nasional menyisakan ruang di bawah untuk bar level, supaya Jawa tidak tertutup.
+  // Hanya sekali saat peta siap; perpindahan berikutnya diatur efek kamera di bawah.
+  const fitted = useRef(false)
+  useEffect(() => {
+    if (!map || fitted.current) return
+    fitted.current = true
+    if (!selectedCode)
+      map.fitBounds(INDONESIA, { padding: nationalPadding(compact), duration: 0 })
+  }, [map, selectedCode, compact])
+
   // Kamera: ke zona resmi kalau ada, ke puncak kalau belum, kembali ke Indonesia kalau tidak ada pilihan.
   const hadSelection = useRef(false)
   useEffect(() => {
@@ -105,7 +121,7 @@ export function VolcanoMap({
       map.flyTo({ center: [selected.lng, selected.lat], zoom: 10.5, duration })
       hadSelection.current = true
     } else if (hadSelection.current) {
-      map.fitBounds(INDONESIA, { padding: 24, duration })
+      map.fitBounds(INDONESIA, { padding: nationalPadding(compact), duration })
       hadSelection.current = false
     }
   }, [map, geometry, selected, compact])
@@ -175,9 +191,9 @@ export function VolcanoMap({
                   width="20"
                   height="10"
                   rx="2"
-                  fill="#171614"
+                  fill={ZONE_COLOR}
                   fillOpacity="0.16"
-                  stroke="#171614"
+                  stroke={ZONE_COLOR}
                   strokeWidth="2"
                   strokeDasharray="4 2.5"
                 />

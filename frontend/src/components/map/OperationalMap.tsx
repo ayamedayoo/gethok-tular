@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react'
 import type { LineString } from 'geojson'
 import type { HazardZone, RoadBlock } from '../../api/types'
 import { MapView } from './MapView'
+import { ZONE_COLOR } from './colors'
 
 export type MapPoint = {
   name: string
@@ -53,7 +54,7 @@ export function OperationalMap({
           type: 'fill',
           source: id,
           paint: {
-            'fill-color': z.kind === 'official_rek' ? '#171614' : '#7b3fc4',
+            'fill-color': z.kind === 'official_rek' ? ZONE_COLOR : '#7b3fc4',
             'fill-opacity': z.status === 'draf' ? 0.06 : 0.12,
           },
         },
@@ -65,7 +66,7 @@ export function OperationalMap({
           type: 'line',
           source: id,
           paint: {
-            'line-color': z.kind === 'official_rek' ? '#171614' : '#7b3fc4',
+            'line-color': z.kind === 'official_rek' ? ZONE_COLOR : '#7b3fc4',
             'line-width': 2,
             'line-dasharray':
               z.status === 'draf' || z.kind === 'official_rek'
