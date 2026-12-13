@@ -51,7 +51,12 @@ export function QrScanner({ onScan, label = 'Pindai QR' }: { onScan: (text: stri
     const url = URL.createObjectURL(file)
     try {
       const { BrowserQRCodeReader } = await import('@zxing/browser')
-      const result = await new BrowserQRCodeReader().decodeFromImageUrl(url)
+      const result = await new BrowserQRCodeReader().decodeFromImageUrl(url).catch(async () => {
+        // Gambar QR digital dapat dibaca langsung dari kisi modulnya.
+        const { DecodeHintType } = await import('@zxing/library')
+        const hints = new Map([[DecodeHintType.PURE_BARCODE, true]])
+        return new BrowserQRCodeReader(hints).decodeFromImageUrl(url)
+      })
       callback.current(result.getText())
     } catch {
       setError('QR belum terbaca. Pilih gambar yang lebih jelas atau isi secara manual.')
