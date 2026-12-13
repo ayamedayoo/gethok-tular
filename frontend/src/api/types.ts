@@ -360,3 +360,70 @@ export type DashboardSummary = {
 }
 
 export type GeoPoint = Point
+
+/** Gladi Digital (F22): simulasi evakuasi berbasis agen untuk perencanaan. */
+export type GladiCalibration = {
+  /** `bawaan` = asumsi 5 menit; `data_checkin` = median dari check-in Absen Evakuasi (F25). */
+  source: 'bawaan' | 'data_checkin'
+  n: number
+  reaction_median_s: number
+  note: string
+  episode_id?: string
+  episode_started_at?: string
+}
+export type GladiSegment = {
+  name: string
+  highway: string | null
+  length_m: number
+  peak_people: number
+  peak_load_pct: number
+  geometry: LineString
+}
+export type GladiShelter = {
+  shelter_id: string
+  name: string
+  capacity: number
+  occupied_now: number
+  arrivals: number
+  total_after: number
+  over_capacity: boolean
+  excess: number
+}
+export type GladiResult = {
+  label: string
+  simulated: boolean
+  volcano_code: string
+  mode: 'foot' | 'car'
+  created_at: string
+  zones: { id: string; label: string }[]
+  households: number
+  people: number
+  unreachable_people: number
+  not_arrived_people: number
+  evacuation_minutes: { p50: number | null; p90: number | null; p100: number | null }
+  busiest_segments: GladiSegment[]
+  shelters: GladiShelter[]
+  over_capacity: GladiShelter[]
+  parameters: { reaction_median_s: number; seed: number; graph_nodes?: number; graph_edges?: number }
+  calibration: GladiCalibration
+  attribution: string
+}
+
+/** Laporan kerusakan (F24). Saran kategori OpenCLIP hanya draf; petugas yang memutuskan. */
+export type DamageCategory = 'ringan' | 'sedang' | 'berat'
+export type DamageReport = {
+  id: string
+  lat: number
+  lng: number
+  region_id: string | null
+  suggested_category: DamageCategory | null
+  suggestion: Partial<Record<DamageCategory, number>> | null
+  suggestion_label: string
+  verified_category: DamageCategory | null
+  verified_at: string | null
+  status: 'draf' | 'terverifikasi'
+  note: string | null
+  created_at: string
+  photo_url: string
+  simulated: boolean
+}

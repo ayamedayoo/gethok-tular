@@ -381,3 +381,12 @@
     translate: none !important;
   }
 }
+.op-line-label {
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--color-teal-tua);
+  color: white;
+  font: 700 11.5px/1.3 var(--font-sans);
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px white;
+}

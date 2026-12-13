@@ -48,3 +48,44 @@ export function segmentAt(lat: number, lng: number, halfM = 40): LineString {
     ],
   }
 }
+
+const ARAH = ['utara', 'timur laut', 'timur', 'tenggara', 'selatan', 'barat daya', 'barat', 'barat laut']
+
+function bearing(a: number[], b: number[]): number {
+  const [x1, y1] = toXY(a)
+  const [x2, y2] = toXY(b)
+  return (Math.atan2(x2 - x1, y2 - y1) * 180) / Math.PI
+}
+
+function lengthM(a: number[], b: number[]): number {
+  const [x1, y1] = toXY(a)
+  const [x2, y2] = toXY(b)
+  return Math.hypot(x2 - x1, y2 - y1)
+}
+
+/**
+ * Instruksi belok dari geometri rute contoh (tanpa nama jalan, karena fixture tidak menyimpannya).
+ * Ruas lurus digabung; belokan di bawah 40° atau ruas di bawah 60 m dianggap lurus.
+ * Di mode live, instruksi datang dari Valhalla.
+ */
+export function turnInstructions(coords: number[][], destination: string) {
+  const out: { text: string; distance_m: number }[] = []
+  let heading = bearing(coords[0], coords[1])
+  let text = `Mulai ke arah ${ARAH[Math.round((((heading % 360) + 360) % 360) / 45) % 8]}`
+  let dist = 0
+  for (let i = 0; i < coords.length - 1; i++) {
+    const b = bearing(coords[i], coords[i + 1])
+    const turn = ((b - heading + 540) % 360) - 180
+    const seg = lengthM(coords[i], coords[i + 1])
+    if (i > 0 && Math.abs(turn) >= 40 && dist >= 60) {
+      out.push({ text, distance_m: Math.round(dist) })
+      text = turn > 0 ? 'Belok kanan' : 'Belok kiri'
+      dist = 0
+    }
+    heading = b
+    dist += seg
+  }
+  out.push({ text, distance_m: Math.round(dist) })
+  out.push({ text: `Tiba di ${destination}`, distance_m: 0 })
+  return out
+}

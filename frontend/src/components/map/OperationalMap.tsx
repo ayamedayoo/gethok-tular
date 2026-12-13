@@ -16,6 +16,7 @@ export function OperationalMap({
   points = [],
   route,
   blocks = [],
+  lines = [],
   onPoint,
   className = '',
 }: {
@@ -24,6 +25,8 @@ export function OperationalMap({
   route?: LineString
   /** Jalan putus: garis basal + tanda silang; putus-putus selama belum diverifikasi. */
   blocks?: RoadBlock[]
+  /** Ruas yang disorot (mis. ruas terpadat hasil gladi); `strength` 0–1 menentukan tebal garis. */
+  lines?: { id: string; geometry: LineString; label?: string; strength?: number }[]
   onPoint?: (lat: number, lng: number) => void
   className?: string
 }) {
@@ -141,6 +144,42 @@ export function OperationalMap({
         )
       }
     }
+    if (lines.length) {
+      ids.push('op-lines')
+      map.addSource('op-lines', {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: lines.map((l) => ({
+            type: 'Feature',
+            properties: { w: 4 + 6 * Math.max(0, Math.min(1, l.strength ?? 0.5)) },
+            geometry: l.geometry,
+          })),
+        },
+      })
+      map.addLayer({
+        id: 'op-lines-fill',
+        source: 'op-lines',
+        type: 'line',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#fff', 'line-width': ['+', ['get', 'w'], 4] },
+      })
+      map.addLayer({
+        id: 'op-lines-line',
+        source: 'op-lines',
+        type: 'line',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#0b7285', 'line-width': ['get', 'w'] },
+      })
+      for (const l of lines) {
+        if (!l.label) continue
+        const c = l.geometry.coordinates[Math.floor(l.geometry.coordinates.length / 2)]
+        const el = document.createElement('div')
+        el.className = 'op-line-label'
+        el.textContent = l.label
+        markers.push(new maplibregl.Marker({ element: el }).setLngLat([c[0], c[1]]).addTo(map))
+      }
+    }
     points.forEach((p) => {
       const el = document.createElement('div')
       el.className = `op-marker ${p.kind ?? 'village'} ${p.warning ? 'warning' : ''}`
@@ -157,6 +196,7 @@ export function OperationalMap({
       ...points.map((p) => [p.lng, p.lat]),
       ...(route?.coordinates ?? []),
       ...shown.flatMap((b) => (b.geometry as LineString).coordinates),
+      ...lines.flatMap((l) => l.geometry.coordinates),
     ]
     const key = JSON.stringify(coordinates)
     if (coordinates.length && fitted.current !== key) {
@@ -174,7 +214,7 @@ export function OperationalMap({
         if (map.getSource(id)) map.removeSource(id)
       })
     }
-  }, [map, zones, points, route, blocks])
+  }, [map, zones, points, route, blocks, lines])
   useEffect(() => {
     if (!map || !onPoint) return
     const click = (e: maplibregl.MapMouseEvent) =>

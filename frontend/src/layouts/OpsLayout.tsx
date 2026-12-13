@@ -1,5 +1,7 @@
 import {
   Boxes,
+  Footprints,
+  HousePlus,
   Radio,
   RouteOff,
   Truck,
@@ -72,6 +74,13 @@ const NAV: NavItem[] = [
     roles: ['bpbd', 'desa'],
   },
   { to: '/ops/logistik', label: 'Logistik', icon: Boxes, roles: ['bpbd'] },
+  {
+    to: '/ops/kerusakan',
+    label: 'Kerusakan',
+    icon: HousePlus,
+    roles: ['bpbd', 'desa', 'posko'],
+  },
+  { to: '/ops/gladi', label: 'Gladi digital', icon: Footprints, roles: ['bpbd'] },
   {
     to: '/ops/simulasi',
     label: 'Mode simulasi',
