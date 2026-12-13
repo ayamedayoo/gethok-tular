@@ -163,7 +163,7 @@ export function Tur({ nama, langkah }: { nama: string; langkah: LangkahTur[] }) 
             )}
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgb(11 26 36 / 0.62)" mask="url(#tur-lubang)" />
+        <rect width="100%" height="100%" fill="rgb(32 40 53 / 0.62)" mask="url(#tur-lubang)" />
       </svg>
       {kotak && (
         <div

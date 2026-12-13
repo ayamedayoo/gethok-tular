@@ -2,6 +2,7 @@ import { ChevronRight, Search, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Link } from 'react-router'
 import type { VolcanoLevel, VolcanoSummary } from '../../../api/types'
+import { FotoGunung } from '../../../components/FotoGunung'
 import { LevelBlock } from '../../../components/LevelBadge'
 import { LEVEL_NAME, ROMAWI } from '../../../lib/levels'
 import { formatTanggal } from '../../../lib/time'
@@ -163,7 +164,7 @@ function LevelSection({
           </span>
         </div>
       </div>
-      <ul className="mt-1 pl-14">
+      <ul className="mt-1 sm:pl-14">
         {items.map((v) => (
           <li key={v.code}>
             <Link
@@ -171,6 +172,12 @@ function LevelSection({
               aria-label={`${v.name}, ${v.level_text}, berlaku sejak ${formatTanggal(v.status_since)}`}
               className="volcano-row lift group -mx-2 flex items-center gap-3 rounded-kontrol px-2 py-2.5 transition-colors duration-150 hover:bg-kertas"
             >
+              <FotoGunung
+                code={v.code}
+                name={v.name}
+                ukuran="kecil"
+                className="size-12 shrink-0 rounded-xl sm:size-14"
+              />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15.5px] font-semibold">
                   {v.name}

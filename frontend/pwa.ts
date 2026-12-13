@@ -15,7 +15,9 @@ export function offlineShell(): Plugin {
       const files = [
         'index.html',
         'manifest.webmanifest',
-        'favicon.svg',
+        'brand/ikon-32.png',
+        'brand/mark.png',
+        'brand/mark-terang.png',
         ...Object.keys(bundle).filter((name) => /\.(js|css|woff2)$/.test(name)),
       ].map((name) => base + name)
       const version = createHash('sha256')

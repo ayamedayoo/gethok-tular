@@ -340,7 +340,7 @@ tbody tr:hover {
   .news-card:hover,
   .village-row:hover {
     translate: 0 -4px;
-    box-shadow: 0 14px 28px -18px rgb(11 26 36 / 0.4);
+    box-shadow: 0 14px 28px -18px rgb(32 40 53 / 0.4);
   }
   .btn:hover:not(:disabled),
   .btn-secondary:hover:not(:disabled),
@@ -348,7 +348,7 @@ tbody tr:hover {
   .text-action:hover,
   .hazard-filters button:hover {
     translate: 0 -3px;
-    box-shadow: 0 8px 18px -12px rgb(11 26 36 / 0.5);
+    box-shadow: 0 8px 18px -12px rgb(32 40 53 / 0.5);
   }
   .btn:hover:not(:disabled) {
     background: var(--color-navy-700);
@@ -402,7 +402,7 @@ tbody tr:hover {
   max-width: 100%;
   padding: 4px;
   border-radius: 16px;
-  background: rgb(11 26 36 / 0.86);
+  background: rgb(32 40 53 / 0.86);
   backdrop-filter: blur(10px);
   box-shadow: 0 6px 18px -10px rgb(0 0 0 / 0.6);
 }
@@ -687,7 +687,7 @@ tbody tr:hover {
   margin: -44px 14px 0;
   border-radius: 22px;
   background: white;
-  box-shadow: 0 18px 40px -24px rgb(11 26 36 / 0.45);
+  box-shadow: 0 18px 40px -24px rgb(32 40 53 / 0.45);
 }
 .location-distance-number {
   display: flex;
@@ -769,7 +769,7 @@ tbody tr:hover {
   border: 3px solid white;
   border-radius: 50%;
   background: var(--color-navy);
-  box-shadow: 0 0 0 5px #0b1a2426;
+  box-shadow: 0 0 0 5px #20283526;
 }
 .distance-point > b {
   position: absolute;
@@ -843,7 +843,7 @@ tbody tr:hover {
   .hazard-card:hover,
   .metric-card:hover {
     translate: 0 -3px;
-    box-shadow: 0 12px 24px -18px rgb(11 26 36 / 0.35);
+    box-shadow: 0 12px 24px -18px rgb(32 40 53 / 0.35);
   }
 }
 .hazard-card > header {
@@ -3296,5 +3296,115 @@ tbody tr:hover {
 @media (max-width: 640px) {
   .ops-legal {
     padding: 0 16px 24px;
+  }
+}
+
+/* Beranda: peta memenuhi satu layar saat dibuka (laptop dan ponsel). */
+.d-beranda .d-map {
+  height: var(--tinggi-layar, calc(100svh - 56px));
+  min-height: 360px;
+}
+.d-content {
+  scroll-margin-top: 64px;
+}
+.d-gulir {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 10;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--color-kertas);
+  color: var(--color-navy);
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px -8px rgb(32 40 53 / 0.55);
+}
+.d-gulir:hover {
+  background: var(--color-navy-50);
+}
+@media (max-width: 1023px) {
+  /* di ponsel tombol pindah ke kanan agar tidak menimpa pilihan level di kiri */
+  .d-beranda .d-gulir {
+    left: auto;
+    right: 10px;
+    bottom: 62px;
+    translate: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.d-beranda) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Foto gunung (Wikimedia Commons, lisensi terbuka; kredit di src/data/fotoGunung.json) */
+.foto-gunung {
+  display: block;
+  object-fit: cover;
+  background: var(--color-navy-100);
+}
+.foto-gunung-kosong {
+  display: grid;
+  place-items: center;
+  color: var(--color-navy-400);
+  background: linear-gradient(160deg, var(--color-navy-50), var(--color-navy-100));
+}
+.foto-gunung-kosong svg {
+  width: 40%;
+  height: 40%;
+  max-width: 48px;
+  max-height: 48px;
+}
+.highlight-foto {
+  position: relative;
+  margin: -18px -18px 14px;
+  border-radius: 22px 22px 0 0;
+  overflow: hidden;
+}
+.highlight-foto .foto-gunung {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+.highlight-foto figcaption,
+.detail-foto figcaption {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 10.5px;
+}
+.detail-foto {
+  position: relative;
+  margin-top: 12px;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.detail-foto .foto-gunung {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  height: auto;
+  max-height: 340px;
+}
+.detail-foto figcaption a {
+  color: inherit;
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .detail-foto .foto-gunung {
+    aspect-ratio: 16 / 9;
   }
 }

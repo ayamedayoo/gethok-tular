@@ -2,6 +2,8 @@ import { ChevronRight, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router'
 import { useVolcanoDetails } from '../../../api/queries'
 import type { VolcanoSummary } from '../../../api/types'
+import { FotoGunung } from '../../../components/FotoGunung'
+import { kreditFoto, teksKredit } from '../../../lib/fotoGunung'
 import { LevelBlock } from '../../../components/LevelBadge'
 
 export function Highlights({
@@ -45,9 +47,14 @@ export function Highlights({
             (d?.official_zone?.RADUM != null
               ? d.official_zone.RADUM / 1000
               : null)
+          const kredit = kreditFoto(v.code)
           return (
             <li key={v.code}>
               <Link className="highlight-card lift" to={`/gunung/${v.code}`}>
+                <figure className="highlight-foto">
+                  <FotoGunung code={v.code} name={v.name} />
+                  {kredit && <figcaption>{teksKredit(kredit)}</figcaption>}
+                </figure>
                 <div className="flex items-center gap-3">
                   <LevelBlock level={v.level} size="md" />
                   <div className="min-w-0 flex-1">

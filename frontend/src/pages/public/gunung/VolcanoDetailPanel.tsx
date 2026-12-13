@@ -8,6 +8,8 @@ import {
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Attribution, VolcanoDetail } from '../../../api/types'
+import { FotoGunung } from '../../../components/FotoGunung'
+import { kreditFoto, teksKredit } from '../../../lib/fotoGunung'
 import { LevelBlock } from '../../../components/LevelBadge'
 import { SourceBadge } from '../../../components/SourceBadge'
 import { VerbatimText } from '../../../components/VerbatimText'
@@ -45,6 +47,7 @@ export function VolcanoDetailPanel({
 }: Props) {
   const var_ = v.var_latest
   const zone = v.official_zone
+  const kredit = kreditFoto(v.code)
 
   return (
     <article aria-labelledby="judul-gunung">
@@ -56,6 +59,18 @@ export function VolcanoDetailPanel({
           <ChevronLeft className="size-4" aria-hidden="true" />
           Semua gunung
         </Link>
+
+        <figure className="detail-foto">
+          <FotoGunung code={v.code} name={v.name} />
+          {kredit && (
+            <figcaption>
+              <a href={kredit.sumber} target="_blank" rel="noreferrer">
+                {teksKredit(kredit)}
+                <span className="sr-only"> (membuka Wikimedia Commons)</span>
+              </a>
+            </figcaption>
+          )}
+        </figure>
 
         <header className="mt-4 flex items-start gap-4">
           <LevelBlock level={v.level} size="lg" />

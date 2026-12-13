@@ -19,7 +19,7 @@ const ROWS: Row[] = [
   ['LWK', 'Lewotobi Laki-laki', -8.542, 122.775, 'Nusa Tenggara Timur', 3, '2026-10-21'],
   ['SMR', 'Semeru', -8.1077, 112.922, 'Jawa Timur', 2, '2026-06-14'],
   ['IBU', 'Ibu', 1.488, 127.63, 'Maluku Utara', 2, '2026-03-02'],
-  ['ILW', 'Ili Lewotolok', -8.272, 123.505, 'Nusa Tenggara Timur', 2, '2025-12-09'],
+  ['LEW', 'Ili Lewotolok', -8.272, 123.505, 'Nusa Tenggara Timur', 2, '2025-12-09'],
   ['KRA', 'Anak Krakatau', -6.102, 105.423, 'Lampung', 2, '2026-01-18'],
   ['MAR', 'Marapi', -0.381, 100.473, 'Sumatera Barat', 2, '2026-08-27'],
   ['DUK', 'Dukono', 1.693, 127.894, 'Maluku Utara', 2, '2025-07-30'],
@@ -36,8 +36,8 @@ const ROWS: Row[] = [
   ['RAU', 'Raung', -8.125, 114.042, 'Jawa Timur', 1, '2026-03-21'],
   ['IJE', 'Ijen', -8.058, 114.242, 'Jawa Timur', 1, '2026-09-19'],
   ['AGU', 'Agung', -8.343, 115.508, 'Bali', 1, '2026-02-08'],
-  ['BTR', 'Batur', -8.242, 115.375, 'Bali', 1, '2026-06-06'],
-  ['GAM', 'Gamalama', 0.81, 127.325, 'Maluku Utara', 1, '2026-07-14'],
+  ['BAT', 'Batur', -8.242, 115.375, 'Bali', 1, '2026-06-06'],
+  ['GML', 'Gamalama', 0.81, 127.325, 'Maluku Utara', 1, '2026-07-14'],
   ['BAN', 'Banda Api', -4.525, 129.871, 'Maluku', 1, '2026-05-29'],
 ]
 

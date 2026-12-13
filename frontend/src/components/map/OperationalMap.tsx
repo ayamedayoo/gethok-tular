@@ -96,7 +96,7 @@ export function OperationalMap({
         id: 'op-route-line',
         source: 'op-route',
         type: 'line',
-        paint: { 'line-color': '#0b1a24', 'line-width': 5 },
+        paint: { 'line-color': '#202835', 'line-width': 5 },
       })
     }
     const shown = blocks.filter(
