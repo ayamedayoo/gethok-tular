@@ -35,6 +35,8 @@ with sync_playwright() as p:
 
     context.route("**/*", intercept)
     page = context.new_page()
+    refreshes = []
+    page.on("request", lambda request: refreshes.append(1) if request.url.endswith("/api/auth/refresh") else None)
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("dialog", lambda dialog: dialog.accept())
     page.goto(BASE + "/masuk")
@@ -45,18 +47,29 @@ with sync_playwright() as p:
     token = response.value.json()["access_token"]
     api = p.request.new_context(base_url=API, extra_http_headers={"Authorization": "Bearer " + token})
     page.wait_for_url("**/ops")
+    # Satu muat ulang memeriksa cookie httpOnly. Selanjutnya gunakan tautan aplikasi.
+    page.reload(wait_until="domcontentloaded")
+    expect(page.get_by_role("heading", name="Ringkasan wilayah", exact=True)).to_be_visible()
+
+    def go(path):
+        links = page.locator(f'a[href="{path}"]:visible')
+        if links.count():
+            links.first.click()
+        else:
+            page.goto(BASE + path, wait_until="domcontentloaded")
+        page.wait_for_url(BASE + path)
 
     def get(path):
         response = api.get(path)
         assert response.ok, (path, response.status, response.text())
         return response.json()["data"]
 
-    page.goto(BASE + "/ops/simulasi")
+    go("/ops/simulasi")
     page.get_by_label("Skenario").select_option("merapi_naik_awas")
     page.get_by_role("button", name="Aktifkan simulasi", exact=True).click()
     page.get_by_role("button", name="Hentikan latihan", exact=True).wait_for()
     before = get("/api/ops/evac-progress?volcano_code=MER")
-    page.goto(BASE + "/ops/zona")
+    go("/ops/zona")
     page.get_by_role("button", name="Setujui zona", exact=True).click()
     page.get_by_role("link", name="Lihat absen evakuasi").wait_for()
     progress = get("/api/ops/evac-progress?volcano_code=MER")
@@ -67,12 +80,12 @@ with sync_playwright() as p:
     assert len(homes) >= 2
     home = homes[0]
     shelter = next(s for s in get("/api/public/shelters") if not s["in_zone"] and s["remaining"] >= home["members"])
-    page.goto(BASE + "/ops/posko")
+    go("/ops/posko")
     page.get_by_label("Pengungsian", exact=True).select_option(shelter["id"])
     page.get_by_label("Kode kartu keluarga").fill(home["code"])
     page.get_by_role("button", name="Catat check-in", exact=True).click()
     page.get_by_text("Check-in tersimpan. Progres Absen evakuasi diperbarui.", exact=True).wait_for()
-    page.goto(BASE + "/ops/absen")
+    go("/ops/absen")
     expect(page.get_by_text(f"{safe + 1} / {total} KK aman", exact=True).first).to_be_visible()
     page.get_by_role("button", name=homes[1]["dusun"], exact=False).first.click()
     page.get_by_role("button", name="Tandai mengungsi mandiri", exact=True).first.click()
@@ -85,7 +98,7 @@ with sync_playwright() as p:
     assert progress["episode"]["recommendation_text"] in content
     assert all(h["head_name"] not in content and h["code"] not in content for h in homes)
 
-    page.goto(BASE + "/ops/jemput")
+    go("/ops/jemput")
     with page.expect_response(lambda r: r.url.endswith("/api/ops/pickups/plan"), timeout=45000) as response:
         page.get_by_role("button", name=re.compile("Susun rencana")).click()
     assert response.value.ok, response.value.text()
@@ -95,14 +108,14 @@ with sync_playwright() as p:
         first_stop = plan["vehicles"][0]["stops"][0]
         expect(page.get_by_text(first_stop["household_code"], exact=False).first).to_be_visible()
 
-    page.goto(BASE + "/ops/kentongan")
+    go("/ops/kentongan")
     expect(page.get_by_label("Kabar yang diteruskan")).to_be_visible()
     expect(page.get_by_role("button", name="Umumkan ke kentongan")).to_be_disabled(timeout=15000)
     expect(page.get_by_text("Belum ada node terdaftar.", exact=False)).to_be_visible()
     expect(page.get_by_role("button", name="Salin naskah")).to_be_enabled(timeout=15000)
-    page.goto(BASE + "/langganan")
+    go("/langganan")
     expect(page.get_by_text(re.compile("gt-sim-")).first).to_be_visible()
-    page.goto(BASE + "/rute?lat=-7.584&lng=110.458")
+    go("/rute?lat=-7.584&lng=110.458")
     # Valhalla tidak dipasang pada server uji; kegagalan harus terlihat, tanpa rute palsu.
     expect(page.get_by_text(re.compile("ikuti arahan petugas", re.I)).first).to_be_visible(timeout=15000)
 
@@ -111,19 +124,21 @@ with sync_playwright() as p:
     for width in [360, 1440]:
         page.set_viewport_size({"width": width, "height": 900})
         for path in paths:
-            page.goto(BASE + path, wait_until="domcontentloaded")
+            go(path)
             page.locator("h1").first.wait_for()
             page.wait_for_timeout(700)
             assert page.evaluate("document.documentElement.scrollWidth") <= width, (width, path)
             assert "NaN" not in page.inner_text("body"), path
             name = path.strip("/").replace("/", "-") or "beranda"
             page.screenshot(path=str(OUT / f"{name}-{width}.png"), full_page=True)
-    page.goto(BASE + "/ops/simulasi")
+    go("/ops/simulasi")
     page.get_by_role("button", name="Hentikan latihan", exact=True).click()
     page.get_by_role("button", name="Aktifkan simulasi", exact=True).wait_for()
     expect(page.get_by_test_id("simulation-watermark")).to_have_count(0)
     assert get("/api/ops/checkins") == []
     assert not errors, errors
+    assert len(refreshes) < 30, "Navigasi uji tidak boleh membanjiri endpoint pemulihan sesi."
     print(json.dumps({"result": "passed", "screenshots": len(paths) * 2, "blocked_esdm": len(blocked),
-                      "households": total, "safe_after": safe + 2, "javascript_errors": errors}))
+                      "households": total, "safe_after": safe + 2, "session_restores": len(refreshes),
+                      "javascript_errors": errors}))
     browser.close()
