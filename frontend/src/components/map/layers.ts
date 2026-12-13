@@ -24,7 +24,7 @@ function firstLabelLayer(map: MlMap) {
 /** Poligon Zona Rekomendasi resmi (dari backend) digambar dengan garis putus-putus warna level. */
 export function useZoneLayer(map: MlMap | null, geometry: Polygon | MultiPolygon | null, color: string) {
   useEffect(() => {
-    if (!map || !geometry) return
+    if (!map?.getStyle() || !geometry) return
     const data = { type: 'Feature' as const, properties: {}, geometry }
     const existing = map.getSource(ZONE_SOURCE) as GeoJSONSource | undefined
     if (existing) {
@@ -63,7 +63,7 @@ const wmsId = (id: WmsLayerId) => `wms-${id}`
  */
 export function useWmsLayers(map: MlMap | null, active: WmsLayerId[], month: YearMonth) {
   useEffect(() => {
-    if (!map) return
+    if (!map?.getStyle()) return
     for (const def of WMS_LAYERS) {
       const id = wmsId(def.id)
       const on = active.includes(def.id)

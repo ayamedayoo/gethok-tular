@@ -1,6 +1,5 @@
 import { X, ZoomIn } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import {
   namaBulan,
   previousMonth,
@@ -23,35 +22,31 @@ type Props = {
   /** Ada tile WMS yang gagal dimuat. */
   failed: boolean
   onClose: () => void
-  /** Di HP panel tampil sebagai lembar dari bawah layar. */
-  sheet: boolean
 }
 
-export function LayerPanel({ active, onToggle, month, currentMonth, onMonthFallback, zoom, failed, onClose, sheet }: Props) {
+export function LayerPanel({ active, onToggle, month, currentMonth, onMonthFallback, zoom, failed, onClose }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     headingRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
   const tooFar = zoom < WMS_MIN_ZOOM
   const fellBack = month.year !== currentMonth.year || month.month !== currentMonth.month
 
-  const panel = (
+  return (
     <div
       role="dialog"
-      aria-modal={sheet || undefined}
       aria-labelledby="judul-lapisan"
-      className={
-        sheet
-          ? 'fixed inset-x-0 bottom-0 z-50 max-h-[78dvh] overflow-y-auto rounded-t-[16px] bg-kertas px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-apung'
-          : 'absolute top-3 right-3 z-10 max-h-[calc(100%-24px)] w-[320px] overflow-y-auto rounded-panel bg-kertas p-4 shadow-apung'
-      }
+      className="absolute top-17 right-3 z-30 max-h-[calc(100%-80px)] w-[min(320px,calc(100%-24px))] overflow-y-auto rounded-panel bg-kertas p-4 shadow-apung sm:right-4"
     >
-      {sheet && <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-garis-kuat" />}
       <div className="flex items-start justify-between gap-3">
         <h2 id="judul-lapisan" ref={headingRef} tabIndex={-1} className="text-[15px] font-bold outline-none">
           Lapisan peta resmi
@@ -125,14 +120,6 @@ export function LayerPanel({ active, onToggle, month, currentMonth, onMonthFallb
     </div>
   )
 
-  if (!sheet) return panel
-  return createPortal(
-    <>
-      <div aria-hidden="true" className="fixed inset-0 z-50 bg-basal/35" onClick={onClose} />
-      {panel}
-    </>,
-    document.body,
-  )
 }
 
 function Legend({ layer, title, onError }: { layer: string; title: string; onError?: () => void }) {
