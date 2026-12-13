@@ -18,6 +18,7 @@ export default defineConfig({
     headers: productionCsp ? { 'Content-Security-Policy': productionCsp } : undefined,
   } : undefined,
   build: {
+    license: { fileName: 'third-party-licenses.md' },
     // Satu-satunya chunk di atas 500 kB adalah MapLibre, dan itu disengaja.
     chunkSizeWarningLimit: 1100,
     rollupOptions: {

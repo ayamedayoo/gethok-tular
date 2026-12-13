@@ -7,7 +7,7 @@ import maplibregl from 'maplibre-gl'
  */
 export const PROTOKOL_WMS = 'gtwms'
 
-const pendengar = new Set<() => void>()
+const pendengar = new Set<(diambil: string) => void>()
 let terpasang = false
 
 export function pasangProtokolWms() {
@@ -16,7 +16,10 @@ export function pasangProtokolWms() {
   maplibregl.addProtocol(PROTOKOL_WMS, async (params, abort) => {
     const res = await fetch(params.url.slice(PROTOKOL_WMS.length + 3), { signal: abort.signal })
     if (!res.ok) throw new Error(`Layer peta ${res.status}`)
-    if (res.headers.get('x-data-basi') === '1') pendengar.forEach((f) => f())
+    if (res.headers.get('x-data-basi') === '1') {
+      const diambil = res.headers.get('x-data-diambil') ?? ''
+      pendengar.forEach((f) => f(diambil))
+    }
     return { data: await res.arrayBuffer() }
   })
 }
@@ -26,7 +29,7 @@ export function lewatProtokolWms(url: string) {
   return `${PROTOKOL_WMS}://${url}`
 }
 
-export function saatTileBasi(f: () => void) {
+export function saatTileBasi(f: (diambil: string) => void) {
   pendengar.add(f)
   return () => {
     pendengar.delete(f)

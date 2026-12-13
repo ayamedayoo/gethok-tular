@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import logging
+from dataclasses import replace
+from datetime import datetime, timezone
 
 import pytest
 from sqlalchemy import select, text
@@ -11,6 +13,7 @@ from app.alerts import normalize
 from app.alerts.service import ingest
 from app.core.config import get_settings
 from app.core.models import Alert, Checkin, Shelter, User
+from app.magma.service import MagmaService
 from tests.conftest import login
 
 FX = get_settings().fixtures_dir
@@ -93,6 +96,21 @@ def test_volcano_detail_has_var_verbatim(api, merapi_alert):
     d = api.get("/api/public/volcanoes/MER").json()["data"]
     assert d["var_latest"]["laporan_terakhir"]["rekomendasi"].startswith("1. Potensi bahaya saat ini")
     assert d["recent_alerts"][0]["source_id"] == "MER:202612051200"
+
+
+def test_volcano_detail_marks_stale_report_with_its_fetch_time(api, merapi_alert, monkeypatch):
+    original = MagmaService.var_latest_all
+    fetched_at = datetime(2026, 12, 13, 10, tzinfo=timezone.utc)
+
+    def stale_var(service):
+        return replace(original(service), stale=True, fetched_at=fetched_at)
+
+    monkeypatch.setattr(MagmaService, "var_latest_all", stale_var)
+    body = api.get("/api/public/volcanoes/MER").json()
+    assert body["data"]["var_latest"]
+    assert body["attribution"]["stale"] is True
+    assert body["attribution"]["fetched_at"] == "2026-12-13T10:00:00Z"
+    assert body["data"]["zone_mismatch"] is None
 
 
 def test_location_check_and_no_raw_coords_in_logs(api, db, caplog):

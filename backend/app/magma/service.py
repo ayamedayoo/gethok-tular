@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
+from app.core.envelope import STALE_AFTER_S, attribution
 from app.magma.client import MagmaClient, MagmaResult
 
 # TTL cache per endpoint (detik), selaras jadwal polling PRD 9.2
@@ -27,6 +28,11 @@ class Fetched:
     fetched_at: datetime
     source_updated_at: datetime | None
     stale: bool
+
+    def attribution(self, *, stale_after_s: int = STALE_AFTER_S) -> dict[str, Any]:
+        attr = attribution(self.fetched_at, self.source_updated_at, stale_after_s=stale_after_s)
+        attr["stale"] = attr["stale"] or self.stale
+        return attr
 
 
 def _f(r: MagmaResult, data: Any = None) -> Fetched:
@@ -60,16 +66,15 @@ class MagmaService:
                 "magma_url": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
             })
         out.sort(key=lambda x: (-(x["level"] or 0), x["name"]))
-        return Fetched(out, min(lst.fetched_at, sd.fetched_at), sd.source_updated_at, lst.stale or sd.stale)
+        return Fetched(out, sd.fetched_at, sd.source_updated_at, lst.stale or sd.stale)
 
     def var_latest_all(self) -> Fetched:
         return _f(self.c.get("/api/v2/volcano/var", ttl_s=TTL["var_latest"]))
 
-    def var_latest_for(self, code: str) -> dict | None:
-        for item in self.var_latest_all().data:
-            if item["gunung_api"]["code"] == code:
-                return item
-        return None
+    def var_latest_for(self, code: str) -> Fetched:
+        reports = self.var_latest_all()
+        item = next((report for report in reports.data if report["gunung_api"]["code"] == code), None)
+        return replace(reports, data=item)
 
     def ven_latest(self) -> Fetched:
         return _f(self.c.get("/api/v2/volcano/ven/latest", ttl_s=TTL["ven_latest"]))

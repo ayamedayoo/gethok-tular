@@ -55,7 +55,7 @@ CC BY-NC-SA 4.0, sehingga tidak dipasang bawaan. Bawaan memakai eSpeak NG.
 
 ## Frontend (npm)
 
-Versi berikut dibaca dari paket terpasang dan dikunci oleh frontend/package-lock.json.
+Versi berikut dibaca dari paket terpasang. [Lockfile frontend](../frontend/package-lock.json) juga mencatat versi, sumber, dan lisensi dependensi transitif. Build menyertakan `dist/third-party-licenses.md` untuk paket yang masuk bundle.
 
 | Nama | Versi | Sumber | Lisensi |
 |---|---|---|---|
@@ -96,14 +96,13 @@ Alat audit antarmuka terpisah: axe-core 4.14.1 (MPL-2.0), https://registry.npmjs
 
 | Sumber | Pemakaian | Lisensi dan atribusi |
 |---|---|---|
-| OpenFreeMap / OpenMapTiles | Peta vektor dan label jalan | Gaya BSD-3-Clause, data OpenStreetMap ODbL. Atribusi pada kontrol peta. https://openfreemap.org/ |
-| Esri World Imagery | Citra satelit awal | Layanan proprietary; penggunaan mengikuti ketentuan Esri dan atribusi penyedia citra pada peta. Alternatif citra terbuka yang tersedia: EOxCloudless 2016; alternatif gaya vektor: OpenFreeMap. https://www.esri.com/content/dam/arcgisonline/docs/tou_summary.pdf |
-| EOxCloudless / Sentinel-2 2016 | Cadangan citra satelit, tile sampai zoom 14 | CC BY 4.0. Atribusi EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) pada peta dan hasil tangkapan layar. Layanan publik mengikuti fair use tanpa jaminan uptime. https://cloudless.eox.at/documentation/faq |
+| OpenFreeMap / OpenMapTiles | Gaya Positron untuk peta vektor dan label jalan | Proyek OpenFreeMap MIT, data OpenStreetMap ODbL. Atribusi pada kontrol peta. Instance publik dapat diganti dengan layanan yang dikelola sendiri melalui `VITE_BASEMAP_STYLE`. https://openfreemap.org/ |
+| EOxCloudless / Sentinel-2 2016 | Citra satelit historis, tile sampai zoom 14 | CC BY 4.0. Atribusi EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) pada peta. Layanan publik mengikuti ketentuan penggunaan EOX. https://cloudless.eox.at/documentation/faq |
 | NASA Blue Marble / GIBS | Cadangan citra historis jika sumber utama gagal | Data NASA terbuka, ucapan terima kasih NASA Blue Marble / GIBS pada peta. https://nasa-gibs.github.io/gibs-api-docs/access-basics/ |
 | AWS Terrain Tiles | Relief terrarium | Data terbuka dengan atribusi Terrain Tiles / AWS Open Data dan sumber asal. https://registry.opendata.aws/terrain-tiles/ |
 | OpenStreetMap / Overpass | Titik referensi dusun dalam contoh Merapi | ODbL 1.0. Kalitengah Lor node 10980585803, Kalitengah Kidul 10980585802, Srunen 10980585796, Petung 10980601905. Nama Kinahrejo/Pangukrejo mengikuti brief, dengan titik referensi Kanarejo 10979143110/Pangunrejo 10980601910. Titik referensi bukan koordinat rumah warga. |
 | OpenStreetMap / OSRM demo | Fixture geometri rute dari Kalitengah Lor ke Wukirsari dan Argomulyo | Data OSM ODbL, perangkat OSRM BSD-2-Clause. Permintaan satu kali per tujuan/moda pada 13 Desember 2026, tidak dipanggil selama demo. https://routing.openstreetmap.de/ |
-| Figtree, JetBrains Mono | Font yang disajikan lokal melalui Fontsource | SIL OFL 1.1 untuk font. |
+| Figtree, JetBrains Mono | Font yang disajikan lokal melalui Fontsource | SIL OFL 1.1. Salinan lisensi distribusi disertakan di `licenses/` dalam build. [Figtree](../frontend/public/licenses/figtree.txt) · [JetBrains Mono](../frontend/public/licenses/jetbrains-mono.txt) |
 
 Angka pengungsian dan seluruh keluarga merupakan data sintetis latihan. Lingkaran 5/7 km merupakan geometri contoh skenario. Data zona resmi pada mode live harus berasal dari backend melalui official_zone_geometry. Citra satelit merupakan latar historis, bukan pengamatan bencana terkini. Label tahun citra terlihat pada peta; jalan dan nama wilayah ditumpangkan dari data vektor. Service worker dibuat melalui plugin Vite lokal tanpa dependensi runtime tambahan; hanya kerangka aplikasi dan aset statis yang disimpan, bukan API atau tile peta.
 
@@ -145,7 +144,7 @@ https://github.com/pypa/pip). Keduanya tidak dimasukkan ke bundle frontend.
 | Nama | Versi | Sumber | Lisensi / ketentuan |
 |---|---|---|---|
 | SMS Gateway for Android (aplikasi di HP gerbang desa, opsional) | 1.x | https://github.com/capcom6/android-sms-gateway | Apache-2.0 |
-| WhatsApp Business Cloud API (opsional) | Graph API v21.0 | https://developers.facebook.com/docs/whatsapp/cloud-api | Layanan proprietary Meta, berbayar per percakapan |
+| WhatsApp Business Cloud API (opsional) | Graph API v21.0 | https://developers.facebook.com/docs/whatsapp/cloud-api | Layanan proprietary Meta. Kanal SMS Gateway for Android dan ntfy dapat dijalankan sendiri sebagai alternatif pengiriman kabar. WhatsApp hanya aktif bila kredensial diisi. |
 | segno (QR wisatawan) | sudah terpasang | https://github.com/heuer/segno | BSD-3-Clause |
 | Open-Meteo (angin dan hujan, layanan data) | API v1 | https://open-meteo.com | Kode AGPL-3.0; data CC BY 4.0, atribusi "Open-Meteo.com" |
 | Copernicus Sentinel-1 RTC via Microsoft Planetary Computer | koleksi `sentinel-1-rtc` | https://planetarycomputer.microsoft.com | CC BY 4.0; "Contains modified Copernicus Sentinel data" |

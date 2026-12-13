@@ -6,22 +6,12 @@ import { BASEMAP_STYLE } from '../../api/config'
 import { applyBasemapTheme } from './basemap'
 import { INDONESIA } from './bounds'
 
-/** Citra satelit utama: Esri World Imagery (tajam sampai dusun, relief dasar laut di zoom kecil). */
-const SATELLITE = 'esri-world-imagery'
-/** Cadangan bila Esri tidak terjangkau: Sentinel-2 EOxCloudless 2016. */
-const FALLBACK = 'sentinel-2016'
-/** Peta Rupabumi Indonesia (BIG): peta dasar resmi, detail sampai dusun, hanya wilayah Indonesia. */
-const RBI = 'big-rbi'
-const RBI_TILES =
-  'https://geoservices.big.go.id/rbi/rest/services/BASEMAP/Rupabumi_Indonesia/MapServer/tile/{z}/{y}/{x}'
-/** Cakupan cache RBI; tile di luar kotak ini tidak diminta (server menjawab 404). */
-const RBI_BOUNDS: [number, number, number, number] = [89.9, -14.1, 144.1, 8.5]
+const SATELLITE = 'sentinel-2016'
 /** Batas geser peta: sekitar Indonesia, cukup longgar supaya HP tetap bisa melihat seluruh kepulauan. */
 const PAN_LIMIT: [[number, number], [number, number]] = [
   [75, -35],
   [160, 28],
 ]
-type Basemap = 'rbi' | 'satelit'
 const LOCALE = {
   'AttributionControl.ToggleAttribution': 'Atribusi peta',
   'NavigationControl.ZoomIn': 'Perbesar',
@@ -63,13 +53,9 @@ export function MapView({
   const container = useRef<HTMLDivElement>(null)
   const callback = useRef(onMap)
   const [map, setMap] = useState<MlMap | null>(null)
-  const [basemap, setBasemap] = useState<Basemap>('satelit')
-  const [rbiFailed, setRbiFailed] = useState(false)
+  const [satellite, setSatellite] = useState(true)
   const baseLines = useRef<string[]>([])
-  const satellite = basemap === 'satelit'
-  const rbi = basemap === 'rbi' && !rbiFailed
   const [expanded, setExpanded] = useState(false)
-  const [source, setSource] = useState(SATELLITE)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [online, setOnline] = useState(navigator.onLine)
@@ -153,13 +139,11 @@ export function MapView({
       setFailed(false)
     })
     // Satu tile yang hilang wajar; kalau berulang, server dianggap tidak terjangkau dan peta pindah ke cadangan.
-    let rbiErrors = 0
     let satelliteErrors = 0
     instance.on('error', (event) => {
       if (!alive) return
       const sourceId = (event as { sourceId?: string }).sourceId
-      if (sourceId === SATELLITE && ++satelliteErrors >= 6) setSource(FALLBACK)
-      if (sourceId === RBI && ++rbiErrors >= 6) setRbiFailed(true)
+      if (sourceId === SATELLITE && ++satelliteErrors >= 6) setSatellite(false)
     })
     instance.once('style.load', () => {
       if (!alive) return
@@ -184,16 +168,6 @@ export function MapView({
       instance.addSource(SATELLITE, {
         type: 'raster',
         tileSize: 256,
-        maxzoom: 18,
-        tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        ],
-        attribution:
-          'Powered by <a href="https://www.esri.com">Esri</a> · Citra: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
-      })
-      instance.addSource(FALLBACK, {
-        type: 'raster',
-        tileSize: 256,
         maxzoom: 14,
         tiles: [
           'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',
@@ -201,29 +175,13 @@ export function MapView({
         attribution:
           '<a href="https://cloudless.eox.at">EOxCloudless</a> by <a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
       })
-      instance.addSource(RBI, {
+      instance.addLayer({
+        id: SATELLITE,
         type: 'raster',
-        tileSize: 256,
-        maxzoom: 17,
-        bounds: RBI_BOUNDS,
-        tiles: [RBI_TILES],
-        attribution:
-          'Peta Rupabumi Indonesia © <a href="https://tanahair.indonesia.go.id">Badan Informasi Geospasial</a>',
-      })
-      for (const id of [FALLBACK, SATELLITE, RBI])
-        instance.addLayer(
-          {
-            id,
-            type: 'raster',
-            source: id,
-            layout: { visibility: 'none' },
-            paint:
-              id === RBI
-                ? { 'raster-fade-duration': 0, 'raster-saturation': -0.2 }
-                : { 'raster-fade-duration': 0 },
-          },
-          before,
-        )
+        source: SATELLITE,
+        layout: { visibility: 'none' },
+        paint: { 'raster-fade-duration': 0 },
+      }, before)
       baseLines.current = []
       for (const layer of instance.getStyle().layers) {
         if (layer.type === 'line') instance.moveLayer(layer.id, before)
@@ -249,20 +207,11 @@ export function MapView({
 
   useEffect(() => {
     if (!map?.getStyle()) return
-    for (const id of [SATELLITE, FALLBACK])
-      if (map.getLayer(id))
-        map.setLayoutProperty(
-          id,
-          'visibility',
-          satellite && source === id ? 'visible' : 'none',
-        )
-    if (map.getLayer(RBI))
-      map.setLayoutProperty(RBI, 'visibility', rbi ? 'visible' : 'none')
-    // RBI sudah memuat jalan, sungai, dan nama tempat; garis dan label peta vektor hanya untuk satelit dan cadangan.
+    if (map.getLayer(SATELLITE))
+      map.setLayoutProperty(SATELLITE, 'visibility', satellite ? 'visible' : 'none')
     for (const id of baseLines.current) {
       const layer = map.getLayer(id)
       if (!layer) continue
-      map.setLayoutProperty(id, 'visibility', rbi ? 'none' : 'visible')
       // Di atas citra, jalan dibuat tembus pandang supaya tekstur medan tetap terbaca.
       if (layer.type === 'line')
         map.setPaintProperty(id, 'line-opacity', satellite ? 0.55 : 1)
@@ -285,7 +234,7 @@ export function MapView({
       )
       map.setPaintProperty(layer.id, 'text-halo-width', 1.2)
     }
-  }, [map, satellite, source, rbi])
+  }, [map, satellite])
 
   useEffect(() => {
     if (!expanded) {
@@ -319,7 +268,7 @@ export function MapView({
             key={title}
             type="button"
             aria-pressed={satellite === Boolean(i)}
-            onClick={() => setBasemap(i ? 'satelit' : 'rbi')}
+            onClick={() => setSatellite(Boolean(i))}
           >
             {title}
           </button>
@@ -339,13 +288,8 @@ export function MapView({
         )}
       </button>
       {satellite && online && (
-        <span className="map-vintage">
-          {source === SATELLITE
-            ? 'Esri World Imagery · citra arsip'
-            : 'Sentinel-2 · citra 2016'}
-        </span>
+        <span className="map-vintage">Sentinel-2 · citra 2016</span>
       )}
-      {rbi && online && <span className="map-vintage">Rupabumi Indonesia · BIG</span>}
       {loading && (
         <div role="status" className="map-notice">
           <LoaderCircle className="size-4 animate-spin" />

@@ -1,10 +1,10 @@
 # Gethok Tular
 
-> **Gethok Tular bukan kanal peringatan resmi PVMBG.** Seluruh data bencana bersumber dari **MAGMA Indonesia, PVMBG** dan ditampilkan apa adanya, lengkap dengan waktu pembaruan.
+> **Gethok Tular bukan kanal peringatan resmi PVMBG.** Status resmi pada mode live diteruskan dari **MAGMA Indonesia, PVMBG**. GitHub Pages memakai data contoh untuk latihan.
 
 Dibuat untuk **MAGMA API Hackathon 2026** oleh William, Samuel (ketua), dan Faris.
 
-**Coba langsung:** https://ayamedayoo.github.io/gethok-tular/ — demo mode contoh (data contoh di browser, tanpa backend). Halaman petugas: akun `admin`, `bpbd.sleman`, `desa.glagaharjo`, atau `posko.kepuharjo` dengan kata sandi apa saja yang tidak kosong.
+**Coba langsung:** [demo HTTPS dengan data contoh](https://ayamedayoo.github.io/gethok-tular/). Untuk mencoba halaman petugas di demo lokal browser, pilih profil `admin`, `bpbd.sleman`, `desa.glagaharjo`, atau `posko.kepuharjo` dan isi sembarang teks pada kolom kata sandi. Backend memakai autentikasi akun sendiri.
 
 Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis lengkap ada di [docs/PRD.md](docs/PRD.md).
 
@@ -62,7 +62,7 @@ Arsitektur: [docs/PRD.md § 8](docs/PRD.md#8-arsitektur-sistem).
 - `my-location` untuk zona bahaya di suatu titik.
 - Layer WMS resmi (`pmbgi:*`) untuk peta, dan `GetFeatureInfo` pada `pmbgi:ga_rek` untuk poligon zona rekomendasi yang dipakai rute.
 - Feed CAP untuk mendeteksi VONA/VEN baru.
-- Hanya backend yang memanggil endpoint berkredensial; token dipakai ulang, semua respons di-cache, anggaran ≈ 3.260 panggilan/hari (65% dari batas).
+- Backend menangani permintaan API MAGMA, termasuk lapisan WMS pada mode live. Token dipakai ulang, respons di-cache, dan anggaran polling diperkirakan 3.260 panggilan/hari dari batas 5.000.
 
 Rincian: [docs/API_USAGE.md](docs/API_USAGE.md).
 
@@ -82,27 +82,34 @@ Batas atas `detect_lag` ditentukan interval polling: 2 menit untuk VEN, VONA, da
 
 ## 5. Teknologi yang digunakan
 
-Python 3.12 + FastAPI, PostgreSQL + PostGIS, Valkey, Valhalla, OR-Tools, ntfy, Eclipse Mosquitto, Meshtastic (ESP32 + LoRa), React + Vite + MapLibre GL JS, Caddy, Docker Compose. Semua komponen open source; nama, versi, sumber, dan lisensi di [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md). Penggunaan asisten AI di [docs/AI_USAGE.md](docs/AI_USAGE.md). Hasil pemindaian kerentanan dependensi di [docs/SECURITY_SCAN.md](docs/SECURITY_SCAN.md).
+Python 3.12 + FastAPI, PostgreSQL + PostGIS, Valkey, Valhalla, OR-Tools, ntfy, Eclipse Mosquitto, Meshtastic (ESP32 + LoRa), React + Vite + MapLibre GL JS, Caddy, Docker Compose. Daftar nama, versi, sumber, dan lisensi mencakup layanan opsional beserta alternatifnya. [Dependensi](docs/DEPENDENCIES.md) · [Penggunaan AI](docs/AI_USAGE.md) · [Hasil pemindaian keamanan](docs/SECURITY_SCAN.md)
 
 ## 6. Petunjuk instalasi dan penggunaan
 
 ### Menjalankan lokal (tanpa kredensial MAGMA)
-Prasyarat: Docker Engine/Podman, Python 3.12, Node.js 20.
+Prasyarat: Docker Engine/Podman, Python 3.12, Node.js 22.
 
 ```bash
 git clone https://github.com/ayamedayoo/gethok-tular && cd gethok-tular
-cp .env.example .env                                   # MAGMA_MODE=fixture
-python scripts/gen_keys.py secrets/                    # salin FERNET_KEY & SEED_DEMO_PASSWORD ke .env
 docker compose -f infra/docker-compose.dev.yml up -d db valkey ntfy
-cd backend && python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-alembic upgrade head && python -m app.seed --hazards
-uvicorn app.main:app --reload                          # API: http://localhost:8000/docs
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+cp ../.env.example .env                                # MAGMA_MODE=fixture
+python ../scripts/gen_keys.py secrets/                 # isi JWT_SECRET, FERNET_KEY, SEED_DEMO_PASSWORD di .env
+python -m alembic upgrade head
+python -m app.seed --hazards
+python -m uvicorn app.main:app --reload                # API: http://localhost:8000/docs
 ```
-Frontend: lihat [frontend/README.md](frontend/README.md). Deploy server (HTTPS, `MAGMA_MODE=live`):
+Di Windows PowerShell, aktifkan lingkungan dengan `.\.venv\Scripts\Activate.ps1`. Jalankan frontend mode contoh atau
+hubungkan ke backend lokal dengan `VITE_API_MODE=live` dan `VITE_API_BASE_URL=http://localhost:8000`. [Panduan frontend](frontend/README.md)
+
+Deploy server dengan HTTPS dan `MAGMA_MODE=live`:
 [infra/README.md](infra/README.md). Paket adopsi untuk BPBD: [docs/ADOPSI_BPBD.md](docs/ADOPSI_BPBD.md).
 
 ### Akun demo
-Password semua akun = nilai `SEED_DEMO_PASSWORD` di `.env`.
+Kata sandi akun backend demo mengikuti `SEED_DEMO_PASSWORD` di `backend/.env`.
 
 | Akun | Peran | Bisa apa |
 |---|---|---|
@@ -129,7 +136,7 @@ Log transparansi bisa diverifikasi siapa pun: `python scripts/verify_log.py http
 
 - Repository: https://github.com/ayamedayoo/gethok-tular
 - Demo daring (mode contoh, tanpa backend): https://ayamedayoo.github.io/gethok-tular/
-- Video demonstrasi (71 detik, teks Indonesia): https://ayamedayoo.github.io/gethok-tular/demo/tutorial-gethok-tular.mp4. Video yang sama diputar dari tombol **Tonton video demo** di beranda demo publik.
+- [Video demonstrasi](https://ayamedayoo.github.io/gethok-tular/demo/tutorial-gethok-tular.mp4) · 71 detik, data contoh; juga diputar dari tombol **Tonton video demo** di beranda demo publik. [Teks video](frontend/public/demo/tutorial-gethok-tular.vtt)
 
 ---
 
@@ -137,4 +144,4 @@ Log transparansi bisa diverifikasi siapa pun: `python scripts/verify_log.py http
 Baca [CONTRIBUTING.md](CONTRIBUTING.md) sebelum commit pertama.
 
 ## Hak cipta
-Hak ekonomi atas karya ini dialihkan kepada PVMBG – Badan Geologi – Kementerian ESDM sesuai Peraturan MAGMA API Hackathon 2026. Hak moral tetap pada pencipta. Komponen pihak ketiga tunduk pada lisensinya masing-masing.
+Pengalihan hak ekonomi kepada PVMBG, Badan Geologi, Kementerian ESDM mengikuti Peraturan MAGMA API Hackathon 2026 dan dituangkan dalam dokumen yang ditandatangani seluruh anggota tim. Hak moral tetap pada pencipta. Komponen pihak ketiga tunduk pada lisensinya masing-masing.

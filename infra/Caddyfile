@@ -28,7 +28,7 @@
 	}
 	handle {
 		root * /srv/frontend
-		header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https://server.arcgisonline.com https://geoservices.big.go.id https://tile.openstreetmap.org https://vsi.esdm.go.id https://tiles.maps.eox.at https://tiles.openfreemap.org https://gibs.earthdata.nasa.gov; connect-src 'self' https://server.arcgisonline.com https://geoservices.big.go.id https://vsi.esdm.go.id https://tiles.maps.eox.at https://tiles.openfreemap.org https://s3.amazonaws.com https://gibs.earthdata.nasa.gov; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'none'"
+		header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://tiles.maps.eox.at https://tiles.openfreemap.org https://gibs.earthdata.nasa.gov; connect-src 'self' https://tiles.maps.eox.at https://tiles.openfreemap.org https://s3.amazonaws.com https://gibs.earthdata.nasa.gov; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'none'"
 		try_files {path} /index.html
 		file_server
 	}

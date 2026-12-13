@@ -1,7 +1,8 @@
 # Hasil Pemindaian Kerentanan Dependensi
 
-Dijalankan ulang otomatis di CI (`.github/workflows/ci.yml`) pada setiap push/PR. Hasil terakhir dijalankan manual
-oleh Samuel. Pemindaian frontend (`npm audit`) dan `iot/mesh-gateway` ditambahkan pemiliknya sebelum submit.
+CI menjalankan pemindaian ulang untuk push ke `main` dan pull request. Pada 13 Desember 2026, CI untuk `8946bc7`
+mencatat 0 kerentanan npm, 0 kerentanan Python pada lingkungan backend, dan 0 temuan Gitleaks. Uji PostGIS,
+gateway, lint/build frontend, dan integrasi peramban juga lulus. [Log CI lengkap](https://github.com/ayamedayoo/gethok-tular/actions/runs/49113447062)
 
 ## Backend — `pip-audit` (12–13 Des 2026)
 

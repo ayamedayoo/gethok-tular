@@ -11,6 +11,7 @@ export function attribution(sourceUpdatedAt: string | null = null): Attribution 
   const stale = getState().staleTest
   return {
     source: SOURCE_NAME,
+    example: true,
     fetched_at: new Date(Date.now() - (stale ? 26 : 2) * MINUTE).toISOString(),
     source_updated_at: sourceUpdatedAt,
     stale,

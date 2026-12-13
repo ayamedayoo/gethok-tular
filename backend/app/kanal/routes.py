@@ -216,14 +216,17 @@ def papan(request: Request, region_id: str, simulated: bool = False, db: Session
         for a in rows]
     codes = sorted({a.volcano_code for a in rows if a.volcano_code})
     gunung = []
-    if codes:
+    status_attribution = None
+    if codes and not simulated:
         try:
             from app.magma.client import get_client
             from app.magma.service import MagmaService
-            for v in MagmaService(get_client()).volcanoes().data:
+            status = MagmaService(get_client()).volcanoes()
+            status_attribution = status.attribution()
+            for v in status.data:
                 if v["code"] in codes:
                     gunung.append({"kode": v["code"], "nama": v["name"], "level": v.get("level"),
-                                   "status": v.get("status"), "sejak": v.get("since")})
+                                   "status": v["status_text"], "sejak": v["level_since"]})
         except Exception as exc:  # noqa: BLE001 - papan tetap tampil walau MAGMA tak terjangkau
             log.warning("status gunung untuk papan gagal: %s", exc)
     shelters = db.scalars(select(Shelter).where(Shelter.region_id == region_id).order_by(Shelter.name)
@@ -233,7 +236,7 @@ def papan(request: Request, region_id: str, simulated: bool = False, db: Session
     st = get_settings()
     return envelope({
         "wilayah": {"id": r.id, "nama": r.name.title()},
-        "kabar": kabar, "gunung": gunung, "pengungsian": pengungsian,
+        "kabar": kabar, "gunung": gunung, "status_attribution": status_attribution, "pengungsian": pengungsian,
         "langganan": {"sms": st.kanal_sms_number_display or None, "wa": st.kanal_wa_number_display or None,
                       "ketik": f"DAFTAR {r.name.upper()}"},
         "disclaimer": "Sumber: MAGMA Indonesia, PVMBG. Bukan kanal peringatan resmi PVMBG. "

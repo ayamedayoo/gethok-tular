@@ -7,7 +7,7 @@ import respx
 
 from app.core.config import get_settings
 from app.magma.client import MagmaClient, MagmaUnavailable, MemoryCacheStore
-from app.magma.quota import QuotaBlocked, QuotaGuard
+from app.magma.quota import DAILY_LIMIT, QuotaBlocked, QuotaGuard
 from app.magma.service import MagmaService
 from app.magma.token import MemoryTokenStore, TokenManager, TokenUnavailable
 from app.magma.whitelist import EndpointNotAllowed, check_wms_params, match
@@ -92,6 +92,16 @@ def test_quota_day_resets_at_07_wib():
     from app.magma.quota import quota_day
     assert quota_day(datetime(2026, 12, 12, 23, 59, tzinfo=timezone.utc)) == "2026-12-12"  # 06.59 WIB
     assert quota_day(datetime(2026, 12, 13, 0, 0, tzinfo=timezone.utc)) == "2026-12-13"    # 07.00 WIB
+
+
+def test_daily_hard_limit_applies_to_priority_endpoints(fake_kv):
+    q = QuotaGuard(fake_kv, clock=Clock())
+    day = q.usage()["day_utc"]
+    fake_kv.set(f"quota:{day}:total", DAILY_LIMIT - 1)
+    q.acquire("ven_latest", 1)
+    with pytest.raises(QuotaBlocked, match="Batas harian"):
+        q.acquire("ven_latest", 1)
+    assert q.usage()["used"] == DAILY_LIMIT
 
 
 # ---------- token ----------
@@ -195,6 +205,17 @@ def test_fixture_mode_same_caller_code():
     mer = next(v for v in vs if v["code"] == "MER")
     assert mer["status_text"] == "Level III (Siaga)" and mer["level"] == 3
     assert vs[0]["level"] >= vs[-1]["level"]  # urut level tertinggi dulu
+
+
+def test_volcano_status_timestamp_tracks_status_cache():
+    clock = Clock()
+    client = MagmaClient("fixture", BASE, MemoryCacheStore(), fixtures_dir=get_settings().fixtures_dir, clock=clock)
+    service = MagmaService(client)
+    first = service.volcanoes()
+    clock.t += 301
+    refreshed = service.volcanoes()
+    assert (refreshed.fetched_at - first.fetched_at).total_seconds() == 301
+    assert refreshed.data == first.data
 
 
 def test_my_location_rounding_and_cache():

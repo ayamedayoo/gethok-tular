@@ -5,7 +5,6 @@ import type {
   RasterSourceSpecification,
 } from 'maplibre-gl'
 import { useEffect } from 'react'
-import { API_MODE } from '../../api/config'
 import {
   qualifiedLayer,
   WMS_ATTRIBUTION,
@@ -81,7 +80,7 @@ const wmsId = (id: WmsLayerId) => `wms-${id}`
 
 /**
  * Lapisan WMS resmi PVMBG (F26). Tile hanya diminta saat layer aktif dan zoom 8–15;
- * tidak ada prefetch, dan browser menyimpan tile di cache-nya sendiri.
+ * tidak ada prefetch. Backend menyimpan tile segar dalam cache.
  */
 export function useWmsLayers(
   map: MlMap | null,
@@ -89,15 +88,12 @@ export function useWmsLayers(
   month: YearMonth,
 ) {
   useEffect(() => {
-    if (!map || !navigator.onLine) return
-    // Mode live: tile lewat proksi backend, diperiksa apakah berasal dari cache lama.
-    const live = API_MODE === 'live'
-    if (live) pasangProtokolWms()
+    if (!map) return
+    if (active.length > 0) pasangProtokolWms()
     for (const def of WMS_LAYERS) {
       const id = wmsId(def.id)
-      const on = active.includes(def.id)
-      const mentah = wmsTileUrl(qualifiedLayer(def.id, month))
-      const url = live ? lewatProtokolWms(mentah) : mentah
+      const on = navigator.onLine && active.includes(def.id)
+      const url = lewatProtokolWms(wmsTileUrl(qualifiedLayer(def.id, month)))
       const src = map.getSource(id) as
         (RasterSourceSpecification & { tiles?: string[] }) | undefined
       const stale = src && src.tiles?.[0] !== url

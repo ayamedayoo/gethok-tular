@@ -1232,7 +1232,7 @@ Pembagian dibuat supaya **tiga orang bisa bekerja paralel tanpa saling menunggu*
 - [ ] gitleaks bersih untuk seluruh riwayat.
 - [ ] Semua layar data bencana punya atribusi (bukti: folder screenshot).
 - [ ] Simulasi **mati** di build yang disubmit.
-- [ ] Surat pengalihan hak ekonomi ditandatangani semua anggota (kalau diminta panitia).
+- [ ] Dokumen pengalihan hak ekonomi ditandatangani seluruh anggota tim (Peraturan Bagian 9.3).
 
 ---
 
