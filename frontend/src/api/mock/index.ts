@@ -5,6 +5,8 @@ import type { MockResponse } from './http'
 import { compile, dispatch } from './router'
 import { authRoutes } from './routes/auth'
 import { publicRoutes } from './routes/public'
+import { sainsRoutes } from './routes/sains'
+import { kanalRoutes } from './routes/kanal'
 import { wargaRoutes } from './routes/warga'
 import { userFromToken } from './users'
 
@@ -17,6 +19,8 @@ const table = compile([
   ...operationsRoutes,
   ...communityRoutes,
   ...pickupRoutes,
+  ...sainsRoutes,
+  ...kanalRoutes,
 ])
 
 /** Jeda tiruan supaya keadaan memuat (skeleton) ikut teruji. */

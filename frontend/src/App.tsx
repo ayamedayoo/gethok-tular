@@ -46,6 +46,28 @@ const PickupPage = lazy(() =>
 const LogisticsPage = lazy(() =>
   import('./pages/ops/ExtraPages').then((m) => ({ default: m.LogisticsPage })),
 )
+const SainsIndexPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.SainsIndexPage })),
+)
+const AbuPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.AbuPage })),
+)
+const LaharPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.LaharPage })),
+)
+const GuncanganPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.GuncanganPage })),
+)
+const RantaiPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.RantaiPage })),
+)
+const HelicorderPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.HelicorderPage })),
+)
+const SarPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.SarPage })),
+)
+const KanalPage = lazy(() => import('./pages/ops/KanalPage'))
 
 function Page({ children }: { children: ReactNode }) {
   return (
@@ -249,6 +271,70 @@ const router = createBrowserRouter([
         element: (
           <Page>
             <LogisticsPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains',
+        element: (
+          <Page>
+            <SainsIndexPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/abu',
+        element: (
+          <Page>
+            <AbuPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/lahar',
+        element: (
+          <Page>
+            <LaharPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/guncangan',
+        element: (
+          <Page>
+            <GuncanganPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/rantai',
+        element: (
+          <Page>
+            <RantaiPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/helicorder',
+        element: (
+          <Page>
+            <HelicorderPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/sar',
+        element: (
+          <Page>
+            <SarPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'kanal',
+        element: (
+          <Page>
+            <KanalPage />
           </Page>
         ),
       },

@@ -25,7 +25,7 @@ export function getAccessToken() {
   return accessToken
 }
 
-type Method = 'GET' | 'POST'
+type Method = 'GET' | 'POST' | 'DELETE'
 
 function inspect(body: unknown) {
   if (body && typeof body === 'object' && 'simulated' in body) {
@@ -131,6 +131,7 @@ export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, body?: unknown) =>
     request<T>('POST', path, body ?? {}),
+  delete: <T>(path: string) => request<T>('DELETE', path),
   refresh: () =>
     API_MODE === 'mock' ? Promise.resolve(false) : refreshToken(),
 }
