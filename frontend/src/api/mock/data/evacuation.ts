@@ -1,4 +1,4 @@
-import type { Checkin, DamageReport, DusunProgress, HouseholdRow, MeshReport, RoadBlock, Shelter } from '../../types'
+import type { Checkin, DamageReport, DusunProgress, HazardZone, HouseholdRow, MeshReport, RoadBlock, Shelter } from '../../types'
 import { segmentAt } from '../geo'
 
 export const DEMO_TIME = '2026-12-12T02:12:00Z'
@@ -44,6 +44,8 @@ export type OperationsState = {
   roadBlocks: DemoRoadBlock[]
   meshReports: DemoMeshReport[]
   damage: DamageReport[]
+  /** Zona kerja yang digambar operator (POST /api/ops/zones). */
+  manualZones: HazardZone[]
 }
 /** `simulated` = bagian skenario latihan; hanya tampil saat mode simulasi aktif. */
 export type DemoRoadBlock = RoadBlock & { simulated: boolean }
@@ -83,5 +85,5 @@ function seedMesh(): Pick<OperationsState, 'roadBlocks' | 'meshReports'> {
   }
 }
 export function initialOperations(): OperationsState {
-  return { last_advance: Date.now(), decision: 'draf', households: seedHouseholds(), shelters: structuredClone(SHELTERS), checkins: [], timeline: [{ at: DEMO_TIME, percent: 0 }, { at: '2026-12-12T03:41:00Z', percent: 50 }, { at: '2026-12-12T04:20:00Z', percent: 62 }], deliveries: [], damage: [], ...seedMesh() }
+  return { last_advance: Date.now(), decision: 'draf', households: seedHouseholds(), shelters: structuredClone(SHELTERS), checkins: [], timeline: [{ at: DEMO_TIME, percent: 0 }, { at: '2026-12-12T03:41:00Z', percent: 50 }, { at: '2026-12-12T04:20:00Z', percent: 62 }], deliveries: [], damage: [], manualZones: [], ...seedMesh() }
 }
