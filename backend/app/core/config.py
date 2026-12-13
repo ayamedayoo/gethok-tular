@@ -63,6 +63,14 @@ class Settings(BaseSettings):
     damage_clip_enabled: bool = False
     damage_clip_model: str = "ViT-B-32"
     damage_clip_pretrained: str = "laion2b_s34b_b79k"
+    # Pengumuman suara: eSpeak NG bawaan; piper hanya dengan suara berlisensi sesuai; none = mati
+    tts_engine: Literal["espeak", "piper", "none"] = "espeak"
+    tts_espeak_voice: str = "id"
+    tts_speed_wpm: int = Field(default=145, ge=80, le=260)
+    tts_piper_voice: Path | None = None
+    tts_dir: Path = Path("./data/tts")
+    # Data wilayah, pengungsian, dan akun awal; kosong = data demo Merapi (backend/seed)
+    seed_dir: Path | None = None
 
     # F23 Mata Kedua
     visual_dir: Path = Path("./data/frames")

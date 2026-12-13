@@ -31,9 +31,11 @@ Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis
 |---|---|---|
 | Pra-bencana | Cek lokasi saya | Zona bahaya di titik warga dari `my-location` + layer peta resmi |
 | | Layer peta resmi | KRB gunung api, zona rekomendasi, kerentanan gerakan tanah, KRB gempa & tsunami, prakiraan gerakan tanah bulanan |
-| | Gladi Digital *(bonus)* | Simulasi evakuasi berbasis agen untuk menemukan titik macet |
+| | Gladi Digital *(bonus)* | Simulasi evakuasi berbasis agen untuk menemukan titik macet, dikalibrasi dari waktu reaksi warga saat check-in |
+| | Edukasi warga | Arti tiap level status, daftar tas siaga, kuis singkat, dan **latihan rute pribadi** keluar dari zona fiktif di sekitar gunung pilihan |
 | Saat status naik | Penerus kabar per kecamatan | Laporan MAGMA baru dicocokkan ke kecamatan terdampak, lalu dikirim sebagai push (ntfy) dengan teks verbatim |
 | | Kentongan Mesh | Pesan diteruskan ke node LoRa di desa (Meshtastic); pengeras suara aktif setelah dikonfirmasi perangkat desa |
+| | Pengumuman suara | Naskah pengumuman dibacakan mesin suara open source (eSpeak NG) menjadi WAV untuk pengeras suara masjid atau HT; teks rekomendasi tidak diubah |
 | | Cek Keaslian | Setiap pesan ditandatangani Ed25519 dan dicatat di log transparansi; warga bisa memeriksa pesan yang diteruskan |
 | | Feed terbuka | RSS, GeoJSON, dan CAP 1.2 per kecamatan untuk BPBD dan aplikasi lain |
 | Tanggap darurat | Rute evakuasi dinamis | Rute menghindari poligon zona rekomendasi resmi dan jalan putus |
@@ -42,6 +44,7 @@ Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis
 | | **Absen Evakuasi** | Saat zona rekomendasi berubah, sistem menghitung dusun, KK, warga rentan, dan pengungsian yang kini di dalam zona, lalu memantau persen yang sudah aman per dusun |
 | Pasca-bencana | Laporan Pelaksanaan Rekomendasi | Rekomendasi dijalankan berapa persen dan berapa lama, dengan linimasa dari kabar terbit sampai warga terakhir aman |
 | | Pulih | Perkiraan kebutuhan logistik per pengungsian |
+| | Laporan kerusakan | Foto rumah (EXIF dibuang) dengan saran kategori OpenCLIP opsional, wajib diverifikasi petugas |
 
 Arsitektur: [docs/PRD.md § 8](docs/PRD.md#8-arsitektur-sistem).
 
@@ -54,6 +57,20 @@ Arsitektur: [docs/PRD.md § 8](docs/PRD.md#8-arsitektur-sistem).
 - Hanya backend yang memanggil endpoint berkredensial; token dipakai ulang, semua respons di-cache, anggaran ≈ 3.260 panggilan/hari (65% dari batas).
 
 Rincian: [docs/API_USAGE.md](docs/API_USAGE.md).
+
+### Ukuran keberhasilan
+
+Siapa pun bisa memeriksa kinerja sistem di `GET /api/public/impact` (agregat, tanpa data pribadi, jendela 30 hari):
+
+| Ukuran | Arti |
+|---|---|
+| `detect_lag` | Laporan terbit di MAGMA sampai terdeteksi backend (median, p90, maks) |
+| `end_to_end` | Laporan terbit di MAGMA sampai pesan pertama terkirim ke warga lewat ntfy atau kentongan |
+| `send_lag_by_channel` | Jeda kirim per kanal: ntfy, kentongan (mesh), SSE, feed |
+| `kentongan_ack` | Bagian pesan kentongan yang dikonfirmasi node desa, beserta jedanya |
+| `magma_endpoints` | Endpoint MAGMA yang terdaftar dan yang benar-benar dipanggil, dari pencatat kuota |
+
+Batas atas `detect_lag` ditentukan interval polling: 2 menit untuk VEN, VONA, dan gempa; 5–10 menit untuk status dan VAR.
 
 ## 5. Teknologi yang digunakan
 
@@ -74,7 +91,7 @@ alembic upgrade head && python -m app.seed --hazards
 uvicorn app.main:app --reload                          # API: http://localhost:8000/docs
 ```
 Frontend: lihat [frontend/README.md](frontend/README.md). Deploy server (HTTPS, `MAGMA_MODE=live`):
-[infra/README.md](infra/README.md).
+[infra/README.md](infra/README.md). Paket adopsi untuk BPBD: [docs/ADOPSI_BPBD.md](docs/ADOPSI_BPBD.md).
 
 ### Akun demo
 Password semua akun = nilai `SEED_DEMO_PASSWORD` di `.env`.

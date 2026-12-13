@@ -71,6 +71,8 @@ Gladi Digital (F22) memakai ekstrak OSM yang sama. Isi `GLADI_OSM_PATH=/srv/valh
 (folder `infra/valhalla` sudah terpasang ke backend). Permintaan gladi pertama membangun graf jalan (±30 detik untuk
 Merapi) dan menyimpannya sebagai `merapi.gladi.pkl`. Permintaan berikutnya selesai dalam beberapa detik.
 
+Paket adopsi untuk BPBD (biaya, peran, wilayah lain, pemeliharaan): [docs/ADOPSI_BPBD.md](../docs/ADOPSI_BPBD.md).
+
 ## Catatan
 
 - `secrets/` dan `.env` di-gitignore. Kunci Ed25519, Fernet, kredensial MAGMA hanya ada di server.

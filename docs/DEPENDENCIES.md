@@ -42,11 +42,16 @@ Dikunci di `backend/pyproject.toml`. Lisensi dibaca dari metadata paket (12 Des 
 | open_clip_torch (opsional, extra `clip`, F24) | 3.x | https://github.com/mlfoundations/open_clip | MIT |
 | ↳ bobot `ViT-B-32` / `laion2b_s34b_b79k` | – | https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K | MIT |
 | ↳ PyTorch CPU (opsional) | 2.x | https://github.com/pytorch/pytorch | BSD-3-Clause |
+| eSpeak NG (pengumuman suara, paket Debian `espeak-ng`, dipanggil sebagai program) | 1.52.0 | https://github.com/espeak-ng/espeak-ng | GPL-3.0-or-later |
+| Piper (opsional, `TTS_ENGINE=piper`, tidak dipasang bawaan) | 1.x | https://github.com/OHF-Voice/piper1-gpl | GPL-3.0-or-later |
 
 Alat pengembangan & uji (tidak ikut runtime): pytest 9.2.0 (MIT), fakeredis 2.41.0 (BSD-3), respx 0.23.1 (BSD-3),
 ruff 0.17.7 (MIT), pip-audit 2.7.3 (Apache-2.0). Skema `CAP-v1.2.xsd` (OASIS) disimpan di `backend/tests/data` hanya
 untuk validasi feed CAP. pyosmium (BSD-2-Clause, https://github.com/osmcode/pyosmium) dipakai `scripts/clip_osm.py`
 untuk memotong ekstrak OSM sebelum membangun tile Valhalla.
+
+Catatan suara Piper: suara Indonesia resmi Piper (`id_ID-news_tts-medium`) dilatih dari dataset berlisensi
+CC BY-NC-SA 4.0, sehingga tidak dipasang bawaan. Bawaan memakai eSpeak NG.
 
 ## Frontend (npm)
 
