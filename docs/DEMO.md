@@ -7,7 +7,7 @@ Panduan demonstrasi lengkap dari PRD Bagian 19, dengan wilayah demo Kec. Cangkri
 | | Server Gethok Tular (live) | Demo daring (mode contoh) |
 |---|---|---|
 | Alamat | URL HTTPS staging | https://ayamedayoo.github.io/gethok-tular/ |
-| Akun | `juri` (semua fitur, kata sandi `SEED_JURI_PASSWORD`), `admin`, `bpbd.sleman`, `desa.glagaharjo`, `posko.kepuharjo`; kata sandi = `SEED_DEMO_PASSWORD` | akun sama, kata sandi apa saja yang tidak kosong |
+| Akun | `juri_id` (semua fitur, kata sandi `SEED_JURI_PASSWORD`), `admin`, `bpbd.sleman`, `desa.glagaharjo`, `posko.kepuharjo`; kata sandi = `SEED_DEMO_PASSWORD` | akun sama, kata sandi apa saja yang tidak kosong |
 | Push ke HP (adegan 1:20) | ntfy sungguhan, topik `gt-kec-3404170` | tidak ada; tampilkan QR dan contoh notifikasi saja |
 | Kentongan (adegan 1:50) | gateway + node fisik, atau `gateway.py --fake` | ACK contoh |
 | Rute | Valhalla dengan ekstrak OSM wilayah demo | rute contoh tersimpan dari geometri OSM |
