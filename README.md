@@ -138,6 +138,7 @@ Log transparansi bisa diverifikasi siapa pun: `python scripts/verify_log.py http
 - Repository: https://github.com/ayamedayoo/gethok-tular
 - Demo daring (mode contoh, tanpa backend): https://ayamedayoo.github.io/gethok-tular/
 - [Video demonstrasi](https://ayamedayoo.github.io/gethok-tular/demo/tutorial-gethok-tular.mp4) · 71 detik, data contoh; juga diputar dari tombol **Tonton video demo** di beranda demo publik. [Teks video](frontend/public/demo/tutorial-gethok-tular.vtt)
+- [Video demonstrasi lengkap](https://ayamedayoo.github.io/gethok-tular/demo/demo-gethok-tular-5menit.mp4) · 5 menit 29 detik, data contoh, tanpa narasi: web HP dan komputer dari sisi warga dan petugas, SMS dan WhatsApp, kentongan LoRa mesh, pengeras suara masjid, dan videotron desa. [Sumber video](docs/video-demo/README.md)
 
 ---
 

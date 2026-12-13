@@ -1,0 +1,66 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; overflow: hidden; background: #202835; font-family: 'Outfit', sans-serif; color: #fff; }
+  .latar { position: absolute; inset: 0; background: radial-gradient(1300px 900px at 75% 45%, #343e4d 0%, #202835 64%); }
+  .bab { position: absolute; left: 150px; top: 64px; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #e64e1e; }
+  .teks { position: absolute; left: 150px; top: 230px; width: 820px; }
+  .judul { font-size: 70px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin-top: 24px; font-size: 32px; line-height: 1.38; color: rgba(255,255,255,0.84); }
+  .poin { margin-top: 30px; display: flex; flex-direction: column; gap: 16px; }
+  .poin div { font-size: 28px; line-height: 1.3; padding-left: 34px; position: relative; color: rgba(255,255,255,0.92); }
+  .poin div::before { content: ''; position: absolute; left: 0; top: 11px; width: 14px; height: 14px; border-radius: 4px; background: #e64e1e; }
+  .hp { position: absolute; width: 390px; height: 844px; border-radius: 56px; background: #05090c; padding: 13px; box-shadow: 0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 2px #3a4556; }
+  .hp .layar { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #f7f6f2; }
+  .hp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .pc { position: absolute; border-radius: 16px; overflow: hidden; background: #f7f6f2; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  .pc .bilah { height: 36px; background: #161c26; display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+  .pc .bilah i { width: 12px; height: 12px; border-radius: 50%; background: #4a5568; display: block; }
+  .pc .isi { position: relative; overflow: hidden; }
+  .pc .isi img { position: absolute; left: 0; top: 0; width: 100%; }
+  .chip { position: absolute; padding: 15px 22px; border-radius: 16px; background: #fff; color: #202835; font-size: 26px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+  .chip b { color: #e64e1e; }
+  .kotak { position: absolute; border-radius: 22px; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.16); padding: 22px 26px; }
+  .kotak h4 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .kotak p { font-size: 21px; line-height: 1.35; color: rgba(255,255,255,0.78); }
+  .kode { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+  .sumber { position: absolute; left: 150px; bottom: 56px; font-size: 19px; color: rgba(255,255,255,0.6); }
+  .label-est { display: inline-block; padding: 6px 14px; border-radius: 10px; background: #fff2d4; color: #8a5a00; font-size: 22px; font-weight: 800; letter-spacing: 0.06em; }
+</style>
+  <div id="root" data-composition-id="evakuasi" data-width="1920" data-height="1080">
+
+    <div class="latar"></div>
+    <div id="ev-bab" class="bab clip" data-start="0" data-duration="30" style="">PETUGAS · EVAKUASI</div>
+    <div id="ev-t" class="clip" data-start="0" data-duration="30" style="position:absolute; left:150px; top:118px; width:1620px;"><div style="font-size:54px; font-weight:800; letter-spacing:-0.02em;">Dari status naik sampai semua warga aman</div></div>
+    <div id="ev-p0" class="pc clip" data-start="1.0" data-duration="6.2" style="left:760px; top:230px; width:1010px; height:680px;"><div class="bilah"><i></i><i></i><i></i></div><div class="isi" style="height:644px;"><img id="ev-p0-img" src="assets/pc-zona.png" alt=""></div></div>
+    <div id="ev-k0" class="clip" data-start="1.0" data-duration="6.2" style="position:absolute; left:150px; top:360px; width:560px;"><div style="font-size:26px; font-weight:800; color:#e64e1e;">LANGKAH 1</div><div style="font-size:54px; font-weight:800; margin-top:6px; letter-spacing:-0.02em;">Zona bahaya</div><div class="sub" style="font-size:29px;">Zona resmi tidak pernah diganti. Zona kerja dari teks rekomendasi berstatus draf sampai disetujui BPBD.</div></div>
+    <div id="ev-p1" class="pc clip" data-start="6.8" data-duration="6.2" style="left:760px; top:230px; width:1010px; height:680px;"><div class="bilah"><i></i><i></i><i></i></div><div class="isi" style="height:644px;"><img id="ev-p1-img" src="assets/pc-absen.png" alt=""></div></div>
+    <div id="ev-k1" class="clip" data-start="6.8" data-duration="6.2" style="position:absolute; left:150px; top:360px; width:560px;"><div style="font-size:26px; font-weight:800; color:#e64e1e;">LANGKAH 6</div><div style="font-size:54px; font-weight:800; margin-top:6px; letter-spacing:-0.02em;">Absen evakuasi</div><div class="sub" style="font-size:29px;">Saat zona berubah, sistem menghitung dusun, keluarga, dan warga rentan di dalam zona.</div></div>
+    <div id="ev-p2" class="pc clip" data-start="12.6" data-duration="6.2" style="left:760px; top:230px; width:1010px; height:680px;"><div class="bilah"><i></i><i></i><i></i></div><div class="isi" style="height:644px;"><img id="ev-p2-img" src="assets/pc-jemput.png" alt=""></div></div>
+    <div id="ev-k2" class="clip" data-start="12.6" data-duration="6.2" style="position:absolute; left:150px; top:360px; width:560px;"><div style="font-size:26px; font-weight:800; color:#e64e1e;">LANGKAH 7</div><div style="font-size:54px; font-weight:800; margin-top:6px; letter-spacing:-0.02em;">Jemput prioritas</div><div class="sub" style="font-size:29px;">OR-Tools menyusun urutan jemput lansia, difabel, ibu hamil, dan anak per kendaraan.</div></div>
+    <div id="ev-p3" class="pc clip" data-start="18.4" data-duration="6.2" style="left:760px; top:230px; width:1010px; height:680px;"><div class="bilah"><i></i><i></i><i></i></div><div class="isi" style="height:644px;"><img id="ev-p3-img" src="assets/pc-posko.png" alt=""></div></div>
+    <div id="ev-k3" class="clip" data-start="18.4" data-duration="6.2" style="position:absolute; left:150px; top:360px; width:560px;"><div style="font-size:26px; font-weight:800; color:#e64e1e;">LANGKAH 9</div><div style="font-size:54px; font-weight:800; margin-top:6px; letter-spacing:-0.02em;">Posko dan check-in</div><div class="sub" style="font-size:29px;">QR kartu keluarga, okupansi hijau, kuning, merah, dan saran pindah saat penuh.</div></div>
+    <div id="ev-p4" class="pc clip" data-start="24.2" data-duration="5.800000000000001" style="left:760px; top:230px; width:1010px; height:680px;"><div class="bilah"><i></i><i></i><i></i></div><div class="isi" style="height:644px;"><img id="ev-p4-img" src="assets/pc-logistik.png" alt=""></div></div>
+    <div id="ev-k4" class="clip" data-start="24.2" data-duration="5.800000000000001" style="position:absolute; left:150px; top:360px; width:560px;"><div style="font-size:26px; font-weight:800; color:#e64e1e;">LANGKAH 10</div><div style="font-size:54px; font-weight:800; margin-top:6px; letter-spacing:-0.02em;">Logistik</div><div class="sub" style="font-size:29px;">Kebutuhan air, beras, dan selimut per pengungsian, diekspor CSV.</div></div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#ev-t", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.2);
+    tl.fromTo("#ev-p0", { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 1.0);
+    tl.fromTo("#ev-k0", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 1.2);
+    tl.to("#ev-p0, #ev-k0", { opacity: 0, duration: 0.4, ease: "power2.in" }, 6.6);
+    tl.fromTo("#ev-p1", { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 6.8);
+    tl.fromTo("#ev-k1", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 7.0);
+    tl.to("#ev-p1, #ev-k1", { opacity: 0, duration: 0.4, ease: "power2.in" }, 12.399999999999999);
+    tl.fromTo("#ev-p2", { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 12.6);
+    tl.fromTo("#ev-k2", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 12.799999999999999);
+    tl.to("#ev-p2, #ev-k2", { opacity: 0, duration: 0.4, ease: "power2.in" }, 18.2);
+    tl.fromTo("#ev-p3", { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 18.4);
+    tl.fromTo("#ev-k3", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 18.599999999999998);
+    tl.to("#ev-p3, #ev-k3", { opacity: 0, duration: 0.4, ease: "power2.in" }, 24.0);
+    tl.fromTo("#ev-p4", { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 24.2);
+    tl.fromTo("#ev-k4", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 24.4);
+    tl.to("#root", { opacity: 0, duration: 0.35, ease: "power2.in" }, 29.6);
+    window.__timelines["evakuasi"] = tl;
+  </script>
+</template>

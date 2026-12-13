@@ -1,0 +1,66 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; overflow: hidden; background: #202835; font-family: 'Outfit', sans-serif; color: #fff; }
+  .latar { position: absolute; inset: 0; background: radial-gradient(1300px 900px at 75% 45%, #343e4d 0%, #202835 64%); }
+  .bab { position: absolute; left: 150px; top: 64px; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #e64e1e; }
+  .teks { position: absolute; left: 150px; top: 230px; width: 820px; }
+  .judul { font-size: 70px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin-top: 24px; font-size: 32px; line-height: 1.38; color: rgba(255,255,255,0.84); }
+  .poin { margin-top: 30px; display: flex; flex-direction: column; gap: 16px; }
+  .poin div { font-size: 28px; line-height: 1.3; padding-left: 34px; position: relative; color: rgba(255,255,255,0.92); }
+  .poin div::before { content: ''; position: absolute; left: 0; top: 11px; width: 14px; height: 14px; border-radius: 4px; background: #e64e1e; }
+  .hp { position: absolute; width: 390px; height: 844px; border-radius: 56px; background: #05090c; padding: 13px; box-shadow: 0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 2px #3a4556; }
+  .hp .layar { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #f7f6f2; }
+  .hp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .pc { position: absolute; border-radius: 16px; overflow: hidden; background: #f7f6f2; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  .pc .bilah { height: 36px; background: #161c26; display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+  .pc .bilah i { width: 12px; height: 12px; border-radius: 50%; background: #4a5568; display: block; }
+  .pc .isi { position: relative; overflow: hidden; }
+  .pc .isi img { position: absolute; left: 0; top: 0; width: 100%; }
+  .chip { position: absolute; padding: 15px 22px; border-radius: 16px; background: #fff; color: #202835; font-size: 26px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+  .chip b { color: #e64e1e; }
+  .kotak { position: absolute; border-radius: 22px; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.16); padding: 22px 26px; }
+  .kotak h4 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .kotak p { font-size: 21px; line-height: 1.35; color: rgba(255,255,255,0.78); }
+  .kode { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+  .sumber { position: absolute; left: 150px; bottom: 56px; font-size: 19px; color: rgba(255,255,255,0.6); }
+  .label-est { display: inline-block; padding: 6px 14px; border-radius: 10px; background: #fff2d4; color: #8a5a00; font-size: 22px; font-weight: 800; letter-spacing: 0.06em; }
+</style>
+  <div id="root" data-composition-id="kentongan" data-width="1920" data-height="1080">
+
+    <div class="latar"></div>
+    <div id="kt-bab" class="bab clip" data-start="0" data-duration="27" style="">IOT · KENTONGAN LORA MESH</div>
+    <div id="kt-t" class="clip" data-start="0" data-duration="27" style="position:absolute; left:150px; top:118px; width:1100px;"><div style="font-size:54px; font-weight:800; letter-spacing:-0.02em;">Kentongan digital yang tetap jalan saat sinyal HP padam</div></div>
+    <div class="clip" data-start="0" data-duration="14" style="position:absolute; inset:0;"><svg width="1920" height="1080" style="position:absolute; inset:0;">
+      <path class="kg" d="M 450 390 L 520 390" stroke="#e64e1e" stroke-width="4" fill="none" stroke-dasharray="70" stroke-dashoffset="70"/>
+      <path class="kg" d="M 820 390 L 890 390" stroke="#e64e1e" stroke-width="4" fill="none" stroke-dasharray="70" stroke-dashoffset="70"/>
+      <path class="kg" d="M 1190 390 C 1260 390, 1260 255, 1330 255" stroke="#e64e1e" stroke-width="4" fill="none" stroke-dasharray="260" stroke-dashoffset="260"/>
+      <path class="kg" d="M 1190 390 C 1360 390, 1400 455, 1530 455" stroke="#e64e1e" stroke-width="4" fill="none" stroke-dasharray="380" stroke-dashoffset="380"/>
+      <path class="kg" d="M 1190 390 C 1260 390, 1260 655, 1330 655" stroke="#e64e1e" stroke-width="4" fill="none" stroke-dasharray="380" stroke-dashoffset="380"/>
+      <circle class="gel" cx="1455" cy="255" r="40" fill="none" stroke="#e64e1e" stroke-width="3" opacity="0"/>
+      <circle class="gel" cx="1655" cy="455" r="40" fill="none" stroke="#e64e1e" stroke-width="3" opacity="0"/>
+      <circle class="gel" cx="1455" cy="655" r="40" fill="none" stroke="#e64e1e" stroke-width="3" opacity="0"/>
+    </svg></div>
+    <div id="kt-simpul" class="clip" data-start="0" data-duration="14" style="position:absolute; inset:0;"><div class="sm" style="position:absolute; left:150px; top:330px; width:300px; height:120px; border-radius:20px; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.2); padding:18px 22px;"><div style="font-size:27px; font-weight:800;">BPBD · dasbor</div><div style="font-size:19px; color:rgba(255,255,255,0.72); margin-top:4px;">tombol Umumkan + konfirmasi</div></div><div class="sm" style="position:absolute; left:520px; top:330px; width:300px; height:120px; border-radius:20px; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.2); padding:18px 22px;"><div style="font-size:27px; font-weight:800;">Broker MQTT</div><div style="font-size:19px; color:rgba(255,255,255,0.72); margin-top:4px;">TLS port 8883, ACL per akun</div></div><div class="sm" style="position:absolute; left:890px; top:330px; width:300px; height:120px; border-radius:20px; background:rgba(255,255,255,0.07); border:2px solid rgba(255,255,255,0.2); padding:18px 22px;"><div style="font-size:27px; font-weight:800;">Gerbang kecamatan</div><div style="font-size:19px; color:rgba(255,255,255,0.72); margin-top:4px;">Meshtastic, pita 920–923 MHz</div></div><div class="ds" style="position:absolute; left:1330px; top:200px; width:250px; height:110px; border-radius:20px; background:rgba(230,78,30,0.14); border:2px solid #e64e1e; padding:16px 20px;"><div style="font-size:26px; font-weight:800;">Node Glagaharjo</div><div style="font-size:18px; color:rgba(255,255,255,0.75); margin-top:4px;">ESP32 LoRa · OLED · relai</div></div><div class="ds" style="position:absolute; left:1530px; top:400px; width:250px; height:110px; border-radius:20px; background:rgba(230,78,30,0.14); border:2px solid #e64e1e; padding:16px 20px;"><div style="font-size:26px; font-weight:800;">Node Kepuharjo</div><div style="font-size:18px; color:rgba(255,255,255,0.75); margin-top:4px;">ESP32 LoRa · OLED · relai</div></div><div class="ds" style="position:absolute; left:1330px; top:600px; width:250px; height:110px; border-radius:20px; background:rgba(230,78,30,0.14); border:2px solid #e64e1e; padding:16px 20px;"><div style="font-size:26px; font-weight:800;">Node Umbulharjo</div><div style="font-size:18px; color:rgba(255,255,255,0.75); margin-top:4px;">ESP32 LoRa · OLED · relai</div></div></div>
+    <div id="kt-pesan" class="clip" data-start="0" data-duration="14" style="position:absolute; left:150px; top:790px; width:1620px;"><div style="font-size:22px; color:rgba(255,255,255,0.6); margin-bottom:10px;">Pesan maksimal 200 byte yang tampil di layar OLED node</div><div id="kt-kode" class="kode" style="font-size:30px; padding:20px 26px; border-radius:16px; background:#0d121a; color:#ffd9c9; white-space:nowrap; overflow:hidden; width:0;">GT|A1F3|MERAPI L3|Radius 3km dr puncak|13/12 06:00|MAGMA-PVMBG bukan kanal resmi</div></div>
+    <div id="kt-pc" class="pc clip" data-start="13.6" data-duration="13.4" style="left:860px; top:200px; width:940px; height:620px;"><div class="bilah"><i></i><i></i><i></i></div><div class="isi" style="height:584px;"><img id="kt-pc-img" src="assets/pc-kentongan.png" alt=""></div></div>
+    <div id="kt-t2" class="teks clip" data-start="13.6" data-duration="13.4" style="top:340px; width:640px;"><div class="poin" style="margin-top:0;"><div>Tidak ada pesan ke node tanpa konfirmasi petugas</div><div>Node membalas ACK dan status baterai</div><div>Perangkat desa menekan UMUMKAN untuk menyalakan pengeras suara</div><div>Laporan balik: 1 evakuasi selesai, 2 butuh jemput, 3 jalan putus</div></div></div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#kt-t", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.2);
+    tl.fromTo(".sm", { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.6, duration: 0.5, ease: "power3.out" }, 0.8);
+    tl.to(".kg", { strokeDashoffset: 0, duration: 0.6, stagger: 0.45, ease: "power2.inOut" }, 2.4);
+    tl.fromTo(".ds", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.3, duration: 0.5, ease: "back.out(1.8)" }, 4.4);
+    tl.fromTo(".gel", { attr: { r: 30 }, opacity: 0.9 }, { attr: { r: 150 }, opacity: 0, duration: 1.4, stagger: 0.25, ease: "power2.out" }, 6.0);
+    tl.fromTo(".gel", { attr: { r: 30 }, opacity: 0.9 }, { attr: { r: 150 }, opacity: 0, duration: 1.4, stagger: 0.25, ease: "power2.out" }, 9.0);
+    tl.fromTo("#kt-pesan", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 6.4);
+    tl.to("#kt-kode", { width: 1620, duration: 3.2, ease: "steps(70)" }, 7.0);
+    tl.to("#kt-simpul, #kt-pesan", { opacity: 0, duration: 0.5, ease: "power2.in" }, 13.0);
+    tl.fromTo("#kt-pc", { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, 13.8);
+    tl.fromTo("#kt-t2 .poin div", { x: -20, opacity: 0 }, { x: 0, opacity: 1, stagger: 2.2, duration: 0.5, ease: "power3.out" }, 14.6);
+    tl.to("#root", { opacity: 0, duration: 0.35, ease: "power2.in" }, 26.6);
+    window.__timelines["kentongan"] = tl;
+  </script>
+</template>

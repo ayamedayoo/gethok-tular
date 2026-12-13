@@ -1,0 +1,52 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; overflow: hidden; background: #202835; font-family: 'Outfit', sans-serif; color: #fff; }
+  .latar { position: absolute; inset: 0; background: radial-gradient(1300px 900px at 75% 45%, #343e4d 0%, #202835 64%); }
+  .bab { position: absolute; left: 150px; top: 64px; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #e64e1e; }
+  .teks { position: absolute; left: 150px; top: 230px; width: 820px; }
+  .judul { font-size: 70px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin-top: 24px; font-size: 32px; line-height: 1.38; color: rgba(255,255,255,0.84); }
+  .poin { margin-top: 30px; display: flex; flex-direction: column; gap: 16px; }
+  .poin div { font-size: 28px; line-height: 1.3; padding-left: 34px; position: relative; color: rgba(255,255,255,0.92); }
+  .poin div::before { content: ''; position: absolute; left: 0; top: 11px; width: 14px; height: 14px; border-radius: 4px; background: #e64e1e; }
+  .hp { position: absolute; width: 390px; height: 844px; border-radius: 56px; background: #05090c; padding: 13px; box-shadow: 0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 2px #3a4556; }
+  .hp .layar { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #f7f6f2; }
+  .hp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .pc { position: absolute; border-radius: 16px; overflow: hidden; background: #f7f6f2; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  .pc .bilah { height: 36px; background: #161c26; display: flex; align-items: center; gap: 9px; padding-left: 16px; }
+  .pc .bilah i { width: 12px; height: 12px; border-radius: 50%; background: #4a5568; display: block; }
+  .pc .isi { position: relative; overflow: hidden; }
+  .pc .isi img { position: absolute; left: 0; top: 0; width: 100%; }
+  .chip { position: absolute; padding: 15px 22px; border-radius: 16px; background: #fff; color: #202835; font-size: 26px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+  .chip b { color: #e64e1e; }
+  .kotak { position: absolute; border-radius: 22px; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.16); padding: 22px 26px; }
+  .kotak h4 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .kotak p { font-size: 21px; line-height: 1.35; color: rgba(255,255,255,0.78); }
+  .kode { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+  .sumber { position: absolute; left: 150px; bottom: 56px; font-size: 19px; color: rgba(255,255,255,0.6); }
+  .label-est { display: inline-block; padding: 6px 14px; border-radius: 10px; background: #fff2d4; color: #8a5a00; font-size: 22px; font-weight: 800; letter-spacing: 0.06em; }
+</style>
+  <div id="root" data-composition-id="masjid" data-width="1920" data-height="1080">
+
+    <div class="latar"></div>
+    <div id="mj-bab" class="bab clip" data-start="0" data-duration="22" style="">KANAL · PENGERAS SUARA MASJID & BALAI DESA</div>
+    <div id="mj-t" class="teks clip" data-start="0" data-duration="22" style="top:200px; width:860px;"><div class="judul">Diumumkan lewat toa, ditangkap HP warga</div><div class="sub">Naskah pengumuman disusun dari kabar resmi dan dibacakan apa adanya oleh suara Indonesia eSpeak NG. Setelah itu, nada data “tiit-tiit” membawa kabar yang sama.</div></div>
+    <div id="mj-gel" class="clip" data-start="0" data-duration="12" style="position:absolute; left:1060px; top:260px; width:720px; height:260px; display:flex; align-items:center; gap:7px;"><div class="bt" style="width:14px; height:40px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:77px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:114px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:151px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:68px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:105px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:142px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:59px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:96px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:133px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:50px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:87px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:124px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:41px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:78px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:115px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:152px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:69px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:106px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:143px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:60px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:97px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:134px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:51px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:88px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:125px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:42px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:79px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:116px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:153px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:70px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:107px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:144px; border-radius:7px; background:#e64e1e;"></div><div class="bt" style="width:14px; height:61px; border-radius:7px; background:#e64e1e;"></div></div>
+    <div id="mj-rumus" class="kotak clip" data-start="2" data-duration="10" style="left:1060px; top:580px; width:720px;"><h4>Kentongan Suara Digital</h4><p class="kode" style="font-size:24px; color:#ffd9c9; margin-top:6px;">f(k) = 1.875 + 125·k Hz, k = 0…15</p><p style="margin-top:10px;">16 nada, 4 bit tiap 100 ms, ditutup CRC-16 agar pesan rusak ditolak. Rentang 1.875–3.750 Hz masih jernih di corong toa.</p></div>
+    <div id="mj-h1" class="hp clip" data-start="11.6" data-duration="10.4" style="left:1180px; top:118px;"><div class="layar"><img id="mj-h1-img" src="assets/hp-dengar.png" alt=""></div></div>
+    <div id="mj-t2" class="clip" data-start="11.6" data-duration="10.4" style="position:absolute; left:150px; top:640px; width:860px;"><div class="poin"><div>Halaman Dengar kentongan bekerja tanpa internet setelah sekali dibuka</div><div>HP mendengar nada, lalu menampilkan kabar dan kode cek</div><div>Suara diolah di HP, tidak direkam dan tidak dikirim</div></div></div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#mj-t", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.3);
+    tl.fromTo("#mj-gel", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.6);
+    tl.fromTo(".bt", { scaleY: 0.2 }, { scaleY: 1, duration: 0.18, stagger: { each: 0.03, repeat: 23, yoyo: true }, ease: "sine.inOut", transformOrigin: "50% 50%" }, 0.8);
+    tl.fromTo("#mj-rumus", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 2.4);
+    tl.to("#mj-gel, #mj-rumus", { opacity: 0, duration: 0.4, ease: "power2.in" }, 11.2);
+    tl.fromTo("#mj-h1", { y: 140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 11.8);
+    tl.fromTo("#mj-t2 .poin div", { x: -20, opacity: 0 }, { x: 0, opacity: 1, stagger: 1.8, duration: 0.5, ease: "power3.out" }, 12.4);
+    tl.to("#root", { opacity: 0, duration: 0.35, ease: "power2.in" }, 21.6);
+    window.__timelines["masjid"] = tl;
+  </script>
+</template>

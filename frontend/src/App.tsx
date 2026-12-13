@@ -1,6 +1,6 @@
 import { useBackendEvents } from './api/events'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { lazy, Suspense, type ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { useHealth } from './api/queries'
@@ -11,68 +11,70 @@ import OpsLayout from './layouts/OpsLayout'
 import PublicLayout from './layouts/PublicLayout'
 import MasukPage from './pages/MasukPage'
 import NotFoundPage from './pages/NotFoundPage'
+import RouteErrorPage from './pages/RouteErrorPage'
+import { lazyMuat } from './lib/muatUlang'
 
 // Halaman berpeta dimuat terpisah supaya muatan awal di HP tetap kecil.
-const GunungPage = lazy(() => import('./pages/public/GunungPage'))
-const LokasiPage = lazy(() => import('./pages/public/LokasiPage'))
-const RutePage = lazy(() => import('./pages/public/RutePage'))
-const LanggananPage = lazy(() => import('./pages/public/LanggananPage'))
-const KabarListPage = lazy(() => import('./pages/public/KabarListPage'))
-const KabarPage = lazy(() => import('./pages/public/KabarPage'))
-const BelajarPage = lazy(() => import('./pages/public/BelajarPage'))
-const DampakPage = lazy(() => import('./pages/public/DampakPage'))
-const DashboardPage = lazy(() => import('./pages/ops/DashboardPage'))
-const AbsenPage = lazy(() => import('./pages/ops/AbsenPage'))
-const ZonaPage = lazy(() => import('./pages/ops/ZonaPage'))
-const JalanPage = lazy(() => import('./pages/ops/JalanPage'))
-const GladiPage = lazy(() => import('./pages/ops/GladiPage'))
-const KerusakanPage = lazy(() => import('./pages/ops/KerusakanPage'))
-const PoskoPage = lazy(() => import('./pages/ops/PoskoPage'))
-const SimulasiPage = lazy(() => import('./pages/ops/SimulasiPage'))
+const GunungPage = lazyMuat(() => import('./pages/public/GunungPage'))
+const LokasiPage = lazyMuat(() => import('./pages/public/LokasiPage'))
+const RutePage = lazyMuat(() => import('./pages/public/RutePage'))
+const LanggananPage = lazyMuat(() => import('./pages/public/LanggananPage'))
+const KabarListPage = lazyMuat(() => import('./pages/public/KabarListPage'))
+const KabarPage = lazyMuat(() => import('./pages/public/KabarPage'))
+const BelajarPage = lazyMuat(() => import('./pages/public/BelajarPage'))
+const DampakPage = lazyMuat(() => import('./pages/public/DampakPage'))
+const DashboardPage = lazyMuat(() => import('./pages/ops/DashboardPage'))
+const AbsenPage = lazyMuat(() => import('./pages/ops/AbsenPage'))
+const ZonaPage = lazyMuat(() => import('./pages/ops/ZonaPage'))
+const JalanPage = lazyMuat(() => import('./pages/ops/JalanPage'))
+const GladiPage = lazyMuat(() => import('./pages/ops/GladiPage'))
+const KerusakanPage = lazyMuat(() => import('./pages/ops/KerusakanPage'))
+const PoskoPage = lazyMuat(() => import('./pages/ops/PoskoPage'))
+const SimulasiPage = lazyMuat(() => import('./pages/ops/SimulasiPage'))
 
 const warga = () => import('./pages/public/WargaPages')
-const DengarPage = lazy(() => warga().then((m) => ({ default: m.DengarPage })))
-const PapanPage = lazy(() => warga().then((m) => ({ default: m.PapanPage })))
-const WisataPage = lazy(() => warga().then((m) => ({ default: m.WisataPage })))
-const AksesPage = lazy(() => warga().then((m) => ({ default: m.AksesPage })))
+const DengarPage = lazyMuat(() => warga().then((m) => ({ default: m.DengarPage })))
+const PapanPage = lazyMuat(() => warga().then((m) => ({ default: m.PapanPage })))
+const WisataPage = lazyMuat(() => warga().then((m) => ({ default: m.WisataPage })))
+const AksesPage = lazyMuat(() => warga().then((m) => ({ default: m.AksesPage })))
 
-const VerifyPage = lazy(() =>
+const VerifyPage = lazyMuat(() =>
   import('./pages/public/ExtraPages').then((m) => ({ default: m.VerifyPage })),
 )
-const FamilyPage = lazy(() =>
+const FamilyPage = lazyMuat(() =>
   import('./pages/public/ExtraPages').then((m) => ({ default: m.FamilyPage })),
 )
-const KentonganPage = lazy(() =>
+const KentonganPage = lazyMuat(() =>
   import('./pages/ops/ExtraPages').then((m) => ({ default: m.KentonganPage })),
 )
-const PickupPage = lazy(() =>
+const PickupPage = lazyMuat(() =>
   import('./pages/ops/ExtraPages').then((m) => ({ default: m.PickupPage })),
 )
-const LogisticsPage = lazy(() =>
+const LogisticsPage = lazyMuat(() =>
   import('./pages/ops/ExtraPages').then((m) => ({ default: m.LogisticsPage })),
 )
-const SainsIndexPage = lazy(() =>
+const SainsIndexPage = lazyMuat(() =>
   import('./pages/ops/SainsPages').then((m) => ({ default: m.SainsIndexPage })),
 )
-const AbuPage = lazy(() =>
+const AbuPage = lazyMuat(() =>
   import('./pages/ops/SainsPages').then((m) => ({ default: m.AbuPage })),
 )
-const LaharPage = lazy(() =>
+const LaharPage = lazyMuat(() =>
   import('./pages/ops/SainsPages').then((m) => ({ default: m.LaharPage })),
 )
-const GuncanganPage = lazy(() =>
+const GuncanganPage = lazyMuat(() =>
   import('./pages/ops/SainsPages').then((m) => ({ default: m.GuncanganPage })),
 )
-const RantaiPage = lazy(() =>
+const RantaiPage = lazyMuat(() =>
   import('./pages/ops/SainsPages').then((m) => ({ default: m.RantaiPage })),
 )
-const HelicorderPage = lazy(() =>
+const HelicorderPage = lazyMuat(() =>
   import('./pages/ops/SainsPages').then((m) => ({ default: m.HelicorderPage })),
 )
-const SarPage = lazy(() =>
+const SarPage = lazyMuat(() =>
   import('./pages/ops/SainsPages').then((m) => ({ default: m.SarPage })),
 )
-const KanalPage = lazy(() => import('./pages/ops/KanalPage'))
+const KanalPage = lazyMuat(() => import('./pages/ops/KanalPage'))
 
 function Page({ children }: { children: ReactNode }) {
   return (
@@ -96,7 +98,7 @@ function SimulationGuard() {
   return <SimulationWatermark />
 }
 
-const router = createBrowserRouter([
+const router = createBrowserRouter([{ errorElement: <RouteErrorPage />, children: [
   {
     element: <PublicLayout />,
     children: [
@@ -394,7 +396,7 @@ const router = createBrowserRouter([
     ],
   },
   { path: '*', element: <NotFoundPage /> },
-], { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' })
+] }], { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' })
 
 const queryClient = new QueryClient({
   defaultOptions: {
