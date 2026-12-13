@@ -198,7 +198,7 @@ export default function LokasiPage() {
                     </a>
                   </section>
                   <div className="location-actions">
-                    <Link className="btn" to="/rute">
+                    <Link className="btn" to={`/rute?lat=${d.point.lat}&lng=${d.point.lng}`}>
                       <Route aria-hidden="true" />
                       Rute evakuasi
                     </Link>

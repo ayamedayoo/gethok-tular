@@ -10,7 +10,7 @@ export default function LanggananPage() {
   const { regionId } = useParams()
   const [province, setProvince] = useState('34')
   const [city, setCity] = useState('3404')
-  const [district, setDistrict] = useState(regionId ?? '3404070')
+  const [selection, setDistrict] = useState(regionId ?? '')
   const provinces = useData<Region[]>('/api/public/regions/provinces')
   const cities = useData<Region[]>(
     `/api/public/regions/provinces/${province}/cities`,
@@ -20,6 +20,8 @@ export default function LanggananPage() {
     `/api/public/regions/cities/${city}/districts`,
     Boolean(city),
   )
+  const district = selection || districts.data?.data.find((r) => r.name.toLowerCase() === 'cangkringan')?.id ||
+    districts.data?.data[0]?.id || ''
   const q = useData<Subscription>(
     `/api/public/subscribe/${district}`,
     Boolean(district),

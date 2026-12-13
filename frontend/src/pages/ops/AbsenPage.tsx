@@ -1,7 +1,9 @@
 import { ProgressRing } from '../../components/ProgressRing'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Printer } from 'lucide-react'
+import { Download, Printer } from 'lucide-react'
+import { api } from '../../api/client'
+import { useAuth } from '../../auth/context'
 import { useData, usePost } from '../../api/operations'
 import type { EvacProgress, HazardZone, HouseholdRow } from '../../api/types'
 import { OperationalMap } from '../../components/map/OperationalMap'
@@ -35,7 +37,7 @@ function HouseholdAction({ home }: { home: HouseholdRow }) {
           {home.vulnerable.length > 0 ? ' · Ada warga rentan' : ''}
         </p>
       </div>
-      <button
+      {home.status === 'perlu_pindah' ? <Link className="btn-secondary" to="/ops/posko">Catat kepindahan di posko</Link> : <button
         className="btn-secondary text-xs"
         disabled={action.isPending}
         onClick={() => {
@@ -48,12 +50,15 @@ function HouseholdAction({ home }: { home: HouseholdRow }) {
         }}
       >
         Tandai mengungsi mandiri
-      </button>
+      </button>}
       {action.error && <Notice>{action.error.message}</Notice>}
     </div>
   )
 }
 export default function AbsenPage() {
+  const { can } = useAuth()
+  const [reportError, setReportError] = useState('')
+  const [downloading, setDownloading] = useState(false)
   const [selected, setSelected] = useState('')
   const q = useData<EvacProgress | null>(
     '/api/ops/evac-progress?volcano_code=MER',
@@ -61,19 +66,38 @@ export default function AbsenPage() {
   const zones = useData<HazardZone[]>('/api/ops/zones')
   const p = q.data?.data
   const households = useData<HouseholdRow[]>(
-    `/api/ops/evac-progress/${p?.episode.id ?? ''}/households?dusun=${encodeURIComponent(selected)}&status=belum`,
+    `/api/ops/evac-progress/${p?.episode.id ?? ''}/households?dusun=${encodeURIComponent(selected)}`,
     Boolean(selected && p),
   )
+  async function downloadReport() {
+    if (!p) return
+    setDownloading(true)
+    setReportError('')
+    try {
+      const content = await api.get<string>(`/api/ops/evac-progress/${p.episode.id}/report.md`)
+      const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }))
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = `laporan-evakuasi-${p.episode.volcano_code}.md`
+      anchor.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (error) {
+      setReportError(error instanceof Error ? error.message : 'Laporan belum dapat diunduh.')
+    } finally { setDownloading(false) }
+  }
   return (
     <Screen
       title="Absen evakuasi"
-      subtitle="Merapi · Kecamatan Cangkringan"
+      subtitle={`${p?.episode.volcano_name ?? 'Merapi'} · sesuai cakupan akun petugas`}
       action={
         p && (
-          <button className="btn no-print" onClick={() => window.print()}>
+          <div className="flex flex-wrap gap-2 no-print"><button className="btn-secondary" aria-label="Cetak laporan" onClick={() => window.print()}>
             <Printer className="size-4" />
-            Laporan Pelaksanaan
+            Cetak
           </button>
+          {can('bpbd') && <button className="btn-secondary" disabled={downloading} onClick={downloadReport}>
+            <Download aria-hidden="true" /> Unduh laporan
+          </button>}</div>
         )
       }
     >
@@ -106,7 +130,8 @@ export default function AbsenPage() {
                 <div className="evac-panel-top">
                   <p>Perubahan zona kerja</p>
                   <h2>
-                    {p.episode.previous_zone_label ? '5 km → 7 km' : '5 km'}
+                    {p.episode.previous_zone_label && p.episode.previous_zone_label !== p.episode.zone_label
+                      ? `${p.episode.previous_zone_label} → ${p.episode.zone_label}` : p.episode.zone_label}
                   </h2>
                   <small>
                     {p.episode.zone_label} ·{' '}
@@ -205,7 +230,7 @@ export default function AbsenPage() {
                     pending={households.isPending}
                     error={households.error}
                   >
-                    {households.data?.data.map((h) => (
+                    {households.data?.data.filter((h) => h.status === 'belum' || h.status === 'perlu_pindah').map((h) => (
                       <HouseholdAction key={h.id} home={h} />
                     ))}
                     {households.data?.data.length === 0 && (
@@ -221,8 +246,8 @@ export default function AbsenPage() {
                   p.shelters_in_zone.map((s) => (
                     <div key={s.id}>
                       <strong>{s.name}</strong>
-                      <p className="mt-2 text-berubah">
-                        {s.occupants} penghuni perlu dipindahkan
+                      <p className={`mt-2 ${s.occupants ? 'text-berubah' : 'text-batu'}`}>
+                        {s.occupants ? `${s.occupants} penghuni perlu dipindahkan` : 'Kosong · tetap berada di dalam zona'}
                       </p>
                       <Link
                         className="btn-secondary no-print mt-3"
@@ -272,6 +297,7 @@ export default function AbsenPage() {
           </>
         )}
       </DataState>
+      {reportError && <Notice>{reportError}</Notice>}
     </Screen>
   )
 }

@@ -60,7 +60,10 @@ export default function PoskoPage() {
   const shelters = useData<Shelter[]>('/api/public/shelters')
   const checkins = useData<Checkin[]>('/api/ops/checkins')
   const action = usePost<Checkin>('/api/ops/checkins')
-  const [shelter, setShelter] = useState('wukirsari')
+  const [selection, setShelter] = useState('')
+  const available = shelters.data?.data.filter((s) => !s.in_zone) ?? []
+  const shelter = available.find((s) => s.id === selection)?.id ??
+    available.find((s) => s.id === 'wukirsari')?.id ?? available[0]?.id ?? ''
   const [code, setCode] = useState('')
   const [searchable, setSearchable] = useState(false)
   const [composition, setComposition] = useState({
@@ -213,7 +216,7 @@ export default function PoskoPage() {
                   required
                   maxLength={30}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="Contoh GT-2-081"
+                  placeholder="Kode pada kartu keluarga sintetis"
                 />
                 <p className="mt-1 text-xs text-batu">
                   Data anggota berasal dari kartu keluarga sintetis yang
@@ -270,7 +273,7 @@ export default function PoskoPage() {
                 />
                 Izinkan keluarga mencari lokasi pengungsian saya.
               </label>
-              <button className="btn w-full" disabled={action.isPending}>
+              <button className="btn w-full" disabled={action.isPending || !shelter}>
                 <UserRoundCheck aria-hidden="true" />
                 {offline ? 'Simpan ke antrean perangkat' : 'Catat check-in'}
               </button>

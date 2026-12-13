@@ -7,7 +7,7 @@ import {
 } from '../data/evacuation'
 import { MERAPI } from '../data/volcanoes'
 import { circle } from '../geo'
-import { fail, ok } from '../http'
+import { fail, ok, plain } from '../http'
 import type { MockRoute } from '../router'
 import { getState, update } from '../store'
 
@@ -49,8 +49,8 @@ export function progress(): EvacProgress {
       id: approved() ? 'merapi-7km' : 'merapi-5km',
       volcano_code: 'MER',
       volcano_name: 'Merapi',
-      zone_label: approved() ? 'Zona kerja operator 7 km' : 'Zona contoh 5 km',
-      previous_zone_label: approved() ? 'Zona contoh 5 km' : null,
+      zone_label: approved() ? '7 km' : '5 km',
+      previous_zone_label: approved() ? '5 km' : null,
       recommendation_text: RECOMMENDATION,
       source_issued_at: DEMO_TIME,
       started_at: DEMO_TIME,
@@ -170,6 +170,15 @@ export const operationsRoutes: MockRoute[] = [
     auth: [...roles],
     handler: () => ok(zones(), { simulated: active() }),
   },
+  {
+    method: 'GET',
+    path: '/api/ops/zones/:id/impact',
+    auth: [...roles],
+    handler: ({ params }) => active() && params.id === 'zone-7'
+      ? ok({ new_dusun: 3, new_households: 160, shelters: [{ id: 'glagaharjo', name: 'Barak Glagaharjo' }] },
+        { simulated: true })
+      : fail(404, 'zone', 'Draf zona tidak ditemukan.'),
+  },
   ...(['approve', 'reject'] as const).map((action) => ({
     method: 'POST' as const,
     path: `/api/ops/zones/:id/${action}`,
@@ -228,6 +237,21 @@ export const operationsRoutes: MockRoute[] = [
         rows = rows.filter((h) => h.dusun === query.get('dusun'))
       if (query.get('status') === 'belum') rows = rows.filter((h) => !isSafe(h))
       return ok(rows, { simulated: true })
+    },
+  },
+  {
+    method: 'GET',
+    path: '/api/ops/evac-progress/:id/report.md',
+    auth: ['admin', 'bpbd'],
+    handler: ({ params }) => {
+      const data = progress()
+      if (!active() || params.id !== data.episode.id) return fail(404, 'episode', 'Episode tidak ditemukan.')
+      return plain(['# Laporan Pelaksanaan Rekomendasi', 'SIMULASI — BUKAN DATA RESMI',
+        'Sumber: MAGMA Indonesia, PVMBG', data.episode.recommendation_text,
+        'Angka ini dihitung Gethok Tular dari data check-in dan laporan petugas, bukan data resmi PVMBG.',
+        `${data.totals.safe_households}/${data.totals.households} KK aman`,
+        ...data.dusun.map((d) => `- ${d.name}: ${d.safe + d.self_evacuated}/${d.households} KK aman`),
+      ].join('\n\n'))
     },
   },
   {
@@ -464,6 +488,22 @@ export const operationsRoutes: MockRoute[] = [
       }))
       return ok(item, { simulated: true })
     },
+  },
+  {
+    method: 'GET',
+    path: '/api/ops/announce/preview',
+    auth: [...roles],
+    handler: () => active()
+      ? ok({ text: '[SIMULASI] GT|A1F3|MERAPI L3|Radius 7km dr puncak|MAGMA-PVMBG bukan kanal resmi',
+          regions: ['3404070'] }, { simulated: true })
+      : fail(422, 'simulation', 'Aktifkan latihan untuk mencoba jaringan contoh.'),
+  },
+  {
+    method: 'GET',
+    path: '/api/ops/announcement-script',
+    auth: [...roles],
+    handler: () => ok({ text: '[SIMULASI]\nSumber: MAGMA Indonesia, PVMBG.\n' + RECOMMENDATION +
+      '\nIkuti arahan petugas. Gethok Tular bukan kanal peringatan resmi PVMBG.' }, { simulated: active() }),
   },
 ]
 

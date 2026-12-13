@@ -120,7 +120,7 @@ export function FamilyPage() {
   const [input, setInput] = useState('')
   const [name, setName] = useState('')
   const q = useData<{ shelter_name: string; since: string }[]>(
-    `/api/public/family-search?name=${encodeURIComponent(name)}&region_id=3404070`,
+    `/api/public/family-search?name=${encodeURIComponent(name)}`,
     name.length >= 3,
     60000,
   )

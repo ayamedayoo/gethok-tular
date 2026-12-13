@@ -1,7 +1,8 @@
 import { API_MODE } from './config'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { api } from './client'
-import { setSimulationFromHealth } from './simulation'
+import { setSimulationFromHealth, useSimulationActive } from './simulation'
+import { contextualPath } from './context'
 import type { Envelope, Health, VolcanoDetail, VolcanoSummary } from './types'
 
 /**
@@ -33,19 +34,21 @@ export function useHealth() {
 }
 
 export function useVolcanoes() {
+  const simulation = useSimulationActive()
   return useQuery({
-    queryKey: qk.volcanoes,
-    queryFn: () => api.get<Envelope<VolcanoSummary[]>>('/api/public/volcanoes'),
+    queryKey: [...qk.volcanoes, simulation],
+    queryFn: () => api.get<Envelope<VolcanoSummary[]>>(contextualPath('/api/public/volcanoes', simulation && API_MODE === 'live')),
     refetchInterval: 60_000,
   })
 }
 
 export function useVolcano(code: string | undefined) {
+  const simulation = useSimulationActive()
   return useQuery({
-    queryKey: qk.volcano(code ?? ''),
+    queryKey: [...qk.volcano(code ?? ''), simulation],
     queryFn: () =>
       api.get<Envelope<VolcanoDetail>>(
-        `/api/public/volcanoes/${encodeURIComponent(code!)}`,
+        contextualPath(`/api/public/volcanoes/${encodeURIComponent(code!)}`, simulation && API_MODE === 'live'),
       ),
     enabled: Boolean(code),
     refetchInterval: 60_000,
@@ -54,12 +57,13 @@ export function useVolcano(code: string | undefined) {
 
 /** Detail beberapa gunung sekaligus (mis. yang berstatus Siaga/Awas), berbagi cache dengan useVolcano. */
 export function useVolcanoDetails(codes: string[]) {
+  const simulation = useSimulationActive()
   return useQueries({
     queries: codes.map((code) => ({
-      queryKey: qk.volcano(code),
+      queryKey: [...qk.volcano(code), simulation],
       queryFn: () =>
         api.get<Envelope<VolcanoDetail>>(
-          `/api/public/volcanoes/${encodeURIComponent(code)}`,
+          contextualPath(`/api/public/volcanoes/${encodeURIComponent(code)}`, simulation && API_MODE === 'live'),
         ),
       refetchInterval: 60_000,
     })),

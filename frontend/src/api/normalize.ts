@@ -98,7 +98,7 @@ export function normalizeResponse(url: string, payload: unknown): unknown {
   let adapted: unknown = body.data
   if (path === '/api/public/volcanoes' || path === '/api/public/sim/volcanoes')
     adapted = Array.isArray(body.data) ? body.data.map(volcano) : []
-  else if (/^\/api\/public\/volcanoes\/[^/]+$/.test(path))
+  else if (/^\/api\/public\/(sim\/)?volcanoes\/[^/]+$/.test(path))
     adapted = detail(data)
   else if (path === '/api/public/location-check')
     adapted = {
@@ -119,7 +119,19 @@ export function normalizeResponse(url: string, payload: unknown): unknown {
     }))
   } else if (path === '/api/public/alerts' || path === '/api/public/sim/alerts')
     adapted = Array.isArray(body.data) ? body.data.map(alert) : []
-  else if (/^\/api\/public\/alerts\/[^/]+$/.test(path)) adapted = alert(data)
+  else if (/^\/api\/public\/(sim\/)?alerts\/[^/]+$/.test(path)) adapted = alert(data)
+  else if (path === '/api/ops/recovery/needs' && Array.isArray(data.shelters))
+    adapted = data.shelters.map((value) => {
+      const row = obj(value)
+      const rawItems = Array.isArray(row.items) ? row.items.map(obj) : []
+      return { ...row, name: row.shelter,
+        water_l: rawItems.find((item) => item.key === 'air_minum')?.jumlah ?? 0,
+        masks: rawItems.find((item) => item.key === 'masker')?.jumlah ?? 0,
+        items: rawItems.map((value) => {
+        const item = obj(value)
+        return { ...item, label: item.nama, quantity: item.jumlah, unit: item.satuan }
+      }) }
+    })
   else if (path.startsWith('/api/public/subscribe/')) {
     const id = path.split('/').pop() ?? ''
     adapted = {

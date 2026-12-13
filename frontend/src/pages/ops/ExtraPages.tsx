@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import {
   Accessibility,
   Battery,
@@ -23,25 +24,43 @@ import {
   Screen,
 } from '../../components/Workspace'
 import { useAuth } from '../../auth/context'
+import type { AlertSummary, Region } from '../../api/types'
+import { API_MODE } from '../../api/config'
 
 type Node = {
   id: string
   name: string
   online: boolean
-  battery: number
+  battery: number | null
   ack: boolean
+  region_id?: string
 }
 export function KentonganPage() {
+  const [params] = useSearchParams()
   const q = useData<Node[]>('/api/ops/mesh/nodes')
-  const action = usePost('/api/ops/announce')
+  const action = usePost<{ targets?: { ok: boolean }[] }>('/api/ops/announce')
   const [message, setMessage] = useState('')
+  const [selection, setSelection] = useState(params.get('alert_id') ?? '')
+  const [selectedRegion, setRegion] = useState('')
+  const regions = useData<Region[]>('/api/public/regions/demo', API_MODE === 'live')
+  const alerts = useData<AlertSummary[]>('/api/public/alerts?limit=50')
+  const alert = alerts.data?.data.find((a) => a.id === selection) ?? alerts.data?.data[0]
+  const preview = useData<{ text: string; regions: string[] }>(
+    `/api/ops/announce/preview?alert_id=${encodeURIComponent(alert?.id ?? '')}`, Boolean(alert),
+  )
+  const targets = preview.data?.data.regions ?? []
+  const region = targets.find((id) => id === selectedRegion) ??
+    targets.find((id) => regions.data?.data.find((r) => r.id === id)?.name.toLowerCase() === 'cangkringan') ?? targets[0]
+  const announcement = useData<{ text: string }>(
+    `/api/ops/announcement-script?alert_id=${encodeURIComponent(alert?.id ?? '')}&region_id=${region ?? ''}`,
+    Boolean(alert && region),
+  )
   const nodes = q.data?.data ?? []
-  const script =
-    'Perhatian, warga Kecamatan Cangkringan.\nMenurut MAGMA Indonesia dari PVMBG, pada 12/12/2026 09.12 WIB, Gunung Merapi berstatus Level III (Siaga).\nRekomendasi resmi: Masyarakat agar tidak melakukan kegiatan apa pun di daerah potensi bahaya dalam radius 7 km dari puncak Gunung Merapi.\nIkuti arahan petugas desa dan BPBD. Pengumuman ini diteruskan, bukan peringatan resmi PVMBG.'
+  const script = announcement.data?.data.text ?? ''
   return (
     <Screen
       title="Kentongan desa"
-      subtitle="Pratinjau pengiriman pada jaringan contoh"
+      subtitle="Periksa pesan dan tujuan sebelum mengirim"
     >
       <div className="split">
         <Panel>
@@ -54,7 +73,7 @@ export function KentonganPage() {
                 <span> / {nodes.length}</span>
               </strong>
             </div>
-            <span className="network-example">Jaringan contoh</span>
+            <span className="network-example">{API_MODE === 'mock' ? 'Jaringan contoh' : 'Status gateway'}</span>
           </div>
           <DataState pending={q.isPending} error={q.error}>
             <div className="node-list">
@@ -81,11 +100,11 @@ export function KentonganPage() {
                       <span>
                         <i
                           style={{
-                            width: `${Math.max(0, Math.min(100, n.battery))}%`,
+                            width: `${Math.max(0, Math.min(100, n.battery ?? 0))}%`,
                           }}
                         />
                       </span>
-                      <b>{n.battery}%</b>
+                      <b>{n.battery == null ? '—' : n.battery + '%'}</b>
                     </div>
                     <p className="node-ack">
                       {n.ack ? (
@@ -93,25 +112,38 @@ export function KentonganPage() {
                       ) : (
                         <Radio aria-hidden="true" />
                       )}
-                      {n.ack ? 'ACK contoh diterima' : 'Belum menerima pesan'}
+                      {n.ack ? 'ACK diterima' : 'Belum ada ACK'}
                     </p>
                   </div>
                 </article>
               ))}
             </div>
+            <label htmlFor="announce-alert" className="mt-5">Kabar yang diteruskan</label>
+            <select id="announce-alert" value={alert?.id ?? ''} onChange={(e) => setSelection(e.target.value)}>
+              {!alert && <option value="">Belum ada kabar</option>}
+              {alerts.data?.data.map((a) => <option value={a.id} key={a.id}>{a.title}</option>)}
+            </select>
+            <label htmlFor="announce-region" className="mt-4">Wilayah tujuan</label>
+            <select id="announce-region" value={region ?? ''} onChange={(e) => setRegion(e.target.value)}>
+              {targets.map((id) => <option key={id} value={id}>
+                {regions.data?.data.find((r) => r.id === id)?.name ?? (API_MODE === 'mock' ? 'Cangkringan' : id)}
+              </option>)}
+            </select>
+            {preview.data && <p className="teks-verbatim mt-3 text-sm">{preview.data.data.text}</p>}
+            {preview.error && <Notice>{preview.error.message}</Notice>}
             <button
               className="btn mt-5 w-full"
-              disabled={action.isPending}
+              disabled={action.isPending || !region || !alert || !nodes.length}
               onClick={() => {
                 if (
                   window.confirm(
-                    '[SIMULASI] GT|A1F3|MERAPI L3|Radius 7km dr puncak|12/12 09:12|MAGMA-PVMBG bukan kanal resmi\n\nKonfirmasi kirim ke node contoh?',
+                    `${preview.data?.data.text ?? ''}\n\nKonfirmasi kirim ke wilayah ${regions.data?.data.find((r) => r.id === region)?.name ?? region}?`,
                   )
                 )
                   action.mutate({
                     confirm: true,
-                    alert_id: 'A1F3',
-                    node_group: '3404070',
+                    alert_id: alert?.id,
+                    node_group: region,
                   })
               }}
             >
@@ -119,19 +151,28 @@ export function KentonganPage() {
               Umumkan ke kentongan
             </button>
             {action.error && <Notice>{action.error.message}</Notice>}
+            {!nodes.length && !q.isPending && !q.error && <Notice>
+              Belum ada node terdaftar. Sambungkan gateway dan daftarkan node sebelum mengirim pengumuman.
+            </Notice>}
+            {action.isSuccess && <Notice>
+              {action.data.data.targets
+                ? `${action.data.data.targets.filter((t) => t.ok).length}/${action.data.data.targets.length} tujuan diterima gateway. Periksa ACK node untuk memastikan pesan diterima perangkat.`
+                : 'Pengumuman contoh tercatat. ACK pada mode ini merupakan data latihan.'}
+            </Notice>}
           </DataState>
         </Panel>
         <Panel title="Naskah pengumuman">
-          <span className="pill mb-4">Skenario latihan</span>
+          <span className="pill mb-4">{API_MODE === 'mock' ? 'Skenario latihan' : 'Teks dari server'}</span>
           <div className="announcement-script">
             <Radio aria-hidden="true" />
-            <p className="teks-verbatim text-sm leading-[1.8]">{script}</p>
+            <p className="teks-verbatim text-sm leading-[1.8]">{script || 'Pilih kabar dengan wilayah tujuan untuk memuat naskah.'}</p>
           </div>
           <button
             className="btn-secondary mt-5"
+            disabled={!script}
             onClick={async () => {
               try {
-                await navigator.clipboard.writeText('[SIMULASI]\n' + script)
+                await navigator.clipboard.writeText(script)
                 setMessage('Naskah disalin.')
               } catch {
                 setMessage('Pilih teks naskah untuk menyalinnya.')
@@ -160,7 +201,12 @@ type Pickup = {
 export function PickupPage() {
   const q = useData<Pickup[]>('/api/ops/vulnerable')
   const plan = usePost<{
-    vehicles: { name: string; seats: number; stops: Pickup[] }[]
+    vehicles: { name: string; seats: number; stops: (Partial<Pickup> & {
+      household_id?: string; household_code?: string; dusun?: string; persons?: Pickup[]
+    })[] }[]
+    unassigned?: { persons: Pickup[]; reason: string }[]
+    matrix_source?: string
+    note?: string
   }>('/api/ops/pickups/plan')
   const waiting = q.data?.data.filter((p) => !p.picked_up_at) ?? []
   return (
@@ -207,6 +253,13 @@ export function PickupPage() {
             {plan.isPending ? 'Menyusun…' : 'Susun rencana contoh'}
           </button>
           {plan.error && <Notice>{plan.error.message}</Notice>}
+          {plan.data?.data.matrix_source && <Notice>
+            Waktu perjalanan: {plan.data.data.matrix_source === 'valhalla' ? 'mesin rute Valhalla' : 'estimasi, belum diverifikasi mesin rute'}.
+          </Notice>}
+          {Boolean(plan.data?.data.unassigned?.length) && <Notice>
+            {plan.data?.data.unassigned?.reduce((n, stop) => n + stop.persons.length, 0)} warga belum mendapat kendaraan.
+            Siapkan kendaraan atau putaran berikutnya.
+          </Notice>}
           {plan.data?.data.vehicles.map((v) => (
             <article key={v.name} className="vehicle-plan">
               <header>
@@ -222,13 +275,15 @@ export function PickupPage() {
               </header>
               <ol className="route-steps">
                 {v.stops.map((p, i) => (
-                  <li key={p.id}>
+                  <li key={p.household_id ?? p.id ?? i}>
                     <b>{i + 1}</b>
                     <div>
-                      <p className="text-sm font-bold">{p.name}</p>
-                      <small>
+                      <p className="text-sm font-bold">{p.household_code ? `${p.household_code} · ${p.dusun ?? ''}` : p.name}</p>
+                      {p.persons ? <ul>{p.persons.map((person) => <li key={person.id}>
+                        {person.name} · prioritas {person.priority} · {person.category}
+                      </li>)}</ul> : <small>
                         Prioritas {p.priority} · {p.category}
-                      </small>
+                      </small>}
                     </div>
                   </li>
                 ))}
@@ -242,8 +297,7 @@ export function PickupPage() {
             </div>
           )}
           <p className="mt-4 text-xs leading-relaxed text-batu">
-            Urutan contoh berdasarkan prioritas dan kapasitas. Waktu tempuh dan
-            optimasi kendaraan menunggu mesin rute backend.
+            {plan.data?.data.note ?? 'Usulan urutan berdasarkan prioritas dan kapasitas. Keputusan tetap pada petugas.'}
           </p>
         </Panel>
       </div>

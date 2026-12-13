@@ -42,11 +42,19 @@ Urutan latihan:
 
 Skenario mengirim satu kedatangan contoh tiap 45 detik setelah zona disetujui. Data contoh disimpan dalam localStorage dan dapat direset melalui banner. Antrean posko yang dibuat offline disimpan lokal, lalu dikirim manual setelah koneksi pulih. Kamera QR memerlukan izin dan localhost/HTTPS.
 
-### Integrasi yang masih menunggu backend
+### Integrasi backend evakuasi
 
-Mode live menghubungi VITE_API_BASE_URL. Perubahan VITE_API_MODE tidak menyediakan endpoint yang belum diimplementasikan backend. Kontrak F27 mengikuti PRD v1.2. Respons detail gunung perlu official_zone_geometry. Endpoint zona, check-in, rute dan jemput perlu disepakati dengan pemilik backend.
+Mode live menghubungi VITE_API_BASE_URL. Zona memakai ID dari server dan menyediakan pratinjau dampak.
+Absen, check-in, laporan Markdown, hasil jemput per rumah, serta kebutuhan logistik mengikuti kontrak backend evakuasi.
+Titik dari Cek Lokasi diteruskan ke Rute; mode live meminta titik awal terlebih dahulu dan tidak memakai asal contoh.
+Daftar dan detail latihan memakai endpoint /api/public/sim/* dengan cache terpisah.
 
-Topik ntfy dapat dilihat dan QR dibuat dari data. Tombol membuka ntfy aktif bila backend memberikan ntfy_url. Mock tidak mengirim notifikasi eksternal. ACK kentongan dan rencana jemput adalah data contoh, belum hasil perangkat fisik maupun OR-Tools. Kondisi jalan putus menampilkan peringatan bila rute alternatif belum diverifikasi.
+Topik ntfy dapat dilihat dan QR dibuat dari data. Tombol membuka ntfy aktif bila backend memberikan ntfy_url.
+Mock tidak mengirim notifikasi eksternal. Pada mode mock, ACK dan rencana jemput tetap data contoh;
+mode live menampilkan hasil server, termasuk estimasi perjalanan, warga yang belum mendapat kendaraan,
+kegagalan gateway, dan ACK yang tersedia. Pesan serta wilayah tujuan kentongan dipratinjau sebelum konfirmasi.
+Tanpa node terdaftar, pengiriman dinonaktifkan. Valhalla yang tidak tersedia menghasilkan pesan kesalahan,
+tanpa menggambar rute pengganti yang dianggap terverifikasi. Perangkat fisik tetap memerlukan uji lapangan.
 
 Nama Kinahrejo/Pangukrejo dalam skenario memakai titik referensi OSM Kanarejo/Pangunrejo. Lokasi pengungsian contoh memakai titik referensi desa, bukan lokasi fasilitas yang telah diverifikasi. Seluruh daftar keluarga, kapasitas dan zona 5/7 km merupakan contoh latihan. Lihat dokumentasi dependensi untuk sumber geometri.
 

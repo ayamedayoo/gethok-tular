@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { API_MODE } from '../../api/config'
 import {
   Bike,
   CarFront,
@@ -31,22 +33,26 @@ const MODES = [
   { value: 'car', label: 'Mobil', icon: CarFront },
 ] as const
 export default function RutePage() {
-  const [to, setTo] = useState('wukirsari')
+  const [params] = useSearchParams()
+  const lat = params.has('lat') ? Number(params.get('lat')) : API_MODE === 'mock' ? -7.583859 : NaN
+  const lng = params.has('lng') ? Number(params.get('lng')) : API_MODE === 'mock' ? 110.457745 : NaN
+  const hasOrigin = Number.isFinite(lat) && Number.isFinite(lng) && lat >= -11 && lat <= 6 && lng >= 95 && lng <= 141
+  const [to, setTo] = useState('auto')
   const [mode, setMode] = useState<TravelMode>('foot')
   const [blocked, setBlocked] = useState(false)
   const q = useData<RouteResult>(
-    `/api/public/route?from=-7.583859,110.457745&to=${to}&mode=${mode}&blocked=${blocked}`,
-    true,
+    `/api/public/route?from=${lat.toFixed(3)},${lng.toFixed(3)}&to=${to}&mode=${mode}&blocked=${blocked}`,
+    hasOrigin,
     15000,
   )
   const zones = useData<HazardZone[]>('/api/public/zones')
   const shelters = useData<Shelter[]>('/api/public/shelters')
   const r = q.data?.data
-  const dest = shelters.data?.data.find((s) => s.id === to)
+  const dest = shelters.data?.data.find((s) => s.id === (to === 'auto' ? r?.destination.shelter_id : to))
   return (
     <Screen
       title="Rute evakuasi"
-      subtitle="Rute contoh dari titik kumpul Kalitengah Lor"
+      subtitle={API_MODE === 'mock' ? 'Rute contoh dari titik kumpul Kalitengah Lor' : 'Usulan rute dari titik yang dipilih'}
     >
       <div className="split">
         <div className="location-map">
@@ -54,12 +60,12 @@ export default function RutePage() {
             zones={zones.data?.data ?? []}
             route={r?.geometry}
             points={
-              dest
+              dest && hasOrigin
                 ? [
                     {
-                      name: 'Kalitengah Lor',
-                      lat: -7.5838586,
-                      lng: 110.4577446,
+                      name: 'Titik awal',
+                      lat,
+                      lng,
                     },
                     { ...dest, kind: 'shelter' },
                   ]
@@ -85,8 +91,9 @@ export default function RutePage() {
             value={to}
             onChange={(e) => setTo(e.target.value)}
           >
+            <option value="auto">Pilih tujuan yang tersedia</option>
             {shelters.data?.data
-              .filter((s) => !s.in_zone && s.id !== 'glagaharjo')
+              .filter((s) => !s.in_zone)
               .map((s) => (
                 <option value={s.id} key={s.id}>
                   {s.name}
@@ -122,10 +129,13 @@ export default function RutePage() {
           )}
           {dest && dest.occupied / dest.capacity > 0.9 && (
             <Notice>
-              Pengungsian padat. Pertimbangkan Barak Pengungsian Wukirsari.
+              Pengungsian padat. Pilih tujuan lain yang masih memiliki kapasitas.
             </Notice>
           )}
-          <DataState pending={q.isPending} error={q.error}>
+          {!hasOrigin && <Notice>
+            Pilih titik awal melalui <Link to="/lokasi" className="underline">Cek lokasi</Link> untuk menghitung rute.
+          </Notice>}
+          <DataState pending={hasOrigin && q.isPending} error={q.error}>
             {r && (
               <>
                 <div className="route-summary">
@@ -147,7 +157,7 @@ export default function RutePage() {
                 </div>
                 <p className="calc-label">
                   <Info aria-hidden="true" />
-                  Jarak dan waktu merupakan hitungan rute contoh Gethok Tular.
+                  Jarak dan waktu merupakan hitungan rute Gethok Tular.
                   Verifikasi kondisi jalan bersama petugas.
                 </p>
                 <DataSource
@@ -174,7 +184,7 @@ export default function RutePage() {
               </>
             )}
           </DataState>
-          <details className="source-details mt-5">
+          {API_MODE === 'mock' && <details className="source-details mt-5">
             <summary>Kondisi jalan contoh</summary>
             <label className="mt-3">
               <input
@@ -184,7 +194,7 @@ export default function RutePage() {
               />
               Uji kondisi jalan putus pada data contoh
             </label>
-          </details>
+          </details>}
         </Panel>
       </div>
     </Screen>

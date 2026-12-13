@@ -1,9 +1,10 @@
 import { Link } from 'react-router'
 import { ProgressRing } from '../../components/ProgressRing'
 import { Radio, ClipboardCheck, Info } from 'lucide-react'
-import { useData, usePost } from '../../api/operations'
+import { useData } from '../../api/operations'
 import type {
   DashboardSummary,
+  AlertSummary,
   EvacProgress,
   HazardZone,
   Shelter,
@@ -13,7 +14,6 @@ import {
   DataSource,
   DataState,
   Metric,
-  Notice,
   ShelterLoad,
   Panel,
   Percent,
@@ -27,13 +27,14 @@ export default function DashboardPage() {
   )
   const zones = useData<HazardZone[]>('/api/ops/zones')
   const shelters = useData<Shelter[]>('/api/public/shelters')
-  const announce = usePost('/api/ops/announce')
+  const alerts = useData<AlertSummary[]>('/api/public/alerts?limit=1')
+  const latest = alerts.data?.data[0]
   const d = q.data?.data
   const p = progress.data?.data
   return (
     <Screen
       title="Ringkasan wilayah"
-      subtitle="Cangkringan, Sleman"
+      subtitle="Pemantauan sesuai cakupan akun petugas"
       action={
         <Link className="btn" to="/ops/absen">
           <ClipboardCheck aria-hidden="true" />
@@ -118,7 +119,7 @@ export default function DashboardPage() {
             </div>
             <div className="mt-5 grid gap-5 lg:grid-cols-2">
               <Panel title="Kabar terbaru">
-                <p className="font-bold">Merapi · laporan aktivitas</p>
+                <p className="font-bold">{latest?.title ?? 'Belum ada kabar terbaru'}</p>
                 <p className="my-3 text-sm">
                   Tinjau rekomendasi dan draf zona kerja sebelum meneruskan
                   pengumuman.
@@ -127,39 +128,17 @@ export default function DashboardPage() {
                   <Link to="/ops/zona" className="btn-secondary">
                     Periksa zona
                   </Link>
-                  <Link to="/kabar/A1F3" className="btn-secondary">
+                  <Link to={latest ? `/kabar/${latest.id}` : '/kabar'} className="btn-secondary">
                     Baca kabar
                   </Link>
-                  <button
-                    className="btn"
-                    disabled={announce.isPending}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          '[SIMULASI] Merapi L3. Radius 7 km dari puncak. Sumber MAGMA-PVMBG, bukan kanal resmi. Kirim latihan ke kentongan?',
-                        )
-                      )
-                        announce.mutate({
-                          alert_id: 'A1F3',
-                          node_group: '3404070',
-                          confirm: true,
-                        })
-                    }}
-                  >
+                  <Link className="btn" to={latest ? `/ops/kentongan?alert_id=${latest.id}` : '/ops/kentongan'}>
                     <Radio aria-hidden="true" />
-                    Umumkan ke kentongan
-                  </button>
+                    Pratinjau pengumuman
+                  </Link>
                   <Link className="btn-secondary" to="/ops/kentongan">
                     Naskah pengumuman
                   </Link>
                 </div>
-                {announce.isSuccess && (
-                  <p role="status" className="mt-3 text-sm text-nila">
-                    Pesan latihan tercatat. Periksa panel kentongan untuk status
-                    contoh.
-                  </p>
-                )}
-                {announce.error && <Notice>{announce.error.message}</Notice>}
               </Panel>
               <Panel title="Pengungsian">
                 {shelters.data?.data.map((s) => (

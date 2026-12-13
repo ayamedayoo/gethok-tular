@@ -7,6 +7,15 @@ const envelope = (data: unknown) => ({
   simulated: false,
 })
 describe('format backend utama', () => {
+  it('membaca kebutuhan logistik dari hasil perhitungan server tanpa menghitung rasio ulang', () => {
+    const result = normalizeResponse('/api/ops/recovery/needs', envelope({ shelters: [{
+      shelter: 'Posko Uji', people: 7, items: [
+        { key: 'air_minum', nama: 'Air minum', jumlah: 17.5, satuan: 'liter' },
+        { key: 'masker', nama: 'Masker', jumlah: 14, satuan: 'buah' },
+      ],
+    }] })) as { data: { name: string; water_l: number; masks: number }[] }
+    expect(result.data[0]).toMatchObject({ name: 'Posko Uji', water_l: 17.5, masks: 14 })
+  })
   it('meneruskan teks level sumber dan tidak memberi level saat status hilang', () => {
     const result = normalizeResponse(
       '/api/public/volcanoes',
