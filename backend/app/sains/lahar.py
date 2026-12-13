@@ -75,7 +75,7 @@ LEVEL_ADVICE = {
 }
 
 DEFAULTS = {
-    "lahar_upstream_km": 10.0,
+    "lahar_upstream_km": 15.0,   # di OSM ruas hulu Boyong/Putih tak bernama; nama baru muncul ~12-14 km
     "lahar_reach_km": 25.0,
     "lahar_district_buffer_km": 3.0,
     "lahar_threshold_hourly_mm": 9.0,
@@ -100,6 +100,7 @@ class RiversUnavailable(RuntimeError):
 
 
 _PREFIX = re.compile(r"^(KALI|SUNGAI|K|S)\s+")
+_GENERIC = re.compile(r"(KALI|SUNGAI|SELOKAN|PARIT)( \d+)?")   # nama umum, bukan nama sungai
 
 
 def river_key(name: str) -> str:
@@ -123,7 +124,7 @@ def build_rivers(pbf: Path) -> dict:
     ways: list[tuple[str, str, list[int]]] = []
     for w in osmium.FileProcessor(str(pbf), osmium.osm.WAY).with_filter(osmium.filter.KeyFilter("waterway")):
         kind, name = w.tags.get("waterway"), (w.tags.get("name") or "").strip()
-        if kind not in KINDS or not name:
+        if kind not in KINDS or not name or _GENERIC.fullmatch(re.sub(r"[^A-Z0-9]+", " ", name.upper()).strip()):
             continue
         refs = [n.ref for n in w.nodes]
         if len(refs) >= 2:

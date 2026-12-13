@@ -31,6 +31,7 @@ OSM = """\
   <way id="120"><nd ref="21"/><nd ref="22"/><tag k="waterway" v="river"/><tag k="name" v="Kali Putih"/></way>
   <way id="121"><nd ref="31"/><nd ref="32"/><tag k="waterway" v="river"/><tag k="name" v="Kali Putih"/></way>
   <way id="130"><nd ref="41"/><nd ref="42"/><tag k="waterway" v="stream"/></way>
+  <way id="131"><nd ref="41"/><nd ref="42"/><tag k="waterway" v="stream"/><tag k="name" v="sungai 1"/></way>
   <way id="140"><nd ref="51"/><nd ref="52"/><tag k="highway" v="residential"/><tag k="name" v="Kali Jalan"/></way>
 </osm>
 """
@@ -77,7 +78,7 @@ def lapi(api):
 def test_build_rivers_from_osm_xml(osm_file):
     data = lahar.build_rivers(osm_file)
     by_id = {r["id"]: r for r in data["rivers"]}
-    assert set(by_id) == {"gendol", "boyong", "putih-1", "putih-2"}   # tanpa nama & jalan diabaikan
+    assert set(by_id) == {"gendol", "boyong", "putih-1", "putih-2"}   # tanpa nama, nama umum & jalan diabaikan
     g = by_id["gendol"]
     assert g["kind"] == "river" and len(g["lines"]) == 2           # "Kali"/"Sungai" Gendol tersambung
     assert g["lines"][0][0] == (110.452, -7.56)
