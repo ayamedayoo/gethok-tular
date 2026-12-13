@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { offlineShell } from './pwa'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -10,8 +10,23 @@ const uiProxy = process.env.UI_API_PROXY
 const productionCsp = uiProxy ? readFileSync(new URL('../infra/Caddyfile', import.meta.url), 'utf8')
   .match(/header Content-Security-Policy "([^"]+)"/)?.[1] : undefined
 
+let apiMode = 'mock'
+const releaseMetadata: Plugin = {
+  name: 'versi-rilis',
+  apply: 'build',
+  configResolved(config) { apiMode = config.env.VITE_API_MODE === 'live' ? 'live' : 'mock' },
+  generateBundle() {
+    const sha = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? ''
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({
+      commit: /^[a-f0-9]{40}$/i.test(sha) ? sha : null,
+      built_at: new Date().toISOString(),
+      api_mode: apiMode,
+    }) })
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), offlineShell()],
+  plugins: [react(), tailwindcss(), offlineShell(), releaseMetadata],
   server: { port: 5173 },
   preview: uiProxy ? {
     proxy: { '/api': { target: uiProxy } },

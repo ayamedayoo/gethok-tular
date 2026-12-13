@@ -30,7 +30,7 @@ export default function DampakPage() {
   const q = useData<ImpactMetrics>('/api/public/impact', true, 60000)
   const m = q.data?.data
   return (
-    <Screen title="Ukuran keberhasilan" subtitle="Seberapa cepat kabar resmi MAGMA sampai ke warga">
+    <Screen title="Ukuran keberhasilan" subtitle="Jeda deteksi, pengiriman kabar, dan konfirmasi kentongan">
       <DataState pending={q.isPending} error={q.error}>
         {m && (
           <>
@@ -40,7 +40,7 @@ export default function DampakPage() {
             <div className="impact-hero">
               <HeroTile
                 icon={Clock3}
-                label="MAGMA terbit sampai warga menerima"
+                label="MAGMA terbit sampai pengiriman"
                 value={durasi(m.end_to_end.median_s)}
                 note={tail(m.end_to_end, 'kabar')}
                 primary
@@ -62,6 +62,11 @@ export default function DampakPage() {
                 }
               />
             </div>
+
+            <p className="calc-label mt-3">Waktu pengiriman belum membuktikan pesan diterima di HP. Konfirmasi perangkat dicatat melalui ACK kentongan.</p>
+            {Object.values(m.delivery_failures ?? {}).some((n) => n > 0) && <Notice>
+              {Object.values(m.delivery_failures ?? {}).reduce((a, b) => a + b, 0)} pengiriman gagal; tidak masuk perhitungan jeda kirim.
+            </Notice>}
 
             <div className="split mt-6">
               <Panel title="Jeda kirim per kanal">

@@ -466,6 +466,7 @@ export type LagSummary = { n: number; median_s: number | null; p90_s: number | n
 
 /** `GET /api/public/impact`: angka agregat tanpa data pribadi. */
 export type ImpactMetrics = {
+  delivery_failures?: Record<string, number>
   window_days: number
   simulated: boolean
   alerts: { total: number; by_type: Record<string, number> }

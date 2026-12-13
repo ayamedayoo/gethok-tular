@@ -15,7 +15,7 @@ from statistics import median
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.models import Alert, AlertDelivery, QuotaUsage
+from app.core.models import Alert, AlertDelivery, MeshNode, QuotaUsage
 from app.magma.whitelist import ENDPOINTS
 
 WINDOW_DAYS = 30
@@ -60,17 +60,45 @@ def compute(db: Session, simulated: bool, now: datetime | None = None, days: int
     per_channel: dict[str, list[float]] = {}
     mesh_total = mesh_acked = 0
     ack_lag: list[float] = []
+    failures: dict[str, int] = {}
+    # ACK node disimpan sebagai baris terpisah, bukan pengiriman baru.
+    outgoing = [d for d in deliveries if d.channel == "mesh" and d.status in ("ok", "terkirim")]
+    broadcasts: dict = {}
+    confirmations: dict = {}
+    for d in sorted(outgoing, key=lambda d: (_aware(d.sent_at), d.id)):
+        key = (d.alert_id, d.target)
+        broadcasts.setdefault(key, d)  # satu pesan unik per wilayah; pengiriman ulang bukan pesan baru
+        if d.ack_at:
+            at = _aware(d.ack_at)
+            confirmations[key] = min(confirmations.get(key, at), at)
+    node_regions = {n.id: n.region_id for n in db.scalars(select(MeshNode)).all()} if outgoing else {}
+    for ack in deliveries:
+        if ack.channel != "mesh" or ack.status != "ack" or not ack.ack_at or not ack.target.startswith("node:"):
+            continue
+        region = node_regions.get(ack.target[5:])
+        if not region:
+            continue
+        at = _aware(ack.ack_at)
+        key = (ack.alert_id, f"gt/v1/{region}/down/alert")
+        first = broadcasts.get(key)
+        if first and _aware(first.sent_at) <= at:
+            confirmations[key] = min(confirmations.get(key, at), at)
     for d in deliveries:
+        if d.status == "gagal":
+            failures[d.channel] = failures.get(d.channel, 0) + 1
+            continue
+        if d.status in ("ack", "bunyi"):
+            continue
         a = by_id[d.alert_id]
         sent = _aware(d.sent_at)
         per_channel.setdefault(d.channel, []).append((sent - _aware(a.detected_at)).total_seconds())
         if d.channel in ("ntfy", "mesh") and (d.alert_id not in first_sent or sent < first_sent[d.alert_id]):
             first_sent[d.alert_id] = sent
-        if d.channel == "mesh":
-            mesh_total += 1
-            if d.ack_at:
-                mesh_acked += 1
-                ack_lag.append((_aware(d.ack_at) - sent).total_seconds())
+    mesh_total = len(broadcasts)
+    for key, d in broadcasts.items():
+        if key in confirmations:
+            mesh_acked += 1
+            ack_lag.append((confirmations[key] - _aware(d.sent_at)).total_seconds())
     end_to_end = [(t - _aware(by_id[aid].source_issued_at)).total_seconds()
                   for aid, t in first_sent.items() if by_id[aid].source_issued_at]
 
@@ -89,6 +117,7 @@ def compute(db: Session, simulated: bool, now: datetime | None = None, days: int
         "detect_lag": summarize(detect),
         "send_lag_by_channel": {ch: summarize(v) for ch, v in sorted(per_channel.items())},
         "end_to_end": summarize(end_to_end),
+        "delivery_failures": failures,
         "kentongan_ack": {
             "sent": mesh_total, "acked": mesh_acked,
             "rate": round(mesh_acked / mesh_total, 3) if mesh_total else None,
@@ -103,8 +132,10 @@ def compute(db: Session, simulated: bool, now: datetime | None = None, days: int
         "definitions": {
             "detect_lag": "terbit di MAGMA sampai terdeteksi backend Gethok Tular",
             "send_lag_by_channel": "terdeteksi sampai pesan terkirim, per kanal",
-            "end_to_end": "terbit di MAGMA sampai pesan pertama terkirim ke warga (ntfy atau kentongan)",
-            "kentongan_ack": "pesan kentongan yang dikonfirmasi node desa",
+            "end_to_end": "terbit di MAGMA sampai pengiriman pertama tercatat berhasil (ntfy atau gateway kentongan); "
+                          "bukan pengukuran penerimaan HP",
+            "kentongan_ack": "pesan unik per wilayah tujuan yang dikonfirmasi setidaknya satu node; "
+                             "pengiriman ulang dan ACK berulang dihitung sekali; jeda dari pengiriman pertama",
         },
         "computed_at": now.isoformat().replace("+00:00", "Z"),
         "since": since.date().isoformat(),
