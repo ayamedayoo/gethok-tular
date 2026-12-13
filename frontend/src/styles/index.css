@@ -347,8 +347,9 @@ html.akses-kontras body { background: #000; color: #fff; }
 html.akses-kontras a { color: #ffe066; text-decoration: underline; }
 html.akses-kontras .workspace, html.akses-kontras main, html.akses-kontras section,
 html.akses-kontras .panel, html.akses-kontras header { background: #000 !important; color: #fff !important; border-color: #fff !important; }
-html.akses-kontras .text-batu, html.akses-kontras p, html.akses-kontras small { color: #fff !important; }
-html.akses-kontras button, html.akses-kontras .btn { outline: 2px solid #ffe066; }
+html.akses-kontras :is(.text-batu, p, small, strong, span, label, li, h1, h2, h3, code, dt, dd) { color: #fff !important; }
+html.akses-kontras :is(button, .btn, .btn-secondary) { background: #000 !important; color: #ffe066 !important; outline: 2px solid #ffe066; }
+html.akses-kontras :is(button, .btn, .btn-secondary) :is(span, svg) { color: #ffe066 !important; }
 .akses-kedip { position: fixed; inset: 0; z-index: 9999; pointer-events: none; animation: akses-kedip 0.5s steps(1) 6; }
 @keyframes akses-kedip { 0% { background: #ffd400; } 50% { background: #d0021b; } }
 @media (prefers-reduced-motion: reduce) { .akses-kedip { animation: none; background: rgba(255, 212, 0, 0.5); } }
