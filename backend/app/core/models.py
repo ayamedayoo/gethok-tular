@@ -250,7 +250,39 @@ class Checkin(Base):
     request_id: Mapped[str | None] = mapped_column(Text, nullable=True, unique=True)
     searchable: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     head_name_enc: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
+    simulation_run: Mapped[str] = mapped_column(String(64), default="", server_default="")
     __table_args__ = (Index("ix_checkins_active", "shelter_id", postgresql_where=text("checked_out_at IS NULL")),)
+
+
+class EvacEpisode(Base):
+    __tablename__ = "evac_episodes"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    volcano_code: Mapped[str] = mapped_column(String(8))
+    previous_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("evac_episodes.id"), nullable=True)
+    simulation_run: Mapped[str] = mapped_column(String(64), default="", server_default="")
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    geom = mapped_column(Geometry("MULTIPOLYGON", srid=4326))
+    label: Mapped[str] = mapped_column(Text)
+    recommendation_text: Mapped[str] = mapped_column(Text)
+    source_issued_at: Mapped[datetime | None] = mapped_column(TS, nullable=True)
+    started_at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
+    meta: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
+    __table_args__ = (Index("ix_evac_episodes_volcano_run", "volcano_code", "simulation_run", "started_at"),)
+
+
+class EvacSelfEvacuation(Base):
+    __tablename__ = "evac_self_evacuations"
+    household_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("households.id"), primary_key=True)
+    simulation_run: Mapped[str] = mapped_column(String(64), primary_key=True, default="", server_default="")
+    at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
+    by_user: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+
+
+class EvacPickup(Base):
+    __tablename__ = "evac_pickups"
+    person_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("vulnerable_persons.id"), primary_key=True)
+    simulation_run: Mapped[str] = mapped_column(String(64), primary_key=True, default="", server_default="")
+    at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
 
 
 class Vehicle(Base):

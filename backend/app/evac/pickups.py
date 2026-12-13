@@ -24,8 +24,18 @@ from sqlalchemy.orm import Session
 
 from app.core.crypto import decrypt
 from app.core.envelope import iso
-from app.core.models import Checkin, Household, PickupPlan, Vehicle, VulnerablePerson
+from app.core.models import (
+    Checkin,
+    EvacPickup,
+    EvacSelfEvacuation,
+    Household,
+    PickupPlan,
+    Shelter,
+    Vehicle,
+    VulnerablePerson,
+)
 from app.evac import geo, routing, shelters, zones
+from app.evac.context import run_key
 
 SERVICE_S = 120            # waktu naik per titik jemput
 NOTE = "Usulan urutan jemput. Keputusan tetap pada petugas di lapangan."
@@ -52,17 +62,30 @@ class Stop:
 
 
 def pending_persons(db: Session, can_access, in_zone_only: bool, simulated: bool) -> list[Stop]:
-    active_hh = select(Checkin.household_id).where(Checkin.checked_out_at.is_(None), Checkin.household_id.is_not(None))
+    run = run_key(db)
+    union = zones.active_union(db, simulated)
+    safe_hh, must_move = set(), {}
+    for checkin, shelter in db.execute(select(Checkin, Shelter).join(Shelter, Shelter.id == Checkin.shelter_id).where(
+        Checkin.checked_out_at.is_(None), Checkin.household_id.is_not(None), Checkin.simulation_run == run,
+    )).all():
+        point = to_shape(shelter.geom)
+        if union is not None and union.covers(point):
+            must_move[checkin.household_id] = point
+        else:
+            safe_hh.add(checkin.household_id)
+    done = select(EvacPickup.person_id).where(EvacPickup.simulation_run == run)
+    independent = select(EvacSelfEvacuation.household_id).where(EvacSelfEvacuation.simulation_run == run)
     rows = db.execute(select(VulnerablePerson, Household).join(Household, Household.id == VulnerablePerson.household_id)
-                      .where(VulnerablePerson.picked_up_at.is_(None), Household.self_evacuated_at.is_(None),
-                             Household.id.not_in(active_hh))).all()
-    union = zones.active_union(db, simulated) if in_zone_only else None
+                      .where(VulnerablePerson.id.not_in(done), Household.id.not_in(independent),
+                             Household.id.not_in(safe_hh))).all()
     stops: dict[uuid.UUID, Stop] = {}
     for vp, h in rows:
-        if not can_access(h.region_id) or h.geom is None:
+        if not run and (vp.picked_up_at or h.self_evacuated_at):
             continue
-        p = to_shape(h.geom)
-        if in_zone_only and (union is None or not union.contains(Point(p.x, p.y))):
+        if not can_access(h.region_id) or (h.geom is None and h.id not in must_move):
+            continue
+        p = must_move[h.id] if h.id in must_move else to_shape(h.geom)
+        if in_zone_only and (union is None or not union.covers(Point(p.x, p.y))):
             continue
         st = stops.get(h.id) or Stop(h, p.y, p.x)
         st.persons.append(vp)
@@ -235,7 +258,10 @@ def mark_done(db: Session, person_id: uuid.UUID, can_access) -> VulnerablePerson
     h = db.get(Household, p.household_id)
     if h and not can_access(h.region_id):
         raise PermissionError("di luar cakupan wilayah")
-    if p.picked_up_at is None:
-        p.picked_up_at = datetime.now(timezone.utc)
+    run = run_key(db)
+    if not db.get(EvacPickup, (p.id, run)):
+        db.add(EvacPickup(person_id=p.id, simulation_run=run))
+        if not run:
+            p.picked_up_at = datetime.now(timezone.utc)
         db.commit()
     return p

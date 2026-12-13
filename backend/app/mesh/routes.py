@@ -12,6 +12,7 @@ from app.auth.deps import Principal, ensure_region, require_roles
 from app.core.db import get_db
 from app.core.envelope import attribution, envelope
 from app.core.models import Alert, MeshNode, MeshReport
+from app.evac.context import alert_in_context
 from app.mesh import service
 
 ops_router = APIRouter(prefix="/api/ops", tags=["kentongan mesh"])
@@ -29,7 +30,7 @@ def announce_preview(alert_id: uuid.UUID, user: Principal = Depends(require_role
                      db: Session = Depends(get_db)):
     """Teks yang AKAN dikirim, untuk dialog konfirmasi. Tidak mengirim apa pun."""
     a = db.get(Alert, alert_id)
-    if not a:
+    if not a or not alert_in_context(db, a):
         raise HTTPException(404, "kabar tidak ditemukan")
     text = service.mesh_text(db, a)
     regions = [r for r in service.target_regions(db, a) if user.can_access_region(r)]
@@ -43,7 +44,7 @@ def announce(body: AnnounceBody, user: Principal = Depends(require_roles("desa",
     if body.confirm is not True:
         raise HTTPException(422, "Konfirmasi diperlukan. Tanpa konfirmasi tidak ada yang dikirim ke kentongan.")
     a = db.get(Alert, body.alert_id)
-    if not a:
+    if not a or not alert_in_context(db, a):
         raise HTTPException(404, "kabar tidak ditemukan")
     if body.node_group:
         ensure_region(user, body.node_group)
@@ -71,7 +72,7 @@ def mesh_sound(body: SoundBody, user: Principal = Depends(require_roles("desa", 
         raise HTTPException(422, "Konfirmasi diperlukan untuk membunyikan pengeras suara.")
     ensure_region(user, body.region_id)
     a = db.get(Alert, body.alert_id)
-    if not a:
+    if not a or not alert_in_context(db, a):
         raise HTTPException(404, "kabar tidak ditemukan")
     return envelope({"ok": service.sound(db, a, body.region_id, body.node_id)}, None, a.simulated)
 

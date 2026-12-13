@@ -23,6 +23,8 @@ def _channels(db: Session, sim_on: bool) -> list[str]:
 
 def zones_changed(db: Session, reason: str) -> int:
     """Zona disetujui/ditolak atau jalan putus berubah: semua rute aktif perlu dihitung ulang di klien."""
+    from app.evac.progress import sync_all
+    sync_all(db)
     sim_on = sim.is_enabled(db)
     data = {"reason": reason, "at": datetime.now(timezone.utc).isoformat(), "simulated": sim_on,
             "action": "recompute_route"}

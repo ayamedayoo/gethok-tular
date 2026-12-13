@@ -14,7 +14,8 @@ from app.auth.deps import Principal, ensure_region, require_roles
 from app.core.db import get_db
 from app.core.envelope import attribution, envelope
 from app.core.kv import get_kv
-from app.core.models import Alert, AlertTarget, Checkin, MeshNode, Region, VulnerablePerson
+from app.core.models import Alert, AlertTarget, Checkin, MeshNode, Region, Shelter
+from app.evac.context import alert_in_context, run_key
 from app.magma.client import MagmaUnavailable, get_client
 from app.magma.quota import QuotaGuard
 from app.magma.service import MagmaService, norm_name
@@ -55,8 +56,11 @@ def dashboard_summary(user: Principal = Depends(require_roles("bpbd", "admin")),
     ids = [r.id for r in in_scope]
     alerts24 = db.scalar(select(func.count(func.distinct(Alert.id))).join(AlertTarget).where(
         AlertTarget.region_id.in_(ids), Alert.detected_at >= since, Alert.simulated.is_(False))) if ids else 0
-    refugees = db.scalar(select(func.coalesce(func.sum(Checkin.people), 0)).where(Checkin.checked_out_at.is_(None)))
-    waiting = db.scalar(select(func.count()).select_from(VulnerablePerson).where(VulnerablePerson.picked_up_at.is_(None)))
+    refugees = db.scalar(select(func.coalesce(func.sum(Checkin.people), 0)).join(
+        Shelter, Shelter.id == Checkin.shelter_id).where(
+        Checkin.checked_out_at.is_(None), Checkin.simulation_run == run_key(db), Shelter.region_id.in_(ids)))
+    from app.evac.pickups import vulnerable_list
+    waiting = len(vulnerable_list(db, user.can_access_region, bool(run_key(db))))
     online = db.scalar(select(func.count()).select_from(MeshNode).where(
         MeshNode.last_seen >= datetime.now(timezone.utc) - timedelta(minutes=15)))
     from app.api.public import health
@@ -98,7 +102,7 @@ def announcement_script(alert_id: uuid.UUID, region_id: str = Query(..., max_len
     ensure_region(user, region_id)
     a = db.get(Alert, alert_id)
     r = db.get(Region, region_id)
-    if not a or not r:
+    if not a or not r or not alert_in_context(db, a):
         raise HTTPException(404, "kabar atau kecamatan tidak ditemukan")
     status_text = (a.meta or {}).get("status_text")
     if not status_text and a.volcano_code:
@@ -121,13 +125,14 @@ def announcement_script(alert_id: uuid.UUID, region_id: str = Query(..., max_len
 @router.get("/recovery/needs")
 def recovery_needs(shelter_id: uuid.UUID | None = None, days: int = Query(1, ge=1, le=30),
                    user: Principal = Depends(require_roles("bpbd", "admin")), db: Session = Depends(get_db)):
-    return envelope(logistics.needs(db, shelter_id, days), None)
+    return envelope(logistics.needs(db, shelter_id, days, user.can_access_region), None, sim.is_enabled(db))
 
 
 @router.get("/recovery/needs.csv", response_class=PlainTextResponse)
 def recovery_needs_csv(shelter_id: uuid.UUID | None = None, days: int = Query(1, ge=1, le=30),
                        user: Principal = Depends(require_roles("bpbd", "admin")), db: Session = Depends(get_db)):
-    return PlainTextResponse(logistics.to_csv(logistics.needs(db, shelter_id, days)), media_type="text/csv",
+    return PlainTextResponse(logistics.to_csv(logistics.needs(db, shelter_id, days, user.can_access_region)),
+                             media_type="text/csv",
                              headers={"Content-Disposition": 'attachment; filename="kebutuhan-logistik.csv"'})
 
 

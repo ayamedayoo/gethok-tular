@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from geoalchemy2.shape import from_shape, to_shape
 from pydantic import BaseModel, Field
 from shapely.geometry import Point
@@ -21,7 +21,7 @@ from app.core.config import get_settings
 from app.core.crypto import decrypt, encrypt
 from app.core.db import get_db
 from app.core.envelope import attribution, envelope, error
-from app.core.models import Alert, HazardZone, Household, Shelter, Vehicle, VulnerablePerson
+from app.core.models import Alert, EvacEpisode, EvacSelfEvacuation, HazardZone, Household, Shelter, Vehicle, VulnerablePerson
 from app.core.ratelimit import limiter
 from app.evac import events, pickups, roadblocks, routing, shelters, zones
 from app.simulation import service as sim
@@ -94,7 +94,7 @@ def ops_zones(status: Literal["draf", "disetujui", "ditolak", "kedaluwarsa"] | N
     if volcano_code:
         q = q.where(HazardZone.volcano_code == volcano_code.upper())
     rows = [z for z in db.scalars(q.order_by(HazardZone.created_at.desc()).limit(200)).all()
-            if on or not z.simulated]
+            if zones.visible_in_context(db, z, on)]
     return envelope([zones.zone_dict(z) for z in rows], _zones_attr(rows), on)
 
 
@@ -141,6 +141,12 @@ def _decide(zone_id: uuid.UUID, new: str, body: Confirm, user: Principal, db: Se
         raise HTTPException(404, "Draf zona tidak ditemukan.")
     if z.status != "draf":
         raise HTTPException(409, "Zona sudah diputuskan.")
+    from app.evac.progress import ensure_current
+    if not zones.visible_in_context(db, z, sim.is_enabled(db)):
+        raise HTTPException(409, "Aktifkan latihan sebelum memutuskan zona simulasi.")
+    if z.simulated != sim.is_enabled(db):
+        raise HTTPException(409, "Zona operasi biasa tidak boleh diputuskan saat latihan aktif.")
+    ensure_current(db, z.volcano_code)
     z.status = new
     z.approved_by = user.id
     z.approved_at = datetime.now(timezone.utc)
@@ -156,6 +162,16 @@ def ops_zone_approve(zone_id: uuid.UUID, body: Confirm, user: Principal = Depend
     return _decide(zone_id, "disetujui", body, user, db)
 
 
+@ops_router.get("/zones/{zone_id}/impact")
+def zone_impact(zone_id: uuid.UUID, user: Principal = Depends(require_roles("desa", "bpbd", "admin")),
+                db: Session = Depends(get_db)):
+    from app.evac.progress import preview_impact
+    zone = db.get(HazardZone, zone_id)
+    if not zone or not zones.visible_in_context(db, zone, sim.is_enabled(db)):
+        raise HTTPException(404, "Zona tidak ditemukan.")
+    return envelope(preview_impact(db, zone, user), None, zone.simulated)
+
+
 @ops_router.post("/zones/{zone_id}/reject")
 def ops_zone_reject(zone_id: uuid.UUID, body: Confirm, user: Principal = Depends(require_roles("bpbd", "admin")),
                     db: Session = Depends(get_db)):
@@ -168,6 +184,66 @@ def ops_zone_refresh(user: Principal = Depends(require_roles("admin")), db: Sess
 
 
 # ======================= JALAN PUTUS (F07/F14) =======================
+def _episode(db: Session, episode_id: uuid.UUID) -> EvacEpisode:
+    from app.evac.context import run_key
+    episode = db.get(EvacEpisode, episode_id)
+    if not episode or episode.simulation_run != run_key(db):
+        raise HTTPException(404, "Episode tidak tersedia pada mode operasi ini.")
+    return episode
+
+
+@ops_router.get("/evac-progress")
+def evac_progress(volcano_code: str = Query("MER", max_length=8, pattern=r"^[A-Za-z]+$"),
+                  user: Principal = Depends(require_roles("desa", "bpbd", "admin")), db: Session = Depends(get_db)):
+    from app.evac import progress
+    episode = progress.ensure_current(db, volcano_code.upper())
+    if not episode:
+        raise HTTPException(404, "Belum ada zona aktif untuk gunung ini.")
+    db.commit()
+    return envelope(progress.snapshot(db, episode, user),
+                    attribution(datetime.now(timezone.utc), episode.source_issued_at), bool(episode.simulation_run))
+
+
+@ops_router.get("/evac-progress/{episode_id}/households")
+def evac_households(episode_id: uuid.UUID, dusun: str | None = Query(None, max_length=100),
+                    status: Literal["belum", "aman", "mandiri", "perlu_pindah"] | None = None,
+                    user: Principal = Depends(require_roles("desa", "bpbd", "admin")), db: Session = Depends(get_db)):
+    from app.evac import progress
+    episode = _episode(db, episode_id)
+    return envelope(progress.households(db, episode, user, dusun, status), None, bool(episode.simulation_run))
+
+
+@ops_router.post("/households/{household_id}/self-evacuated")
+def self_evacuated(household_id: uuid.UUID, body: Confirm,
+                   user: Principal = Depends(require_roles("desa", "bpbd", "admin")), db: Session = Depends(get_db)):
+    from app.evac.context import run_key
+    _confirm(body)
+    home = db.get(Household, household_id)
+    if not home or not user.can_access_region(home.region_id):
+        raise HTTPException(404, "Keluarga tidak ditemukan dalam cakupan akun.")
+    run = run_key(db)
+    from app.core.models import Checkin
+    if db.scalar(select(Checkin.id).where(
+        Checkin.household_id == home.id, Checkin.simulation_run == run, Checkin.checked_out_at.is_(None),
+    )):
+        raise HTTPException(409, "Keluarga masih tercatat di posko. Catat check-out sebelum mengungsi mandiri.")
+    mark = db.get(EvacSelfEvacuation, (home.id, run))
+    if not mark:
+        mark = EvacSelfEvacuation(household_id=home.id, simulation_run=run, by_user=user.id)
+        db.add(mark)
+        db.commit()
+    return envelope({"ok": True}, None, bool(run))
+
+
+@ops_router.get("/evac-progress/{episode_id}/report.md")
+def evac_report(episode_id: uuid.UUID, user: Principal = Depends(require_roles("bpbd", "admin")),
+                db: Session = Depends(get_db)):
+    from app.evac import progress
+    episode = _episode(db, episode_id)
+    return PlainTextResponse(progress.report(db, episode, user), media_type="text/markdown",
+                             headers={"Content-Disposition": f'attachment; filename="laporan-{episode.id}.md"'})
+
+
 class BlockBody(BaseModel):
     model_config = {"extra": "forbid"}
     geometry: dict | None = None

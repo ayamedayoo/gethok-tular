@@ -48,7 +48,29 @@ pip-audit --skip-editable
 | `app/simulation/` | Mode Simulasi, skenario `fixtures/simulation/*.json` | F12 |
 | `app/recovery/` | Kebutuhan logistik (`config/logistik.yaml`), laporan evaluasi | F20, F21 |
 | `app/visual/` | Mata Kedua (mati bawaan) | F23 |
-| `app/evac/`, `app/mesh/` | Modul Faris; router `app.evac.routes` / `app.mesh.routes` otomatis dipasang bila ada | F06–F09, F13–F14 |
+| `app/evac/`, `app/mesh/` | Zona, rute, pengungsian, jemput, absen dan kentongan | F06–F09, F13–F14, F19, F27 |
+
+## Absen Evakuasi dan latihan
+
+Migrasi `0003` menambah snapshot episode zona, laporan mengungsi mandiri, pencatatan jemput, serta
+`checkins.simulation_run`. Jalankan `alembic upgrade head` sebelum memakai versi ini.
+Episode berubah hanya ketika zona aktif berubah; draf tidak mengubah progres. Titik pada batas zona
+terhitung melalui PostGIS `ST_Covers`. Status aman berasal dari check-in aktif di pengungsian di luar zona,
+atau laporan mandiri petugas. Pengungsian yang ikut masuk zona harus dicatat kepindahannya melalui posko.
+
+- `GET /api/ops/evac-progress?volcano_code=MER`: ringkasan, dusun, geometri, dan tonggak pelaksanaan.
+- `GET /api/ops/evac-progress/{id}/households?dusun=&status=`: daftar sesuai cakupan akun.
+- `POST /api/ops/households/{id}/self-evacuated`: wajib `confirm: true`.
+- `GET /api/ops/evac-progress/{id}/report.md`: laporan agregat tanpa nama/kode keluarga, khusus BPBD/admin.
+- `GET /api/ops/zones/{id}/impact`: pratinjau dampak sebelum persetujuan.
+
+Setiap latihan memakai identitas sesi berbeda. Zona, check-in, laporan mandiri, jemput, dan daftar kabar
+dari sesi sebelumnya tidak dipakai pada sesi baru maupun operasi biasa. Detail latihan tersedia melalui
+`/api/public/sim/volcanoes/{code}` dan `/api/public/sim/alerts/{id}`.
+
+Server `python -m tests.ui_server` hanya untuk pengujian UI: menerima database bernama
+`gethok_ui_test`, mengisi data sintetis, memakai sumber fixture dan antrean dalam memori,
+serta memblokir resolusi domain ESDM. Server ini tidak mengaktifkan perangkat radio atau mesin rute.
 
 ## Kontrak untuk modul lain
 

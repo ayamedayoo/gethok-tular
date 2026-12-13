@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -53,7 +54,7 @@ def set_enabled(db: Session, enabled: bool, scenario: str | None, by: str | None
     now = datetime.now(timezone.utc)
     if enabled:
         sc = load_scenario(scenario or "merapi_naik_awas")
-        run = now.strftime("%Y%m%d%H%M%S")
+        run = uuid.uuid4().hex
         db.execute(delete(SimEvent).where(SimEvent.injected.is_(False)))
         for ev in sc["events"]:
             db.add(SimEvent(scenario=scenario or "merapi_naik_awas", injected=False,

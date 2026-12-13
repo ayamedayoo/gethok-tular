@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.core.envelope import iso
 from app.core.models import Alert, HazardZone, Region
 from app.evac import geo
+from app.evac.context import run_key
 from app.evac.parser import ParsedZone, describe, parse
 from app.magma.client import MagmaUnavailable, get_client
 from app.magma.service import MagmaService, norm_name
@@ -123,11 +124,15 @@ def refresh_official(db: Session, volcano: dict) -> HazardZone | None:
     props = {k: v for k, v in (f.get("properties") or {}).items()}
     geom = geo.as_multi(shape(f["geometry"]))
     cur = official_zone(db, code)
+    from app.evac.progress import ensure_current
+    ensure_current(db, code)
     fid = f.get("id")
     if cur and (cur.meta or {}).get("feature_id") == fid and (cur.official_props or {}).get("TIM") == props.get("TIM"):
         cur.official_props = props
         cur.geom = from_shape(geom, srid=4326)
         cur.meta = {**(cur.meta or {}), "fetched_at": iso(datetime.now(timezone.utc))}
+        db.flush()
+        ensure_current(db, code)
         return cur
     if cur:
         cur.status = "kedaluwarsa"
@@ -140,6 +145,7 @@ def refresh_official(db: Session, volcano: dict) -> HazardZone | None:
                          "source": "WMS pmbgi:ga_rek (GetFeatureInfo)"})
     db.add(z)
     db.flush()
+    ensure_current(db, code)
     return z
 
 
@@ -186,7 +192,8 @@ def latest_recommendation(db: Session, code: str, simulated: bool) -> dict | Non
     """Rekomendasi VAR terbaru: dari alert simulasi saat latihan, atau dari MAGMA (cache) saat normal."""
     if simulated:
         a = db.scalars(select(Alert).where(Alert.source_type == "VAR", Alert.volcano_code == code,
-                                           Alert.simulated.is_(True))
+                                           Alert.simulated.is_(True),
+                                           Alert.source_id.startswith("SIM-" + run_key(db) + "-"))
                        .order_by(Alert.detected_at.desc()).limit(1)).first()
         if a:
             return {"text": (a.meta or {}).get("recommendation") or a.text_verbatim,
@@ -269,6 +276,7 @@ def suggest_from_alert(db: Session, alert: Alert, user_id: uuid.UUID | None = No
                        source_sentence=p.sentence, simulated=alert.simulated, radius_km=p.radius_km,
                        created_by=user_id,
                        meta={"source_issued_at": iso(issued), "source_issued_at_wib": fmt_wib(issued),
+                             "simulation_run": run_key(db) if alert.simulated else "",
                              "directions": p.directions, "from_deg": p.from_deg, "to_deg": p.to_deg,
                              "summary": describe(p), "rivers": p.rivers or res.rivers,
                              "needs_manual": res.needs_manual})
@@ -304,19 +312,32 @@ def create_manual(db: Session, volcano_code: str, geometry: dict, note: str | No
         raise ValueError("zona manual terlalu luas (maks. ±100 km)")
     z = HazardZone(volcano_code=volcano_code, kind="manual", status="draf", simulated=simulated,
                    geom=from_shape(geo.as_multi(g), srid=4326), source_sentence=None, created_by=user_id,
-                   meta={"note": (note or "")[:500]})
+                   meta={"note": (note or "")[:500], "simulation_run": run_key(db) if simulated else ""})
     db.add(z)
     db.flush()
     return z
 
 
 # ---------------- zona aktif (dipakai rute, pengungsian, pencocok) ----------------
+def visible_in_context(db: Session, zone: HazardZone, simulated: bool) -> bool:
+    if not zone.simulated:
+        return True
+    if not simulated:
+        return False
+    run = run_key(db)
+    marker = (zone.meta or {}).get("simulation_run")
+    if marker:
+        return marker == run
+    alert = db.get(Alert, zone.source_alert_id) if zone.source_alert_id else None
+    return bool(alert and alert.source_id.startswith("SIM-" + run + "-"))
+
+
 def active_zones(db: Session, simulated: bool, volcano_code: str | None = None) -> list[HazardZone]:
     q = select(HazardZone).where(HazardZone.status == "disetujui")
     if volcano_code:
         q = q.where(HazardZone.volcano_code == volcano_code)
     rows = db.scalars(q).all()
-    return [z for z in rows if z.kind == "official_rek" or z.simulated == simulated or not z.simulated]
+    return [z for z in rows if visible_in_context(db, z, simulated)]
 
 
 def active_union(db: Session, simulated: bool, volcano_code: str | None = None) -> BaseGeometry | None:

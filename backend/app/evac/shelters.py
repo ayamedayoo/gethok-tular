@@ -19,6 +19,7 @@ from app.core.crypto import decrypt, encrypt
 from app.core.envelope import iso
 from app.core.models import Checkin, Household, Shelter
 from app.evac import geo, zones
+from app.evac.context import run_key
 
 COMPOSITION_KEYS = ("balita", "lansia", "disabilitas", "ibu_hamil")
 
@@ -31,7 +32,8 @@ class CheckinError(Exception):
 
 def occupancy_map(db: Session) -> dict[uuid.UUID, int]:
     rows = db.execute(select(Checkin.shelter_id, func.coalesce(func.sum(Checkin.people), 0))
-                      .where(Checkin.checked_out_at.is_(None)).group_by(Checkin.shelter_id)).all()
+                      .where(Checkin.checked_out_at.is_(None), Checkin.simulation_run == run_key(db))
+                      .group_by(Checkin.shelter_id)).all()
     return {sid: int(n) for sid, n in rows}
 
 
@@ -124,19 +126,26 @@ def create_checkin(db: Session, *, shelter_id: uuid.UUID, household_code: str | 
         if ex:
             h = db.get(Household, ex.household_id) if ex.household_id else None
             s = db.get(Shelter, ex.shelter_id)
+            if not s or not can_access(s.region_id):
+                raise CheckinError(403, "forbidden", "Catatan di luar cakupan wilayah akun.")
+            if ex.simulation_run != run_key(db) or ex.shelter_id != shelter_id:
+                raise CheckinError(409, "request_conflict", "Kode permintaan sudah dipakai pada catatan lain.")
+            if (h.qr_code if h else None) != (household_code.strip().upper() if household_code else None):
+                raise CheckinError(409, "request_conflict", "Kode permintaan sudah dipakai untuk keluarga lain.")
             return checkin_dict(ex, h, s.name if s else None), False
-    s = db.get(Shelter, shelter_id)
+    s = db.scalar(select(Shelter).where(Shelter.id == shelter_id).with_for_update())
     if not s:
         raise CheckinError(422, "input", "Pengungsian tidak ditemukan.")
     if not can_access(s.region_id):
         raise CheckinError(403, "forbidden", "Pengungsian di luar cakupan wilayah akun.")
     h = None
     if household_code:
-        h = db.scalar(select(Household).where(Household.qr_code == household_code.strip().upper()))
+        h = db.scalar(select(Household).where(Household.qr_code == household_code.strip().upper()).with_for_update())
         if not h:
             raise CheckinError(422, "input", "Kode keluarga tidak ditemukan.")
         people = h.members
-        active = db.scalar(select(Checkin).where(Checkin.household_id == h.id, Checkin.checked_out_at.is_(None)))
+        active = db.scalar(select(Checkin).where(Checkin.household_id == h.id, Checkin.checked_out_at.is_(None),
+                                                 Checkin.simulation_run == run_key(db)))
         if active:
             raise CheckinError(409, "duplicate", "Keluarga sudah tercatat masuk. Catat check-out sebelum pindah.")
     else:
@@ -152,7 +161,7 @@ def create_checkin(db: Session, *, shelter_id: uuid.UUID, household_code: str | 
         raise CheckinError(409, "full", "Kapasitas pengungsian tidak cukup.", {"alternatives": alternatives(rows, sd)})
     c = Checkin(household_id=h.id if h else None, shelter_id=s.id, people=int(people), composition=comp,
                 by_user=user_id, request_id=request_id, searchable=bool(searchable),
-                head_name_enc=None if h else encrypt(head_name.strip()[:120]))
+                head_name_enc=None if h else encrypt(head_name.strip()[:120]), simulation_run=run_key(db))
     db.add(c)
     db.commit()
     db.refresh(c)
@@ -161,7 +170,7 @@ def create_checkin(db: Session, *, shelter_id: uuid.UUID, household_code: str | 
 
 def checkout(db: Session, checkin_id: uuid.UUID, can_access) -> Checkin:
     c = db.get(Checkin, checkin_id)
-    if not c:
+    if not c or c.simulation_run != run_key(db):
         raise CheckinError(404, "not_found", "Check-in tidak ditemukan.")
     s = db.get(Shelter, c.shelter_id)
     if s and not can_access(s.region_id):
@@ -174,7 +183,8 @@ def checkout(db: Session, checkin_id: uuid.UUID, can_access) -> Checkin:
 
 def list_checkins(db: Session, can_access, shelter_id: uuid.UUID | None = None, active_only: bool = True,
                   limit: int = 200) -> list[dict]:
-    q = select(Checkin, Shelter).join(Shelter, Shelter.id == Checkin.shelter_id)
+    q = select(Checkin, Shelter).join(Shelter, Shelter.id == Checkin.shelter_id).where(
+        Checkin.simulation_run == run_key(db))
     if shelter_id:
         q = q.where(Checkin.shelter_id == shelter_id)
     if active_only:
@@ -200,11 +210,15 @@ def family_search(db: Session, name: str, region_id: str | None = None, limit: i
     if not want or sum(len(t) for t in want) < 3:
         return []
     q = (select(Checkin, Shelter).join(Shelter, Shelter.id == Checkin.shelter_id)
-         .where(Checkin.checked_out_at.is_(None), Checkin.searchable.is_(True)))
+         .where(Checkin.checked_out_at.is_(None), Checkin.searchable.is_(True),
+                Checkin.simulation_run == run_key(db)))
     if region_id:
         q = q.where(Shelter.region_id.startswith(region_id))
     out = []
     for c, s in db.execute(q).all():
+        p = to_shape(s.geom)
+        if zones.point_in_active(db, p.y, p.x, bool(run_key(db))):
+            continue
         h = db.get(Household, c.household_id) if c.household_id else None
         full = decrypt(h.head_name_enc) if h else (decrypt(c.head_name_enc) if c.head_name_enc else "")
         have = set(_tokens(full.replace("(sintetis)", "")))
