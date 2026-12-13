@@ -1,4 +1,5 @@
 import {
+  ChevronDown,
   CloudOff,
   LocateFixed,
   LoaderCircle,
@@ -9,8 +10,10 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useVolcano, useVolcanoes } from '../../api/queries'
 import type { VolcanoLevel } from '../../api/types'
 import { ApiError } from '../../api/client'
+import { PanduanBeranda } from '../../components/Panduan'
 import { SourceBadge } from '../../components/SourceBadge'
 import { isLevel } from '../../lib/levels'
+import { useLayarPenuh } from '../../lib/layarPenuh'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 import { HazardNews } from './gunung/HazardNews'
 import { Highlights } from './gunung/Highlights'
@@ -27,6 +30,7 @@ export default function GunungPage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const desktop = useMediaQuery('(min-width: 1024px)')
+  const petaRef = useLayarPenuh<HTMLDivElement>(!code)
 
   const list = useVolcanoes()
   const detail = useVolcano(code)
@@ -117,6 +121,7 @@ export default function GunungPage() {
       : '-mx-4 -mt-5 px-4 pt-5 pb-6'
     panel = list.data ? (
       <>
+        <PanduanBeranda />
         <SourceBadge
           className="mb-5 lg:hidden"
           attribution={list.data.attribution}
@@ -124,7 +129,7 @@ export default function GunungPage() {
           issuedLabel="Status diperbarui"
         />
         <Highlights volcanoes={volcanoes} />
-        <Link to="/lokasi" className="d-primary lift">
+        <Link to="/lokasi" className="d-primary lift" data-tur="cek-lokasi">
           <LocateFixed className="size-5" aria-hidden="true" />
           Cek lokasi saya
         </Link>
@@ -172,11 +177,17 @@ export default function GunungPage() {
   }
 
   return (
-    <div className={code ? 'd-page d-detail' : 'd-page'}>
-      <div className="d-map">
+    <div className={code ? 'd-page d-detail' : 'd-page d-beranda'}>
+      <div className="d-map" data-tur="peta" ref={petaRef}>
         {map}
         {!code && list.data && (
-          <div className="d-levels">
+          <a href="#info-gunung" className="d-gulir">
+            Info gunung
+            <ChevronDown className="size-4" aria-hidden="true" />
+          </a>
+        )}
+        {!code && list.data && (
+          <div className="d-levels" data-tur="level">
             <StatusBoard
               compact
               volcanoes={volcanoes}
@@ -189,6 +200,7 @@ export default function GunungPage() {
       </div>
       <section
         aria-label={code ? 'Detail gunung' : 'Daftar gunung'}
+        id="info-gunung"
         className="d-content"
         key={code}
       >

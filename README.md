@@ -29,6 +29,7 @@ Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis
 
 | Fase | Fitur | Cara kerja singkat |
 |---|---|---|
+| Semua fase | **Panduan & tur interaktif** | Kunjungan pertama membuka tur 1 menit yang menyorot bagian layar satu per satu (warga dan petugas, sesuai peran). Beranda memuat 6 langkah cara memakai dan video demo 71 detik dengan teks Indonesia; petugas mendapat kartu alur kerja bernomor dari persiapan sampai pemulihan |
 | Pra-bencana | Cek lokasi saya | Zona bahaya di titik warga dari `my-location` + layer peta resmi |
 | | Layer peta resmi | KRB gunung api, zona rekomendasi, kerentanan gerakan tanah, KRB gempa & tsunami, prakiraan gerakan tanah bulanan |
 | | Gladi Digital *(bonus)* | Simulasi evakuasi berbasis agen untuk menemukan titik macet, dikalibrasi dari waktu reaksi warga saat check-in |

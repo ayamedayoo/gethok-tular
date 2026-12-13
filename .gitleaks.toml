@@ -5,3 +5,9 @@ useDefault = true
 id = "magma-secret-key"
 description = "MAGMA secret key"
 regex = '''(?i)magma_secret_key[ \t]*=[ \t]*['"]?[A-Za-z0-9_\-]{8,}'''
+
+# Nilai palsu di uji kanal SMS/WA (backend/tests/test_kanal.py), bukan rahasia asli.
+# Dipindai seluruh riwayat, jadi cukup diizinkan nilainya saja, bukan seluruh folder tests.
+[allowlist]
+description = "nilai uji palsu"
+regexes = ['''tok-sms-123456''', '''rahasia-wa''']

@@ -1,6 +1,7 @@
 import {
   Activity,
   BellRing,
+  CircleHelp,
   GraduationCap,
   LocateFixed,
   LogIn,
@@ -17,6 +18,9 @@ import {
 } from 'react-router'
 import { Brand } from '../components/Brand'
 import { MockBanner } from '../components/MockBanner'
+import { TurWarga } from '../components/Panduan'
+import { mulaiTur } from '../lib/tur'
+import { useJudulHalaman } from '../lib/judul'
 
 type NavItem = {
   to: string
@@ -49,6 +53,7 @@ const LEARN: NavItem = { to: '/belajar', label: 'Belajar siaga', short: 'Belajar
 
 export default function PublicLayout() {
   const { pathname } = useLocation()
+  useJudulHalaman()
   // Detail gunung (/gunung/:kode) tetap bagian dari menu "Gunung api".
   const activeFor = (item: NavItem, isActive: boolean) =>
     isActive || (item.to === '/' && pathname.startsWith('/gunung/'))
@@ -56,6 +61,7 @@ export default function PublicLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <ScrollRestoration />
+      <TurWarga otomatis={pathname === '/'} />
       <MockBanner />
       <a
         className="sr-only focus:not-sr-only focus:bg-kertas focus:p-3"
@@ -64,7 +70,7 @@ export default function PublicLayout() {
         Lewati navigasi
       </a>
       <header className="public-header sticky top-0 z-30 border-b">
-        <div className="flex h-14 items-center gap-6 px-4 lg:px-6">
+        <div className="flex h-14 items-center gap-3 px-4 lg:gap-6 lg:px-6">
           <Brand inverse />
           <nav
             aria-label="Navigasi utama"
@@ -75,6 +81,7 @@ export default function PublicLayout() {
                 <li key={item.to} className={item === LEARN ? 'hidden xl:block' : undefined}>
                   <NavLink
                     to={item.to}
+                    data-tur={`nav-${item.short.toLowerCase()}`}
                     end={item.end}
                     className={({ isActive }) =>
                       `nav-option rounded-kontrol px-3 py-2 text-[14px] ${
@@ -90,9 +97,19 @@ export default function PublicLayout() {
               ))}
             </ul>
           </nav>
+          <button
+            type="button"
+            onClick={() => mulaiTur('warga')}
+            aria-label="Panduan memakai Gethok Tular"
+            className="public-login nav-option ml-auto inline-flex min-w-11 justify-center gap-1.5 whitespace-nowrap rounded-kontrol px-2 py-2 text-[13px] sm:px-3"
+          >
+            <CircleHelp className="size-5 sm:size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Panduan</span>
+          </button>
           <Link
             to="/masuk"
-            className="public-login nav-option inline-flex ml-auto gap-1.5 rounded-kontrol px-3 py-2 text-[13px]"
+            data-tur="masuk"
+            className="public-login nav-option inline-flex gap-1.5 whitespace-nowrap rounded-kontrol px-2 py-2 text-[13px] sm:px-3"
           >
             <LogIn className="size-4" aria-hidden="true" />
             Masuk petugas
@@ -113,7 +130,7 @@ export default function PublicLayout() {
           <p className="text-xs">
             Peta © OpenStreetMap contributors, OpenMapTiles.
           </p>
-          <div className="flex flex-wrap gap-x-5">
+          <div className="flex flex-wrap gap-x-5" data-tur="bantuan">
             <Link className="nav-option inline-flex font-bold" to="/cek">
               Cek keaslian pesan
             </Link>
@@ -150,6 +167,7 @@ export default function PublicLayout() {
               <li key={to}>
                 <NavLink
                   to={to}
+                  data-tur={`nav-${short.toLowerCase()}`}
                   end={end}
                   className={({ isActive }) =>
                     `nav-option flex flex-col items-center justify-center gap-0.5 py-2 text-[11.5px] ${activeFor(item, isActive) ? 'font-extrabold text-navy' : 'text-batu'}`

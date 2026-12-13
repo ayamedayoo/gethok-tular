@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { AlurKerja } from '../../components/PanduanPetugas'
 import { ProgressRing } from '../../components/ProgressRing'
 import { Radio, ClipboardCheck, Info } from 'lucide-react'
 import { useData } from '../../api/operations'
@@ -45,6 +46,7 @@ export default function DashboardPage() {
       <DataState pending={q.isPending} error={q.error}>
         {d && (
           <>
+            <AlurKerja />
             <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
               <Metric label="Kabar dalam 24 jam" value={d.alerts_24h} />
               <Metric label="Pengungsi terdaftar" value={d.evacuees} />

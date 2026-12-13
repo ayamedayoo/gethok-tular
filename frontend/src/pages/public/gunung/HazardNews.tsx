@@ -18,7 +18,7 @@ export function HazardNews() {
   const q = useData<AlertSummary[]>('/api/public/alerts?limit=50', true, 30000)
   const all = q.data?.data ?? []
   return (
-    <section className="hazard-news" aria-labelledby="hazard-news-title">
+    <section className="hazard-news" aria-labelledby="hazard-news-title" data-tur="kabar">
       <div className="section-title">
         <h2 id="hazard-news-title">Gempa, tsunami &amp; gerakan tanah</h2>
         <Link to="/kabar" className="text-action">

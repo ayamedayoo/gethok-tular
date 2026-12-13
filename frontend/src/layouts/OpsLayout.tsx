@@ -1,20 +1,4 @@
-import {
-  Boxes,
-  Footprints,
-  HousePlus,
-  Radio,
-  RouteOff,
-  Truck,
-  ClipboardCheck,
-  FlaskConical,
-  LayoutDashboard,
-  LogOut,
-  MessageSquareText,
-  Microscope,
-  Shapes,
-  Tent,
-  type LucideIcon,
-} from 'lucide-react'
+import { CircleHelp, LogOut } from 'lucide-react'
 import {
   NavLink,
   Outlet,
@@ -23,85 +7,13 @@ import {
   useLocation,
 } from 'react-router'
 import { useEffect, useRef } from 'react'
-import type { Role } from '../api/types'
 import { ROLE_LABEL, useAuth } from '../auth/context'
 import { Brand } from '../components/Brand'
 import { MockBanner } from '../components/MockBanner'
-
-type NavItem = {
-  to: string
-  label: string
-  icon: LucideIcon
-  roles: Role[]
-  end?: boolean
-}
-
-const NAV: NavItem[] = [
-  {
-    to: '/ops',
-    label: 'Ringkasan',
-    icon: LayoutDashboard,
-    roles: ['bpbd', 'desa'],
-    end: true,
-  },
-  {
-    to: '/ops/absen',
-    label: 'Absen evakuasi',
-    icon: ClipboardCheck,
-    roles: ['bpbd', 'desa'],
-  },
-  {
-    to: '/ops/zona',
-    label: 'Zona bahaya',
-    icon: Shapes,
-    roles: ['bpbd', 'desa'],
-  },
-  {
-    to: '/ops/jalan',
-    label: 'Jalan putus',
-    icon: RouteOff,
-    roles: ['bpbd', 'desa'],
-  },
-  { to: '/ops/posko', label: 'Posko', icon: Tent, roles: ['bpbd', 'posko'] },
-  {
-    to: '/ops/kentongan',
-    label: 'Kentongan',
-    icon: Radio,
-    roles: ['bpbd', 'desa'],
-  },
-  {
-    to: '/ops/jemput',
-    label: 'Jemput prioritas',
-    icon: Truck,
-    roles: ['bpbd', 'desa'],
-  },
-  { to: '/ops/logistik', label: 'Logistik', icon: Boxes, roles: ['bpbd'] },
-  {
-    to: '/ops/sains',
-    label: 'Sains & estimasi',
-    icon: Microscope,
-    roles: ['bpbd', 'desa', 'pengamat'],
-  },
-  {
-    to: '/ops/kanal',
-    label: 'Kanal SMS/WA',
-    icon: MessageSquareText,
-    roles: ['bpbd', 'desa'],
-  },
-  {
-    to: '/ops/kerusakan',
-    label: 'Kerusakan',
-    icon: HousePlus,
-    roles: ['bpbd', 'desa', 'posko'],
-  },
-  { to: '/ops/gladi', label: 'Gladi digital', icon: Footprints, roles: ['bpbd'] },
-  {
-    to: '/ops/simulasi',
-    label: 'Mode simulasi',
-    icon: FlaskConical,
-    roles: [],
-  },
-]
+import { TurPetugas } from '../components/PanduanPetugas'
+import { mulaiTur } from '../lib/tur'
+import { useJudulHalaman } from '../lib/judul'
+import { NAV } from './opsNav'
 
 export default function OpsLayout() {
   const { user, can, logout } = useAuth()
@@ -114,6 +26,7 @@ export default function OpsLayout() {
       ?.scrollIntoView({ block: 'nearest', inline: 'center' })
   }, [location.pathname])
   const items = NAV.filter((n) => can(...n.roles))
+  useJudulHalaman()
 
   async function keluar() {
     await logout()
@@ -130,16 +43,28 @@ export default function OpsLayout() {
     <div className="ops-layout flex min-h-dvh flex-col">
       <ScrollRestoration />
       <MockBanner />
+      <TurPetugas otomatis items={items.map((n) => n.to)} />
       <div className="flex flex-1 flex-col lg:flex-row">
         <aside className="border-b border-navy-700 bg-navy text-kertas lg:sticky lg:top-0 lg:h-dvh lg:w-56 lg:shrink-0 lg:border-r lg:border-b-0">
           <div className="flex items-center justify-between px-4 py-3 lg:py-4">
             <Brand to="/ops" inverse />
-            <button
-              className="nav-option inline-flex min-w-11 justify-center text-sm lg:hidden"
-              onClick={keluar}
-            >
-              Keluar
-            </button>
+            <div className="flex items-center gap-1 lg:hidden">
+              <button
+                type="button"
+                className="nav-option inline-flex min-w-11 items-center justify-center gap-1 text-sm"
+                onClick={() => mulaiTur('petugas')}
+              >
+                <CircleHelp className="size-4" aria-hidden="true" />
+                Panduan
+              </button>
+              <button
+                type="button"
+                className="nav-option inline-flex min-w-11 justify-center text-sm"
+                onClick={keluar}
+              >
+                Keluar
+              </button>
+            </div>
           </div>
           <nav
             ref={navRef}
@@ -152,6 +77,7 @@ export default function OpsLayout() {
                   <NavLink
                     to={to}
                     end={end}
+                    data-tur={`ops-${to.split('/').pop()}`}
                     className={({ isActive }) =>
                       `nav-option flex items-center gap-2.5 whitespace-nowrap rounded-kontrol px-3 py-3 text-[14px] ${
                         isActive
@@ -175,8 +101,16 @@ export default function OpsLayout() {
               </p>
               <button
                 type="button"
+                onClick={() => mulaiTur('petugas')}
+                className="nav-option mt-3 flex gap-1.5 text-[13px] text-navy-300 hover:text-kertas"
+              >
+                <CircleHelp className="size-4" aria-hidden="true" />
+                Panduan petugas
+              </button>
+              <button
+                type="button"
                 onClick={keluar}
-                className="nav-option inline-flex mt-3 gap-1.5 text-[13px] text-navy-300 hover:text-kertas"
+                className="nav-option inline-flex mt-1 gap-1.5 text-[13px] text-navy-300 hover:text-kertas"
               >
                 <LogOut className="size-4" aria-hidden="true" />
                 Keluar

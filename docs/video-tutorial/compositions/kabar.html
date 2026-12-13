@@ -1,0 +1,54 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; overflow: hidden; background: #0b1a24; font-family: 'Outfit', sans-serif; color: #fff; }
+  .latar { position: absolute; inset: 0; background: radial-gradient(1200px 800px at 78% 40%, #16303f 0%, #0b1a24 62%); }
+  .teks { position: absolute; left: 150px; top: 250px; width: 860px; }
+  .nomor { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; background: #ffd400; color: #1b1600; font-size: 46px; font-weight: 800; }
+  .judul { margin-top: 28px; font-size: 72px; line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin-top: 24px; font-size: 34px; line-height: 1.35; color: rgba(255,255,255,0.82); font-weight: 400; }
+  .hp { position: absolute; width: 404px; height: 874px; border-radius: 58px; background: #05090c; padding: 14px; box-shadow: 0 40px 90px rgba(0,0,0,0.55), inset 0 0 0 2px #2a3b47; }
+  .hp .layar { position: relative; width: 100%; height: 100%; border-radius: 45px; overflow: hidden; background: #f7f6f2; }
+  .hp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .chip { position: absolute; padding: 16px 24px; border-radius: 18px; background: #fff; color: #0b1a24; font-size: 28px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+  .chip b { color: #0b5563; }
+  .pc { position: absolute; border-radius: 18px; overflow: hidden; background: #f7f6f2; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  .pc .bilah { height: 40px; background: #1d2b35; display: flex; align-items: center; gap: 10px; padding-left: 18px; }
+  .pc .bilah i { width: 13px; height: 13px; border-radius: 50%; background: #3d4f5c; display: block; }
+  .pc .isi { position: relative; overflow: hidden; }
+  .pc .isi img { position: absolute; left: 0; top: 0; width: 100%; }
+  .kredit { position: absolute; right: 120px; bottom: 70px; font-size: 20px; color: rgba(255,255,255,0.7); }
+</style>
+  <div id="root" data-composition-id="kabar" data-width="1920" data-height="1080">
+
+    <div class="latar"></div>
+    <div id="kb-teks" class="teks clip" data-start="0" data-duration="13" style="top:200px; width:700px;">
+      <span class="nomor">4</span>
+      <div class="judul">Kabar sampai, walau tanpa internet</div>
+      <div class="sub">Notifikasi HP, SMS, WhatsApp, videotron desa, dan kentongan suara.</div>
+    </div>
+    <div id="kb-hp" class="hp clip" data-start="0" data-duration="6.4" style="left:960px; top:103px;"><div class="layar"><img id="kb-hp-img" src="assets/hp-langganan.png" alt=""></div></div>
+    <div id="kb-sms" class="clip" data-start="0" data-duration="6.4" style="position:absolute; left:1420px; top:300px; width:400px;">
+      <div style="font-size:22px; color:rgba(255,255,255,0.7); margin-bottom:14px;">SMS ke nomor desa</div>
+      <div id="kb-b1" style="margin-left:auto; width:fit-content; padding:16px 22px; border-radius:22px 22px 6px 22px; background:#ffd400; color:#1b1600; font-size:28px; font-weight:700;">DAFTAR CANGKRINGAN</div>
+      <div id="kb-b2" style="margin-top:18px; padding:18px 22px; border-radius:22px 22px 22px 6px; background:#fff; color:#0b1a24; font-size:25px; line-height:1.35;">Terdaftar: kabar gunung api untuk Kec. Cangkringan. Ketik BERHENTI untuk berhenti.</div>
+    </div>
+    <div id="kb-pc" class="pc clip" data-start="6" data-duration="7" style="left:880px; top:200px; width:900px; height:600px;">
+      <div class="bilah"><i></i><i></i><i></i></div>
+      <div class="isi" style="height:560px;"><img src="assets/pc-papan.png" alt=""></div>
+    </div>
+    <div id="kb-c1" class="chip clip" data-start="6.8" data-duration="6.2" style="left:900px; top:840px;"><b>Videotron balai desa</b> berganti tampilan sendiri</div>
+
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#kb-teks", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.2);
+    tl.fromTo("#kb-hp", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.5);
+    tl.fromTo("#kb-b1", { y: 30, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 1.6);
+    tl.fromTo("#kb-b2", { y: 30, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 2.9);
+    tl.to("#kb-hp, #kb-sms", { opacity: 0, duration: 0.4, ease: "power2.in" }, 5.8);
+    tl.fromTo("#kb-pc", { y: 80, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: "power3.out" }, 6.1);
+    tl.fromTo("#kb-c1", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.8)" }, 7.0);
+    tl.to("#root", { opacity: 0, duration: 0.3, ease: "power2.in" }, 12.65);
+    window.__timelines["kabar"] = tl;
+  </script>
+</template>
