@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -11,7 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 
 BASE = os.environ.get("UI_BASE_URL", "http://127.0.0.1:5174")
 API = os.environ.get("UI_API_URL", "http://127.0.0.1:8001")
-OUT = Path(os.environ.get("UI_ARTIFACT_DIR", "../tmp-ui-artifacts"))
+OUT = Path(os.environ.get("UI_ARTIFACT_DIR", str(Path(tempfile.gettempdir()) / "gethok-ui-artifacts")))
 assert urlsplit(BASE).hostname in ("127.0.0.1", "localhost")
 assert urlsplit(API).hostname in ("127.0.0.1", "localhost")
 OUT.mkdir(parents=True, exist_ok=True)

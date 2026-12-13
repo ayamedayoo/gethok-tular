@@ -37,6 +37,15 @@ menangkap nilai rahasia sungguhan.
 
 ## Frontend — 13 Desember 2026
 
+Pemeriksaan integrasi tambahan: 57 tes frontend, sepuluh tes F27, dan tiga tes gateway.
+Uji browser terhadap build live dan backend fixture memakai CSP deployment: 28 tangkapan layar,
+tanpa luapan horizontal atau error JavaScript pada halaman yang diperiksa.
+Audit aksesibilitas ulang pada 18 halaman × dua lebar menghasilkan nol temuan otomatis.
+Catatan check-in, jemput, zona dan laporan mandiri dipisahkan per sesi latihan.
+Replay request_id dari wilayah lain ditolak; laporan agregat tidak memuat nama/kode keluarga.
+Pip lingkungan uji diperbarui ke 26.3.1; npm audit dan pip-audit tidak menemukan kerentanan
+pada pemeriksaan ini. Pemindaian direktori backend/IoT dengan gitleaks tidak menemukan rahasia.
+
 npm audit terhadap package-lock.json menghasilkan 0 kerentanan setelah Vitest diperbarui ke 4.1.12. Pembaruan mengatasi temuan pada versi Vitest lama dan dependensi pengujian. Tidak ada temuan kritis pada dependensi frontend dalam hasil ini. Pemindaian direktori frontend menggunakan gitleaks v8.30.1 dengan redaksi menghasilkan “no leaks found”. Build produksi, ESLint dan 54 pengujian unit lulus, termasuk penyegaran token setelah 401, respons login/profil backend, pesan kesalahan FastAPI dan kontrak simulasi. Service worker hanya menyimpan aset statis pada origin aplikasi; endpoint API serta domain eksternal tidak masuk cache. Audit backend/IoT dikerjakan pemilik modul masing-masing.
 
 ### Pemeriksaan antarmuka

@@ -117,6 +117,10 @@ Angka pengungsian dan seluruh keluarga merupakan data sintetis latihan. Lingkara
 | Adafruit SSD1306 + Adafruit GFX | – | https://github.com/adafruit/Adafruit_SSD1306 | BSD |
 
 ## Data & API eksternal
+Alat pengujian CI: Playwright Python 1.66.0 (Apache-2.0,
+https://github.com/microsoft/playwright-python) dan pip 26.3.1 (MIT,
+https://github.com/pypa/pip). Keduanya tidak dimasukkan ke bundle frontend.
+
 | Nama | Sumber | Lisensi / ketentuan |
 |---|---|---|
 | API MAGMA Indonesia | PVMBG, https://magma.esdm.go.id | Sesuai ketentuan MAGMA API Hackathon 2026 & NDA |
