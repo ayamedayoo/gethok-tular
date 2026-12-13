@@ -12,7 +12,7 @@ from app.auth.deps import Principal, ensure_region, require_roles
 from app.core.db import get_db
 from app.core.envelope import SOURCE, attribution, envelope
 from app.core.ratelimit import limiter
-from app.dampak import edukasi, metrics, suara
+from app.dampak import edukasi, gelombang, metrics, suara
 from app.evac import geo, routing, shelters
 from app.magma.client import MagmaUnavailable, get_client
 from app.magma.service import MagmaService
@@ -117,6 +117,39 @@ def announcement_audio(request: Request, alert_id: uuid.UUID, region_id: str = Q
         "Cache-Control": "private, no-store",
         "X-TTS-Engine": suara.engine_name(),
         "X-TTS-Cached": "1" if cached else "0",
+        "X-Simulated": "1" if a.simulated else "0",
+        "X-Source": "MAGMA Indonesia, PVMBG; bukan kanal peringatan resmi PVMBG",
+    })
+
+
+@ops_router.get("/kentongan-data")
+@limiter.limit("10/minute")
+def kentongan_data(request: Request, alert_id: uuid.UUID, region_id: str = Query(..., max_length=10),
+                   dengan_suara: bool = False,
+                   user: Principal = Depends(require_roles("desa", "bpbd", "admin")),
+                   db: Session = Depends(get_db)):
+    """Kentongan Suara Digital: WAV berisi sinyal data (opsional didahului pengumuman suara).
+
+    Diputar lewat pengeras suara masjid/balai desa; HP warga di halaman /dengar membacanya tanpa internet.
+    """
+    from app.api.ops import announcement_text
+
+    ensure_region(user, region_id)
+    a, text = announcement_text(db, alert_id, region_id)
+    data = gelombang.payload(a, region_id)
+    wav = gelombang.to_wav(gelombang.encode(data))
+    engine = "none"
+    if dengan_suara:
+        try:
+            speech, _ = suara.synthesize(text)
+            wav, engine = gelombang.append_after(speech, data), suara.engine_name()
+        except suara.TTSUnavailable:
+            engine = "tidak tersedia"
+    return Response(wav, media_type="audio/wav", headers={
+        "Content-Disposition": f'inline; filename="kentongan-{a.short_code}-{region_id}.wav"',
+        "Cache-Control": "private, no-store",
+        "X-Data-Payload": data,
+        "X-TTS-Engine": engine,
         "X-Simulated": "1" if a.simulated else "0",
         "X-Source": "MAGMA Indonesia, PVMBG; bukan kanal peringatan resmi PVMBG",
     })
