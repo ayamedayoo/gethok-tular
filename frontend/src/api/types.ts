@@ -219,6 +219,35 @@ export type RouteResult = {
   note: string
 }
 
+/** Jalan putus (PRD F07/F14). Hanya status `disetujui` yang dihindari rute. */
+export type RoadBlockStatus = 'perlu_verifikasi' | 'disetujui' | 'ditolak' | 'dibuka'
+export type RoadBlock = {
+  id: string
+  /** `operator` = ditandai petugas; `mesh` = laporan node kentongan kode 3. */
+  source: 'operator' | 'mesh' | string
+  status: RoadBlockStatus
+  note: string | null
+  geometry: LineString | null
+  created_at: string
+}
+
+/** Laporan balik dari node kentongan: 1 evakuasi selesai, 2 butuh jemput, 3 jalan putus. */
+export type MeshReport = {
+  id: string
+  node_id: string
+  node_name: string
+  region_id: string | null
+  code: 1 | 2 | 3
+  label: string
+  people: number | null
+  lat: number | null
+  lng: number | null
+  raw: string
+  received_at: string
+  handled_at: string | null
+  road_block_id: string | null
+}
+
 export type Checkin = {
   id: string
   household_code: string

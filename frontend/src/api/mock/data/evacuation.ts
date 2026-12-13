@@ -1,4 +1,5 @@
-import type { Checkin, DusunProgress, HouseholdRow, Shelter } from '../../types'
+import type { Checkin, DusunProgress, HouseholdRow, MeshReport, RoadBlock, Shelter } from '../../types'
+import { segmentAt } from '../geo'
 
 export const DEMO_TIME = '2026-12-12T02:12:00Z'
 export const RECOMMENDATION = 'Masyarakat agar tidak melakukan kegiatan apa pun di daerah potensi bahaya dalam radius 7 km dari puncak Gunung Merapi.'
@@ -40,7 +41,46 @@ export type OperationsState = {
   checkins: DemoCheckin[]
   timeline: { at: string; percent: number }[]
   deliveries: { id: string; text: string; sent_at: string }[]
+  roadBlocks: DemoRoadBlock[]
+  meshReports: DemoMeshReport[]
+}
+/** `simulated` = bagian skenario latihan; hanya tampil saat mode simulasi aktif. */
+export type DemoRoadBlock = RoadBlock & { simulated: boolean }
+export type DemoMeshReport = MeshReport & { simulated: boolean }
+
+// Jembatan di jalur Glagaharjo–Wukirsari (OSM). Jalur utama ke Wukirsari lewat sini; jalur alternatif tidak.
+export const DEMO_BLOCK_POINT = { lat: -7.629585, lng: 110.455663 }
+
+function seedMesh(): Pick<OperationsState, 'roadBlocks' | 'meshReports'> {
+  // Waktu relatif terhadap saat latihan diaktifkan (state operasi dibuat ulang saat itu).
+  const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).toISOString()
+  return {
+    roadBlocks: [
+      {
+        id: 'rb-mesh-1', source: 'mesh', status: 'perlu_verifikasi', simulated: true,
+        note: 'Laporan node node-a', created_at: at(4),
+        geometry: segmentAt(DEMO_BLOCK_POINT.lat, DEMO_BLOCK_POINT.lng),
+      },
+    ],
+    meshReports: [
+      {
+        id: 'mr-3', node_id: 'node-a', node_name: 'Glagaharjo', region_id: '3404070', code: 3, label: 'Jalan putus',
+        people: null, lat: DEMO_BLOCK_POINT.lat, lng: DEMO_BLOCK_POINT.lng, raw: 'GTR|!node-a|3|0|-7.6296,110.4557',
+        received_at: at(4), handled_at: null, road_block_id: 'rb-mesh-1', simulated: true,
+      },
+      {
+        id: 'mr-2', node_id: 'node-b', node_name: 'Kepuharjo', region_id: '3404070', code: 2, label: 'Butuh jemput',
+        people: 4, lat: -7.602714, lng: 110.449065, raw: 'GTR|!node-b|2|4|-7.6027,110.4491',
+        received_at: at(9), handled_at: null, road_block_id: null, simulated: true,
+      },
+      {
+        id: 'mr-1', node_id: 'node-a', node_name: 'Glagaharjo', region_id: '3404070', code: 1, label: 'Evakuasi selesai',
+        people: 215, lat: -7.5838586, lng: 110.4577446, raw: 'GTR|!node-a|1|215|-7.5839,110.4577',
+        received_at: at(2), handled_at: null, road_block_id: null, simulated: true,
+      },
+    ],
+  }
 }
 export function initialOperations(): OperationsState {
-  return { last_advance: Date.now(), decision: 'draf', households: seedHouseholds(), shelters: structuredClone(SHELTERS), checkins: [], timeline: [{ at: DEMO_TIME, percent: 0 }, { at: '2026-12-12T03:41:00Z', percent: 50 }, { at: '2026-12-12T04:20:00Z', percent: 62 }], deliveries: [] }
+  return { last_advance: Date.now(), decision: 'draf', households: seedHouseholds(), shelters: structuredClone(SHELTERS), checkins: [], timeline: [{ at: DEMO_TIME, percent: 0 }, { at: '2026-12-12T03:41:00Z', percent: 50 }, { at: '2026-12-12T04:20:00Z', percent: 62 }], deliveries: [], ...seedMesh() }
 }

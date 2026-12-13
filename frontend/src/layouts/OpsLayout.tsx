@@ -1,6 +1,7 @@
 import {
   Boxes,
   Radio,
+  RouteOff,
   Truck,
   ClipboardCheck,
   FlaskConical,
@@ -49,6 +50,12 @@ const NAV: NavItem[] = [
     to: '/ops/zona',
     label: 'Zona bahaya',
     icon: Shapes,
+    roles: ['bpbd', 'desa'],
+  },
+  {
+    to: '/ops/jalan',
+    label: 'Jalan putus',
+    icon: RouteOff,
     roles: ['bpbd', 'desa'],
   },
   { to: '/ops/posko', label: 'Posko', icon: Tent, roles: ['bpbd', 'posko'] },

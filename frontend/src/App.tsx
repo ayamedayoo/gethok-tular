@@ -22,6 +22,7 @@ const KabarPage = lazy(() => import('./pages/public/KabarPage'))
 const DashboardPage = lazy(() => import('./pages/ops/DashboardPage'))
 const AbsenPage = lazy(() => import('./pages/ops/AbsenPage'))
 const ZonaPage = lazy(() => import('./pages/ops/ZonaPage'))
+const JalanPage = lazy(() => import('./pages/ops/JalanPage'))
 const PoskoPage = lazy(() => import('./pages/ops/PoskoPage'))
 const SimulasiPage = lazy(() => import('./pages/ops/SimulasiPage'))
 
@@ -179,6 +180,14 @@ const router = createBrowserRouter([
         element: (
           <Page>
             <ZonaPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'jalan',
+        element: (
+          <Page>
+            <JalanPage />
           </Page>
         ),
       },

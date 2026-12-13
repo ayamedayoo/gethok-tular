@@ -1,26 +1,29 @@
 import maplibregl, { type Map as MlMap } from 'maplibre-gl'
 import { useEffect, useState, useRef } from 'react'
 import type { LineString } from 'geojson'
-import type { HazardZone } from '../../api/types'
+import type { HazardZone, RoadBlock } from '../../api/types'
 import { MapView } from './MapView'
 
 export type MapPoint = {
   name: string
   lat: number
   lng: number
-  kind?: 'shelter' | 'village' | 'location'
+  kind?: 'shelter' | 'village' | 'location' | 'report'
   warning?: boolean
 }
 export function OperationalMap({
   zones = [],
   points = [],
   route,
+  blocks = [],
   onPoint,
   className = '',
 }: {
   zones?: HazardZone[]
   points?: MapPoint[]
   route?: LineString
+  /** Jalan putus: garis basal + tanda silang; putus-putus selama belum diverifikasi. */
+  blocks?: RoadBlock[]
   onPoint?: (lat: number, lng: number) => void
   className?: string
 }) {
@@ -89,6 +92,55 @@ export function OperationalMap({
         paint: { 'line-color': '#0b1a24', 'line-width': 5 },
       })
     }
+    const shown = blocks.filter(
+      (b) => b.geometry && (b.status === 'disetujui' || b.status === 'perlu_verifikasi'),
+    )
+    if (shown.length) {
+      ids.push('op-blocks')
+      map.addSource('op-blocks', {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: shown.map((b) => ({
+            type: 'Feature',
+            properties: { pending: b.status === 'perlu_verifikasi' },
+            geometry: b.geometry as LineString,
+          })),
+        },
+      })
+      map.addLayer({
+        id: 'op-blocks-fill',
+        source: 'op-blocks',
+        type: 'line',
+        paint: { 'line-color': '#fff', 'line-width': 9 },
+      })
+      map.addLayer({
+        id: 'op-blocks-line',
+        source: 'op-blocks',
+        type: 'line',
+        filter: ['!', ['get', 'pending']],
+        paint: { 'line-color': '#171614', 'line-width': 5 },
+      })
+      map.addLayer({
+        id: 'op-blocks-dash',
+        source: 'op-blocks',
+        type: 'line',
+        filter: ['get', 'pending'],
+        paint: { 'line-color': '#171614', 'line-width': 5, 'line-dasharray': [1, 0.8] },
+      })
+      for (const b of shown) {
+        const c = (b.geometry as LineString).coordinates
+        const [a, z] = [c[0], c[c.length - 1]]
+        const el = document.createElement('div')
+        el.className = `op-block ${b.status === 'perlu_verifikasi' ? 'pending' : ''}`
+        el.setAttribute('aria-hidden', 'true')
+        markers.push(
+          new maplibregl.Marker({ element: el })
+            .setLngLat([(a[0] + z[0]) / 2, (a[1] + z[1]) / 2])
+            .addTo(map),
+        )
+      }
+    }
     points.forEach((p) => {
       const el = document.createElement('div')
       el.className = `op-marker ${p.kind ?? 'village'} ${p.warning ? 'warning' : ''}`
@@ -104,6 +156,7 @@ export function OperationalMap({
     const coordinates = [
       ...points.map((p) => [p.lng, p.lat]),
       ...(route?.coordinates ?? []),
+      ...shown.flatMap((b) => (b.geometry as LineString).coordinates),
     ]
     const key = JSON.stringify(coordinates)
     if (coordinates.length && fitted.current !== key) {
@@ -116,12 +169,12 @@ export function OperationalMap({
       markers.forEach((m) => m.remove())
       if (!map.getStyle()) return
       ids.reverse().forEach((id) => {
-        for (const suffix of ['-line', '-fill'])
+        for (const suffix of ['-dash', '-line', '-fill'])
           if (map.getLayer(id + suffix)) map.removeLayer(id + suffix)
         if (map.getSource(id)) map.removeSource(id)
       })
     }
-  }, [map, zones, points, route])
+  }, [map, zones, points, route, blocks])
   useEffect(() => {
     if (!map || !onPoint) return
     const click = (e: maplibregl.MapMouseEvent) =>

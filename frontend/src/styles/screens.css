@@ -2339,3 +2339,84 @@ tbody tr:hover {
     -webkit-line-clamp: unset;
   }
 }
+
+/* Jalan putus */
+.road-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--color-batu);
+}
+.road-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.road-legend i {
+  display: inline-block;
+  width: 22px;
+  height: 5px;
+  border-radius: 3px;
+}
+.legend-block {
+  background: var(--color-basal);
+}
+.legend-block.pending {
+  background: repeating-linear-gradient(90deg, var(--color-basal) 0 5px, transparent 5px 9px);
+}
+.legend-route {
+  background: var(--color-navy);
+  box-shadow: 0 0 0 1.5px white, 0 0 0 2.5px var(--color-garis-kuat);
+}
+.road-heading {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-batu);
+}
+.road-meta {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--color-batu);
+}
+.road-card {
+  align-items: center;
+}
+.road-card .node-symbol {
+  align-self: flex-start;
+}
+.node-symbol.road-closed {
+  background: var(--color-basal);
+  color: white;
+}
+.road-form {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-garis);
+}
+.btn.btn-sm,
+.btn-secondary.btn-sm {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  font-size: 13px;
+}
+.btn.btn-sm svg,
+.btn-secondary.btn-sm svg {
+  width: 17px;
+  height: 17px;
+}
+.report-done {
+  opacity: 0.6;
+}
+.report-raw {
+  margin-top: 6px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  color: var(--color-batu);
+  overflow-wrap: anywhere;
+}
