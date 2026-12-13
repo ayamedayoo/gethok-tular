@@ -72,6 +72,22 @@ class Settings(BaseSettings):
     # Data wilayah, pengungsian, dan akun awal; kosong = data demo Merapi (backend/seed)
     seed_dir: Path | None = None
 
+    # Kanal SMS (SMS Gateway for Android, Apache-2.0) dan WhatsApp Cloud API (opsional, proprietary)
+    sms_gateway_url: str = ""          # mis. http://192.168.1.20:8080 atau https://api.sms-gate.app/3rdparty/v1
+    sms_gateway_user: str = ""
+    sms_gateway_password: str = ""
+    kanal_webhook_token: str = ""      # token rahasia di URL webhook SMS; kosong = webhook mati
+    wa_phone_number_id: str = ""
+    wa_access_token: str = ""
+    wa_app_secret: str = ""            # verifikasi tanda tangan X-Hub-Signature-256
+    wa_verify_token: str = ""
+    wa_template: str = "gethok_kabar"  # templat pesan yang sudah disetujui Meta, 3 parameter
+    wa_api_version: str = "v21.0"
+    kanal_max_per_alert: int = Field(default=2000, ge=1, le=100000)
+    kanal_sms_number_display: str = ""  # nomor gerbang SMS yang diumumkan ke warga
+    kanal_wa_number_display: str = ""
+    kanal_sim_numbers: str = ""        # nomor uji tim (koma); hanya ini yang menerima kabar simulasi
+
     # F23 Mata Kedua
     visual_dir: Path = Path("./data/frames")
     visual_cameras: str = ""  # id kamera dipisah koma, maks 3

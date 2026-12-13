@@ -26,6 +26,13 @@ def topic_for(region_id: str, simulated: bool) -> str:
     return f"{prefix}{region_id}"
 
 
+def topic_volcano(code: str, simulated: bool) -> str:
+    """Topik per gunung untuk wisatawan dan pendaki (tidak terikat kecamatan tempat tinggal)."""
+    st = get_settings()
+    prefix = st.ntfy_sim_topic_prefix if simulated else st.ntfy_topic_prefix
+    return f"{prefix}g-{code.lower()}"
+
+
 def ntfy_publish(topic: str, title: str, message: str, click: str | None, simulated: bool,
                  http: httpx.Client | None = None) -> bool:
     st = get_settings()

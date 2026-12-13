@@ -86,7 +86,7 @@ TABLES = ("evac_pickups", "evac_self_evacuations", "evac_episodes",
           "transparency_log", "alert_deliveries", "alert_targets", "alerts", "checkins", "vulnerable_persons",
           "households", "shelters", "hazard_zones", "road_blocks", "mesh_reports", "mesh_nodes", "sim_events",
           "app_state", "magma_cache", "magma_token", "users", "regions", "visual_frames", "vehicles", "pickup_plans",
-          "damage_reports")
+          "damage_reports", "subscribers")
 
 
 @pytest.fixture

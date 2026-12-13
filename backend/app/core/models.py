@@ -147,7 +147,30 @@ class AlertDelivery(Base):
     status: Mapped[str] = mapped_column(Text)
     sent_at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
     ack_at: Mapped[datetime | None] = mapped_column(TS, nullable=True)
-    __table_args__ = (CheckConstraint("channel in ('ntfy','sse','mesh','feed')", name="ck_deliv_channel"),)
+    __table_args__ = (CheckConstraint("channel in ('ntfy','sse','mesh','feed','sms','wa')", name="ck_deliv_channel"),)
+
+
+class Subscriber(Base):
+    """Pelanggan SMS/WhatsApp. Nomor terenkripsi; pencarian lewat HMAC, bukan nomor asli."""
+    __tablename__ = "subscribers"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    channel: Mapped[str] = mapped_column(String(4))
+    phone_enc: Mapped[bytes] = mapped_column(LargeBinary)
+    phone_hash: Mapped[str] = mapped_column(String(64))
+    phone_tail: Mapped[str] = mapped_column(String(4))
+    topic: Mapped[str] = mapped_column(String(16))          # id kecamatan (7 digit) atau G:<kode gunung>
+    source: Mapped[str] = mapped_column(String(8))          # sms | wa | petugas
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    consent_at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
+    created_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
+    last_sent_at: Mapped[datetime | None] = mapped_column(TS, nullable=True)
+    __table_args__ = (
+        UniqueConstraint("channel", "phone_hash", "topic", name="uq_subscribers"),
+        CheckConstraint("channel in ('sms','wa')", name="ck_subscribers_channel"),
+        CheckConstraint("source in ('sms','wa','petugas')", name="ck_subscribers_source"),
+        Index("ix_subscribers_topic_active", "topic", "active"),
+    )
 
 
 class TransparencyLog(Base):

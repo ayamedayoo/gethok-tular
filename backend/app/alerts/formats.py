@@ -67,6 +67,34 @@ def push_text(alert, base_url: str) -> tuple[str, str]:
     return title, msg
 
 
+SMS_MAX = 306          # 2 SMS GSM-7 bersambung
+SMS_FOOTER = "Sumber: MAGMA Indonesia, PVMBG. Bukan kanal peringatan resmi PVMBG."
+_GSM = str.maketrans({"·": "-", "…": "...", "–": "-", "—": "-", "“": '"', "”": '"', "‘": "'", "’": "'",
+                      "°": " derajat", "²": "2", "³": "3"})
+
+
+def gsm7(text: str) -> str:
+    """Ganti karakter yang memaksa SMS ke UCS-2 (70 karakter per SMS)."""
+    return text.translate(_GSM).encode("ascii", "ignore").decode("ascii")
+
+
+def sms_text(alert) -> str:
+    """Kabar untuk HP biasa tanpa internet: judul, ringkas, kode cek, sumber. Teks rekomendasi tidak diubah."""
+    head = gsm7(("SIMULASI " if alert.simulated else "") + headline(alert))
+    tail = f"Kode cek: {alert.short_code}. {SMS_FOOTER}"
+    room = SMS_MAX - len(head) - len(tail) - 2
+    body, _ = cut_at_sentence(gsm7(strip_html(alert.text_verbatim)), max(40, room))
+    return "\n".join([head, gsm7(body), tail])
+
+
+def wa_params(alert) -> list[str]:
+    """Parameter templat WhatsApp {{1}} judul, {{2}} isi, {{3}} kode cek (tanpa baris baru, aturan Meta)."""
+    one_line = lambda t: re.sub(r"\s+", " ", t).strip()  # noqa: E731
+    body, _ = cut_at_sentence(strip_html(alert.text_verbatim), 700)
+    head = ("[SIMULASI] " if alert.simulated else "") + headline(alert)
+    return [one_line(head), one_line(body), alert.short_code]
+
+
 def mesh_text(alert, level_label: str | None = None) -> str:
     """GT|A1F3|MERAPI L3|<ringkas>|10/12 12:00|MAGMA-PVMBG bukan kanal resmi  (<= 200 byte)."""
     vname = ((alert.meta or {}).get("volcano_name") or alert.source_type).upper()
