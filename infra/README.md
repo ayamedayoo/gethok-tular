@@ -10,7 +10,100 @@ dan Valhalla (profil `routing`, milik Faris). Pemilik: **Samuel**.
 | `Caddyfile` | HTTPS otomatis, HSTS, CSP frontend, `/api/*` ke backend (SSE tanpa buffer), `ntfy.<domain>` |
 | `mosquitto/` | MQTT TLS 8883, akun backend dan akun perangkat dengan akses per kecamatan |
 
-## Deploy staging (sekali, di VPS)
+## Deploy frontend Vercel dan backend VPS
+
+Contoh ini memakai `app.domainkamu.id` untuk Vercel serta `api.domainkamu.id` dan
+`ntfy.api.domainkamu.id` untuk VPS. Ganti semua nama contoh dengan domain tim. Frontend dan API
+memakai subdomain HTTPS dari domain yang sama agar cookie sesi petugas dapat digunakan.
+
+### 1. Siapkan VPS dan DNS
+
+Gunakan VPS Linux x86-64 dengan [Docker Engine dan plugin Compose](https://docs.docker.com/engine/install/ubuntu/).
+Buat record DNS `A` untuk `api.domainkamu.id` dan `ntfy.api.domainkamu.id` yang menunjuk ke IP publik VPS.
+Buka port TCP 80 dan 443 agar Caddy dapat memasang sertifikat HTTPS.
+
+### 2. Siapkan konfigurasi backend
+
+Jalankan perintah ini sekali pada VPS Ubuntu baru lewat SSH. Simpan nilai yang dicetak oleh pembuat kunci.
+
+```bash
+sudo apt update
+sudo apt install -y git python3-venv
+git clone https://github.com/ayamedayoo/gethok-tular.git
+cd gethok-tular
+cp .env.example .env
+chmod 600 .env
+python3 -m venv .venv
+.venv/bin/python -m pip install pynacl cryptography
+.venv/bin/python scripts/gen_keys.py secrets/
+sudo chown 10001:10001 secrets/ed25519.key
+nano .env
+```
+
+UID `10001` adalah pengguna backend di kontainer Docker. Hak akses kunci tetap `600`.
+Di `.env`, ubah nilai berikut dan isi `JWT_SECRET`, `FERNET_KEY`, `POSTGRES_PASSWORD`,
+dan `SEED_DEMO_PASSWORD` dengan nilai yang dicetak skrip.
+
+```dotenv
+APP_ENV=staging
+DOMAIN=api.domainkamu.id
+ACME_EMAIL=email-anda@example.com
+APP_BASE_URL=https://app.domainkamu.id
+FRONTEND_ORIGIN=https://app.domainkamu.id
+NTFY_PUBLIC_URL=https://ntfy.api.domainkamu.id
+SENDER_DOMAIN=api.domainkamu.id
+MAGMA_MODE=fixture
+SCHEDULER_ENABLED=true
+MQTT_ENABLED=false
+```
+
+Salin origin frontend persis, tanpa garis miring di akhir. `APP_BASE_URL` dipakai untuk tautan
+publik dan `FRONTEND_ORIGIN` untuk mengizinkan permintaan dari frontend.
+
+### 3. Jalankan backend
+
+```bash
+sudo docker compose -f infra/docker-compose.yml --env-file .env up -d --build --wait backend caddy
+curl -fsS https://api.domainkamu.id/api/public/health
+```
+
+Perintah ini juga menyalakan PostgreSQL/PostGIS, Valkey, dan ntfy. Periksa respons JSON `magma_mode: fixture`
+dan tunggu sampai `status: ok` setelah polling pertama. Jika API gagal, lihat log dengan
+`sudo docker compose -f infra/docker-compose.yml --env-file .env logs --tail=80 backend caddy`.
+Untuk perangkat Kentongan Mesh dan rute jalan, lihat panduan [MQTT](#akun-perangkat-mqtt-per-kecamatan)
+dan [Valhalla](#valhalla-rute-evakuasi-profil-routing).
+
+### 4. Deploy frontend di Vercel
+
+Buka Vercel, pilih **Add New → Project**, lalu impor repo `ayamedayoo/gethok-tular`. Isi pengaturan berikut.
+
+| Pengaturan | Nilai |
+|---|---|
+| Production Branch | `main` |
+| Root Directory | `frontend` |
+| Framework Preset | Vite |
+| Node.js Version | `24.x` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Environment Variable → Production | `VITE_API_MODE=live` |
+| Environment Variable → Production | `VITE_API_BASE_URL=https://api.domainkamu.id` |
+
+Klik **Deploy**, lalu tambahkan `app.domainkamu.id` lewat **Settings → Domains** dan ikuti DNS yang
+ditampilkan Vercel. Jika variabel diubah setelah build, jalankan **Redeploy**.
+[Panduan root proyek](https://vercel.com/docs/monorepos) · [Panduan domain Vercel](https://vercel.com/docs/domains/working-with-domains/add-a-domain)
+
+Uji dari domain frontend tim. Buka `/cek` secara langsung, masuk di `/masuk` dengan akun
+`admin` dan kata sandi dari `SEED_DEMO_PASSWORD`, lalu muat ulang `/ops` untuk memeriksa sesi.
+Untuk demo frontend mandiri pada alamat `*.vercel.app`, gunakan `VITE_API_MODE=mock` dan kosongkan `VITE_API_BASE_URL`.
+
+### 5. Hubungkan backend ke MAGMA
+
+Setelah uji dengan data contoh berhasil, atur `MAGMA_MODE=live`, `MAGMA_APP_ID`,
+dan `MAGMA_SECRET_KEY` di `.env` VPS. Simpan kredensial hanya di VPS.
+Jalankan ulang perintah Compose pada langkah 3, lalu periksa `magma_mode: live` dan
+`status: ok` di endpoint health. Lanjutkan dengan [pengecekan setelah deploy](#pengecekan-setelah-deploy).
+
+## Deploy staging satu origin lewat Caddy
 
 Prasyarat: VPS Linux dengan Docker Engine, DNS `A` untuk `<domain>` dan `ntfy.<domain>` mengarah ke VPS,
 port 80/443/8883 terbuka.
@@ -23,7 +116,10 @@ daftar hitam ditolak MAGMA dengan halaman "Request Rejected". Tempel `MAGMA_SECR
 
 ```bash
 git clone https://github.com/ayamedayoo/gethok-tular && cd gethok-tular
-python3 -m pip install pynacl cryptography && python3 scripts/gen_keys.py secrets/   # salin nilai yang dicetak
+python3 -m venv .venv
+.venv/bin/python -m pip install pynacl cryptography
+.venv/bin/python scripts/gen_keys.py secrets/   # salin nilai yang dicetak
+sudo chown 10001:10001 secrets/ed25519.key
 cp .env.example .env && nano .env
 #   APP_ENV=staging, MAGMA_MODE=live, MAGMA_APP_ID/MAGMA_SECRET_KEY (hanya di sini),
 #   DOMAIN, ACME_EMAIL, APP_BASE_URL=https://<domain>, FRONTEND_ORIGIN=https://<domain>,
