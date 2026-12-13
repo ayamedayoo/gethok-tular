@@ -127,6 +127,18 @@ export function MapView({
       'bottom-right',
     )
     instance.getCanvas().setAttribute('aria-label', label)
+    // MapLibre melewatkan laporan ukuran pertama. Kalau kotak peta baru berukuran setelah peta dibuat,
+    // kanvas tertahan di 400×300; samakan lagi setiap kali ukurannya berbeda.
+    const box = container.current
+    const fit = new ResizeObserver(() => {
+      const canvas = instance.getCanvas()
+      if (
+        canvas.clientWidth !== box.clientWidth ||
+        canvas.clientHeight !== box.clientHeight
+      )
+        instance.resize()
+    })
+    fit.observe(box)
     let alive = true
     const timeout = window.setTimeout(() => {
       if (alive) {
@@ -229,6 +241,7 @@ export function MapView({
         zoom: instance.getZoom(),
       }
       window.clearTimeout(timeout)
+      fit.disconnect()
       callback.current(null)
       instance.remove()
     }
