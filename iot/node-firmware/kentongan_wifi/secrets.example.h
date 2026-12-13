@@ -4,7 +4,7 @@
 #define WIFI_PASS   "..."
 #define MQTT_HOST   "mqtt.contoh.id"
 #define MQTT_PORT   8883
-#define MQTT_USER   "node"
+#define MQTT_USER   "node-3404170-wifi-kalitengah"  // node-<REGION_ID>-<NODE_ID>
 #define MQTT_PASS   "..."
 #define NODE_ID     "wifi-kalitengah"
 #define REGION_ID   "3404170"            // id kecamatan (Cangkringan)

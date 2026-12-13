@@ -1,9 +1,5 @@
-# backend: kirim perintah ke bawah, terima laporan dari atas
+# ACL dasar. Skrip provisioning menambahkan akun perangkat ke salinan di folder secrets.
 user backend
-topic write gt/v1/+/down/#
+topic write gt/v1/+/down/alert
+topic write gt/v1/+/down/sound
 topic read gt/v1/+/up/#
-
-# gateway kecamatan: kebalikannya
-user gateway
-topic read gt/v1/+/down/#
-topic write gt/v1/+/up/#

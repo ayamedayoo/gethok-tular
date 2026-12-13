@@ -37,6 +37,7 @@ services:
       DAMAGE_DIR: /app/data/damage
       TTS_DIR: /app/data/tts
       NTFY_BASE_URL: http://ntfy:80
+      MQTT_CA_PATH: ${MQTT_CA_PATH:-/app/secrets/mqtt-ca.crt}
       SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
     volumes:
       - ../secrets:/app/secrets:ro
@@ -68,7 +69,6 @@ services:
       - "8883:8883"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - ./mosquitto/acl:/mosquitto/config/acl:ro
       - ../secrets/mosquitto:/mosquitto/secrets:ro
 
   caddy:

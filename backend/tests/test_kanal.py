@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import secrets
 
 import pytest
 from sqlalchemy import select
@@ -23,7 +24,7 @@ def gateway(monkeypatch):
     st = get_settings()
     for k, v in {"sms_gateway_url": "http://hp-desa.test:8080", "sms_gateway_user": "u", "sms_gateway_password": "p",
                  "wa_phone_number_id": "123", "wa_access_token": "t", "wa_app_secret": "rahasia-wa",
-                 "wa_verify_token": "verif", "kanal_webhook_token": "tok-sms-123456",
+                 "wa_verify_token": "verif", "kanal_webhook_token": secrets.token_urlsafe(18),
                  "kanal_sim_numbers": "081200000001"}.items():
         monkeypatch.setattr(st, k, v)
     sent = {"sms": [], "wa": [], "wa_text": []}
@@ -114,7 +115,7 @@ def test_simulated_alert_only_to_test_numbers(db, gateway):
 def test_sms_webhook(api, db, gateway):
     body = {"event": "sms:received", "payload": {"sender": "+6281234567890", "message": "DAFTAR CANGKRINGAN"}}
     assert api.post("/api/kanal/sms/salah", json=body).status_code == 404
-    r = api.post("/api/kanal/sms/tok-sms-123456", json=body)
+    r = api.post(f"/api/kanal/sms/{get_settings().kanal_webhook_token}", json=body)
     assert r.status_code == 200 and r.json()["aksi"] == "daftar"
     assert gateway["sms"][-1][0] == ["+6281234567890"]
 

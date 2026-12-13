@@ -36,7 +36,7 @@ def segment_at(lat: float, lng: float, half_m: float = 40.0) -> LineString:
 
 
 def create(db: Session, geometry: dict | None, lat: float | None, lng: float | None, note: str | None,
-           source: str = "operator") -> RoadBlock:
+           source: str = "operator", *, simulation_run: str = "") -> RoadBlock:
     if geometry:
         g = shape(geometry)
         if g.geom_type != "LineString" or not g.is_valid or len(g.coords) > 500:
@@ -53,15 +53,17 @@ def create(db: Session, geometry: dict | None, lat: float | None, lng: float | N
     if not (95 <= minx and maxx <= 141 and -11 <= miny and maxy <= 6) or (maxx - minx) > 0.2 or (maxy - miny) > 0.2:
         raise ValueError("geometri di luar Indonesia atau terlalu panjang")
     b = RoadBlock(geom=from_shape(g, srid=4326), source=source,
-                  status="disetujui" if source == "operator" else "perlu_verifikasi", note=(note or "")[:300])
+                  status="disetujui" if source == "operator" else "perlu_verifikasi", note=(note or "")[:300],
+                  simulation_run=simulation_run)
     db.add(b)
     db.flush()
     return b
 
 
-def set_status(db: Session, block_id: uuid.UUID, status: str, user_id: uuid.UUID) -> RoadBlock | None:
+def set_status(db: Session, block_id: uuid.UUID, status: str, user_id: uuid.UUID,
+               *, simulation_run: str = "") -> RoadBlock | None:
     b = db.get(RoadBlock, block_id)
-    if not b:
+    if not b or b.simulation_run != simulation_run:
         return None
     b.status = status
     if status == "disetujui":
@@ -70,15 +72,16 @@ def set_status(db: Session, block_id: uuid.UUID, status: str, user_id: uuid.UUID
     return b
 
 
-def list_blocks(db: Session, status: str | None = None) -> list[RoadBlock]:
-    q = select(RoadBlock)
+def list_blocks(db: Session, status: str | None = None, *, simulation_run: str = "") -> list[RoadBlock]:
+    q = select(RoadBlock).where(RoadBlock.simulation_run == simulation_run)
     if status:
         q = q.where(RoadBlock.status == status)
     return list(db.scalars(q.order_by(RoadBlock.created_at.desc()).limit(500)).all())
 
 
-def approved_union(db: Session) -> BaseGeometry | None:
-    lines = [to_shape(b.geom) for b in list_blocks(db, "disetujui") if b.geom is not None]
+def approved_union(db: Session, *, simulation_run: str = "") -> BaseGeometry | None:
+    blocks = list_blocks(db, "disetujui", simulation_run=simulation_run)
+    lines = [to_shape(b.geom) for b in blocks if b.geom is not None]
     if not lines:
         return None
     return unary_union([geo.buffer_m(ln, BUFFER_M) for ln in lines])

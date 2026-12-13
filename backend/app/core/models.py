@@ -218,6 +218,7 @@ class RoadBlock(Base):
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
     approved_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    simulation_run: Mapped[str] = mapped_column(String(64), default="", server_default="")
 
 
 class Shelter(Base):
@@ -341,8 +342,10 @@ class MeshNode(Base):
 
 class MeshReport(Base):
     __tablename__ = "mesh_reports"
+    __table_args__ = (UniqueConstraint("node_id", "message_id", name="uq_mesh_reports_node_message"),)
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
     node_id: Mapped[str] = mapped_column(Text, ForeignKey("mesh_nodes.id"))
+    message_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     code: Mapped[int] = mapped_column(Integer)
     people: Mapped[int | None] = mapped_column(Integer, nullable=True)
     geom = mapped_column(Geometry("POINT", srid=4326), nullable=True)
@@ -352,6 +355,7 @@ class MeshReport(Base):
     # 0002
     handled_at: Mapped[datetime | None] = mapped_column(TS, nullable=True)
     road_block_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    simulation_run: Mapped[str] = mapped_column(String(64), default="", server_default="")
 
 
 # ---------- Simulasi ----------
