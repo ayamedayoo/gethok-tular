@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
@@ -71,11 +71,10 @@ class MagmaService:
     def var_latest_all(self) -> Fetched:
         return _f(self.c.get("/api/v2/volcano/var", ttl_s=TTL["var_latest"]))
 
-    def var_latest_for(self, code: str) -> dict | None:
-        for item in self.var_latest_all().data:
-            if item["gunung_api"]["code"] == code:
-                return item
-        return None
+    def var_latest_for(self, code: str) -> Fetched:
+        reports = self.var_latest_all()
+        item = next((report for report in reports.data if report["gunung_api"]["code"] == code), None)
+        return replace(reports, data=item)
 
     def ven_latest(self) -> Fetched:
         return _f(self.c.get("/api/v2/volcano/ven/latest", ttl_s=TTL["ven_latest"]))

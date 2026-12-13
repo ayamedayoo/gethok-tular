@@ -23,7 +23,7 @@ from app.alerts.service import public_alert
 from app.alerts.signer import public_key_b64
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.envelope import STALE_AFTER_S, attribution, envelope
+from app.core.envelope import STALE_AFTER_S, attribution, envelope, iso
 from app.core.kv import get_kv
 from app.core.models import Alert, AlertTarget, Checkin, HazardZone, Region, Shelter, TransparencyLog
 from app.core.ratelimit import limiter
@@ -87,8 +87,8 @@ def volcano_detail(code: str, db: Session = Depends(get_db)):
     try:
         vs = s.volcanoes()
         var = s.var_latest_for(code)
-        ven = s.ven_latest().data.get("data")
-        vona = s.vona_latest().data.get("data")
+        ven = s.ven_latest()
+        vona = s.vona_latest()
     except MagmaUnavailable as exc:
         _unavailable(exc)
     v = next((x for x in vs.data if x["code"] == code), None)
@@ -96,15 +96,24 @@ def volcano_detail(code: str, db: Session = Depends(get_db)):
         raise HTTPException(404, "gunung tidak ditemukan")
     recent = db.scalars(select(Alert).where(Alert.volcano_code == code, Alert.simulated.is_(False))
                         .order_by(Alert.detected_at.desc()).limit(10)).all()
+    ven_report = ven.data.get("data")
+    vona_report = vona.data.get("data")
     data = {
         **v,
-        "var_latest": var,                                       # verbatim dari MAGMA
-        "ven_latest": ven if ven and ven.get("code_ga") == code else None,
-        "vona_latest": vona if vona and vona.get("code_id") == code else None,
+        "var_latest": var.data,                                   # verbatim dari MAGMA
+        "ven_latest": ven_report if ven_report and ven_report.get("code_ga") == code else None,
+        "vona_latest": vona_report if vona_report and vona_report.get("code_id") == code else None,
         "recent_alerts": [public_alert(a) for a in recent],
         **_zone_fields(db, code),
     }
-    return envelope(data, vs.attribution())
+    attr = vs.attribution()
+    reports = (("var_latest", var), ("ven_latest", ven), ("vona_latest", vona))
+    stale_reports = [result.fetched_at for key, result in reports if data[key] and result.stale]
+    if stale_reports:
+        if attr["stale"]:
+            stale_reports.append(vs.fetched_at)
+        attr.update(stale=True, fetched_at=iso(min(stale_reports)))
+    return envelope(data, attr)
 
 
 def _zone_fields(db: Session, code: str, simulated: bool = False) -> dict:

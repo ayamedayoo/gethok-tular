@@ -199,7 +199,8 @@ def latest_recommendation(db: Session, code: str, simulated: bool) -> dict | Non
             return {"text": (a.meta or {}).get("recommendation") or a.text_verbatim,
                     "issued_at": a.source_issued_at or a.detected_at, "alert_id": str(a.id), "simulated": True}
     try:
-        var = MagmaService(get_client()).var_latest_for(code)
+        report = MagmaService(get_client()).var_latest_for(code)
+        var = report.data if not report.stale else None
     except MagmaUnavailable:
         var = None
     if not var:

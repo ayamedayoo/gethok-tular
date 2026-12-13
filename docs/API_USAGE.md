@@ -26,7 +26,7 @@ Ringkasan untuk juri. Detail teknis: PRD Bagian 9 dan Lampiran A. Kode: `backend
 | Endpoint MAGMA | Interval / cache | Dipakai untuk |
 |---|---|---|
 | `volcano/list` | 24 jam | Koordinat, zona waktu, nama gunung |
-| `volcano/list/status-date` | 5 menit | Level + tanggal berlaku, verbatim (`Level III (Siaga)`) |
+| `volcano/list/status-date` | 5 menit | Level verbatim (`Level III (Siaga)`) dan tanggal laporan terakhir |
 | `volcano/var` | 10 menit | Deteksi laporan baru → kabar ke kecamatan; rekomendasi verbatim |
 | `volcano/ven/latest`, `volcano/vona/latest` | 2 menit | Kejadian letusan, VONA (arah abu, masker di kebutuhan logistik) |
 | `earthquake-tsunami/latest` | 2 menit | Kabar gempa ke kab/kota yang disebut, zona tsunami bila berpotensi |
