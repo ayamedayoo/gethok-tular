@@ -1,6 +1,8 @@
 import { MERAPI, recommendationFor } from '../data/volcanoes'
 import { RECOMMENDATION } from '../data/evacuation'
 import roads from '../data/roads.json'
+import { approvedBlocks, crossesBlock } from './roads'
+import { turnInstructions } from '../geo'
 import { fail, ok } from '../http'
 import type { MockRoute } from '../router'
 import { getState } from '../store'
@@ -190,25 +192,23 @@ export const communityRoutes: MockRoute[] = [
         return fail(422, 'mode', 'Moda tidak dikenal.')
       const candidates =
         roads[`${id}_${mode === 'foot' ? 'foot' : 'car'}` as keyof typeof roads]
-      if (query.get('blocked') === 'true')
+      // Jalan putus yang disetujui operator dihindari, seperti exclude_polygons di backend.
+      const blocks = approvedBlocks()
+      const r = candidates.find((c) => !crossesBlock(c.geometry.coordinates, blocks))
+      if (!r)
         return fail(
           409,
           'blocked',
           'Belum ada rute alternatif terverifikasi untuk penutupan jalan ini. Ikuti arahan petugas.',
         )
-      const r = candidates[query.get('blocked') === 'true' ? 1 : 0]
+      const name = id === 'wukirsari' ? 'Barak Pengungsian Wukirsari' : 'Balai Desa Argomulyo'
       return ok(
         {
           ...r,
+          instructions: turnInstructions(r.geometry.coordinates, name),
           mode,
           origin_in_zone: true,
-          destination: {
-            shelter_id: id,
-            name:
-              id === 'wukirsari'
-                ? 'Barak Pengungsian Wukirsari'
-                : 'Balai Desa Argomulyo',
-          },
+          destination: { shelter_id: id, name },
           note: 'Usulan rute. Ikuti arahan petugas di lapangan.',
         },
         { simulated: getState().simulation.enabled },

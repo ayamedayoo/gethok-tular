@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import {
   Accessibility,
   Battery,
@@ -10,12 +10,13 @@ import {
   Download,
   Droplets,
   Radio,
+  RouteOff,
   Truck,
   Users,
   Wifi,
   WifiOff,
 } from 'lucide-react'
-import { useData, usePost } from '../../api/operations'
+import { useData, usePost, usePostTo } from '../../api/operations'
 import {
   DataState,
   Metric,
@@ -24,7 +25,8 @@ import {
   Screen,
 } from '../../components/Workspace'
 import { useAuth } from '../../auth/context'
-import type { AlertSummary, Region } from '../../api/types'
+import type { AlertSummary, MeshReport, Region } from '../../api/types'
+import { formatRelatif } from '../../lib/time'
 import { API_MODE } from '../../api/config'
 
 type Node = {
@@ -161,6 +163,7 @@ export function KentonganPage() {
             </Notice>}
           </DataState>
         </Panel>
+        <div className="grid gap-[22px]">
         <Panel title="Naskah pengumuman">
           <span className="pill mb-4">{API_MODE === 'mock' ? 'Skenario latihan' : 'Teks dari server'}</span>
           <div className="announcement-script">
@@ -186,8 +189,81 @@ export function KentonganPage() {
             {message}
           </p>
         </Panel>
+        <NodeReports />
+        </div>
       </div>
     </Screen>
+  )
+}
+
+const REPORT_ICON = { 1: CheckCheck, 2: Truck, 3: RouteOff } as const
+const REPORT_LINK = {
+  2: { to: '/ops/jemput', label: 'Jemput' },
+  3: { to: '/ops/jalan', label: 'Verifikasi' },
+} as const
+
+/** Laporan balik dari node (PRD F14): evakuasi selesai, butuh jemput, jalan putus. */
+function NodeReports() {
+  const q = useData<MeshReport[]>('/api/ops/mesh/reports')
+  const handle = usePostTo<MeshReport>()
+  const rows = q.data?.data ?? []
+  const open = rows.filter((r) => !r.handled_at).length
+  return (
+    <Panel title="Laporan dari node">
+      <DataState pending={q.isPending} error={q.error}>
+        {rows.length ? (
+          <>
+            <p className="road-meta mb-4">{open ? `${open} belum ditangani` : 'Semua laporan sudah ditangani'}</p>
+            <div className="node-list">
+              {rows.map((r) => {
+                const Icon = REPORT_ICON[r.code] ?? Radio
+                const link = r.code === 2 || r.code === 3 ? REPORT_LINK[r.code] : null
+                return (
+                  <article className={`node-card road-card ${r.handled_at ? 'report-done' : ''}`} key={r.id}>
+                    <span className={`node-symbol ${r.code === 3 ? 'road-closed' : ''}`}>
+                      <Icon aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <strong>
+                        {r.label}
+                        {r.people ? ` · ${r.people} orang` : ''}
+                      </strong>
+                      <p className="road-meta">
+                        Node {r.node_name} · {formatRelatif(r.received_at)}
+                        {r.handled_at ? ' · ditangani' : ''}
+                      </p>
+                      <p className="report-raw">{r.raw}</p>
+                    </div>
+                    {!r.handled_at && (
+                      <div className="flex flex-col gap-2">
+                        {link && (
+                          <Link className="btn btn-sm" to={link.to}>
+                            {link.label}
+                          </Link>
+                        )}
+                        <button
+                          className="btn-secondary btn-sm"
+                          disabled={handle.isPending}
+                          onClick={() =>
+                            handle.mutate({ path: `/api/ops/mesh/reports/${r.id}/handle`, body: {} })
+                          }
+                        >
+                          <Check aria-hidden="true" />
+                          Selesai
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          </>
+        ) : (
+          <p className="road-meta">Belum ada laporan. Node mengirim kode 1 (evakuasi selesai), 2 (butuh jemput), atau 3 (jalan putus).</p>
+        )}
+        {handle.error && <Notice>{handle.error.message}</Notice>}
+      </DataState>
+    </Panel>
   )
 }
 

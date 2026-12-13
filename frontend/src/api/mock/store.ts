@@ -15,7 +15,7 @@ export type MockState = {
 }
 
 const KEY = 'gethok-tular:mock'
-const VERSION = 2
+const VERSION = 3
 
 function initial(): MockState {
   return {

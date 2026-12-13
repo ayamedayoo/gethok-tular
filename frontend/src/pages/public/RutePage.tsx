@@ -39,9 +39,8 @@ export default function RutePage() {
   const hasOrigin = Number.isFinite(lat) && Number.isFinite(lng) && lat >= -11 && lat <= 6 && lng >= 95 && lng <= 141
   const [to, setTo] = useState('auto')
   const [mode, setMode] = useState<TravelMode>('foot')
-  const [blocked, setBlocked] = useState(false)
   const q = useData<RouteResult>(
-    `/api/public/route?from=${lat.toFixed(3)},${lng.toFixed(3)}&to=${to}&mode=${mode}&blocked=${blocked}`,
+    `/api/public/route?from=${lat.toFixed(3)},${lng.toFixed(3)}&to=${to}&mode=${mode}`,
     hasOrigin,
     15000,
   )
@@ -184,17 +183,6 @@ export default function RutePage() {
               </>
             )}
           </DataState>
-          {API_MODE === 'mock' && <details className="source-details mt-5">
-            <summary>Kondisi jalan contoh</summary>
-            <label className="mt-3">
-              <input
-                type="checkbox"
-                checked={blocked}
-                onChange={(e) => setBlocked(e.target.checked)}
-              />
-              Uji kondisi jalan putus pada data contoh
-            </label>
-          </details>}
         </Panel>
       </div>
     </Screen>
