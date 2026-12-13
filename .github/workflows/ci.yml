@@ -77,7 +77,6 @@ jobs:
       UI_API_PROXY: http://127.0.0.1:8001
       UI_BASE_URL: http://127.0.0.1:5174
       UI_API_URL: http://127.0.0.1:8001
-      UI_ARTIFACT_DIR: ${{ runner.temp }}/ui-artifacts
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -102,6 +101,8 @@ jobs:
           curl --fail --silent --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:8001/api/public/health
           curl --fail --silent --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:5174/ > /dev/null
       - run: python frontend/e2e/smoke.py
+        env:
+          UI_ARTIFACT_DIR: ${{ runner.temp }}/ui-artifacts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
