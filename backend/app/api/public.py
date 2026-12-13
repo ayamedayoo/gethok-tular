@@ -125,6 +125,9 @@ def _zone_fields(db: Session, code: str, simulated: bool = False) -> dict:
 # ---------------- proksi layer peta resmi (F06) ----------------
 _WMS_PATH = "/api/public/geohazard/map-layer/wms"
 _WMS_BOLEH = {"GetMap", "GetLegendGraphic"}
+# Zona rekomendasi (radius) ikut berubah saat level naik/turun: segar 1 jam. Layer lain (KRB, prakiraan) 24 jam.
+_WMS_SEGAR_S = {"pmbgi:ga_rek": 3600}
+_WMS_SEGAR_LAIN_S = 86400
 
 
 @router.get("/peta/wms")
@@ -144,13 +147,16 @@ def peta_wms(request: Request):
     if fmt != "image/png":
         raise HTTPException(400, "Format hanya image/png")
     try:
-        isi, tipe, basi = get_client().get_image(_WMS_PATH, params)
+        layer = params.get("layers") or params.get("LAYERS") or params.get("layer") or ""
+        segar = min((_WMS_SEGAR_S.get(n, _WMS_SEGAR_LAIN_S) for n in layer.split(",")), default=_WMS_SEGAR_LAIN_S)
+        isi, tipe, basi = get_client().get_image(_WMS_PATH, params, ttl_s=segar)
     except EndpointNotAllowed as exc:
         raise HTTPException(400, str(exc)) from exc
     except MagmaUnavailable as exc:
         _unavailable(exc)
     return Response(isi, media_type=tipe, headers={
-        "Cache-Control": "public, max-age=3600",
+        # Tile basi tidak boleh disimpan browser, supaya permintaan berikutnya mencoba data segar.
+        "Cache-Control": "no-store" if basi else f"public, max-age={min(segar, 3600)}",
         "X-Sumber": "MAGMA Indonesia, PVMBG",
         "X-Data-Basi": "1" if basi else "0",
     })

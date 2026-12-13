@@ -24,6 +24,7 @@ import {
   type WmsLayerId,
   type YearMonth,
 } from '../../../lib/wms'
+import { saatTileBasi } from '../../../components/map/wmsBasi'
 import { LayerPanel } from './LayerPanel'
 
 type Props = {
@@ -80,6 +81,8 @@ export function VolcanoMap({
   const [thisMonth] = useState(currentMonthWib)
   const [month, setMonth] = useState<YearMonth>(thisMonth)
   const [wmsFailed, setWmsFailed] = useState(false)
+  const [wmsBasi, setWmsBasi] = useState(false)
+  useEffect(() => saatTileBasi(() => setWmsBasi(true)), [])
   const layerButton = useRef<HTMLButtonElement>(null)
 
   const geometry =
@@ -182,6 +185,7 @@ export function VolcanoMap({
           onMonthFallback={setMonth}
           zoom={map ? zoom || map.getZoom() : 0}
           failed={wmsFailed}
+          stale={wmsBasi}
           onClose={closePanel}
           sheet={compact}
         />

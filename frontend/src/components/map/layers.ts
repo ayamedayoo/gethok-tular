@@ -5,6 +5,7 @@ import type {
   RasterSourceSpecification,
 } from 'maplibre-gl'
 import { useEffect } from 'react'
+import { API_MODE } from '../../api/config'
 import {
   qualifiedLayer,
   WMS_ATTRIBUTION,
@@ -15,6 +16,7 @@ import {
   type WmsLayerId,
   type YearMonth,
 } from '../../lib/wms'
+import { lewatProtokolWms, pasangProtokolWms } from './wmsBasi'
 
 const ZONE_SOURCE = 'zona-resmi'
 const ZONE_FILL = 'zona-resmi-isi'
@@ -88,10 +90,14 @@ export function useWmsLayers(
 ) {
   useEffect(() => {
     if (!map || !navigator.onLine) return
+    // Mode live: tile lewat proksi backend, diperiksa apakah berasal dari cache lama.
+    const live = API_MODE === 'live'
+    if (live) pasangProtokolWms()
     for (const def of WMS_LAYERS) {
       const id = wmsId(def.id)
       const on = active.includes(def.id)
-      const url = wmsTileUrl(qualifiedLayer(def.id, month))
+      const mentah = wmsTileUrl(qualifiedLayer(def.id, month))
+      const url = live ? lewatProtokolWms(mentah) : mentah
       const src = map.getSource(id) as
         (RasterSourceSpecification & { tiles?: string[] }) | undefined
       const stale = src && src.tiles?.[0] !== url
