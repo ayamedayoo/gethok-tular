@@ -25,6 +25,12 @@ const ZonaPage = lazy(() => import('./pages/ops/ZonaPage'))
 const PoskoPage = lazy(() => import('./pages/ops/PoskoPage'))
 const SimulasiPage = lazy(() => import('./pages/ops/SimulasiPage'))
 
+const warga = () => import('./pages/public/WargaPages')
+const DengarPage = lazy(() => warga().then((m) => ({ default: m.DengarPage })))
+const PapanPage = lazy(() => warga().then((m) => ({ default: m.PapanPage })))
+const WisataPage = lazy(() => warga().then((m) => ({ default: m.WisataPage })))
+const AksesPage = lazy(() => warga().then((m) => ({ default: m.AksesPage })))
+
 const VerifyPage = lazy(() =>
   import('./pages/public/ExtraPages').then((m) => ({ default: m.VerifyPage })),
 )
@@ -80,6 +86,30 @@ const router = createBrowserRouter([
         element: (
           <Page>
             <GunungPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'dengar',
+        element: (
+          <Page>
+            <DengarPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'wisata/:code',
+        element: (
+          <Page>
+            <WisataPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'akses',
+        element: (
+          <Page>
+            <AksesPage />
           </Page>
         ),
       },
@@ -150,6 +180,14 @@ const router = createBrowserRouter([
     ],
   },
   { path: 'masuk', element: <MasukPage /> },
+  {
+    path: 'papan/:regionId',
+    element: (
+      <Page>
+        <PapanPage />
+      </Page>
+    ),
+  },
   {
     path: 'ops',
     element: (

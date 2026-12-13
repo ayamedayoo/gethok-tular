@@ -5,12 +5,14 @@ import type { MockResponse } from './http'
 import { compile, dispatch } from './router'
 import { authRoutes } from './routes/auth'
 import { publicRoutes } from './routes/public'
+import { wargaRoutes } from './routes/warga'
 import { userFromToken } from './users'
 
 export { resetMock } from './store'
 
 const table = compile([
   ...publicRoutes,
+  ...wargaRoutes,
   ...authRoutes,
   ...operationsRoutes,
   ...communityRoutes,
