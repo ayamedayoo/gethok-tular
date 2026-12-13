@@ -9,6 +9,8 @@ import {
   FlaskConical,
   LayoutDashboard,
   LogOut,
+  MessageSquareText,
+  Microscope,
   Shapes,
   Tent,
   type LucideIcon,
@@ -75,6 +77,18 @@ const NAV: NavItem[] = [
   },
   { to: '/ops/logistik', label: 'Logistik', icon: Boxes, roles: ['bpbd'] },
   {
+    to: '/ops/sains',
+    label: 'Sains & estimasi',
+    icon: Microscope,
+    roles: ['bpbd', 'desa', 'pengamat'],
+  },
+  {
+    to: '/ops/kanal',
+    label: 'Kanal SMS/WA',
+    icon: MessageSquareText,
+    roles: ['bpbd', 'desa'],
+  },
+  {
     to: '/ops/kerusakan',
     label: 'Kerusakan',
     icon: HousePlus,
@@ -106,7 +120,10 @@ export default function OpsLayout() {
     navigate('/masuk', { replace: true })
   }
 
-  const target = NAV.find((n) => n.to === location.pathname)
+  // Sub-halaman (mis. /ops/sains/abu) mengikuti hak akses entri navigasi induknya.
+  const target =
+    NAV.find((n) => n.to === location.pathname) ??
+    NAV.find((n) => n.to !== '/ops' && location.pathname.startsWith(n.to + '/'))
   const allowed = target && can(...target.roles)
 
   return (

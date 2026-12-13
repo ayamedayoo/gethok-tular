@@ -25,7 +25,7 @@ export function getAccessToken() {
   return accessToken
 }
 
-type Method = 'GET' | 'POST'
+type Method = 'GET' | 'POST' | 'DELETE'
 
 /**
  * Respons bertanda simulasi menyalakan watermark. Latihan rute di halaman edukasi selalu bertanda
@@ -159,6 +159,7 @@ export const api = {
   audio: (path: string) => blobUrl(path, 'Pengumuman suara belum tersedia. Bacakan naskah teks.'),
   post: <T>(path: string, body?: unknown) =>
     request<T>('POST', path, body ?? {}),
+  delete: <T>(path: string) => request<T>('DELETE', path),
   refresh: () =>
     API_MODE === 'mock' ? Promise.resolve(false) : refreshToken(),
 }

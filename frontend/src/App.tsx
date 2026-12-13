@@ -30,6 +30,12 @@ const KerusakanPage = lazy(() => import('./pages/ops/KerusakanPage'))
 const PoskoPage = lazy(() => import('./pages/ops/PoskoPage'))
 const SimulasiPage = lazy(() => import('./pages/ops/SimulasiPage'))
 
+const warga = () => import('./pages/public/WargaPages')
+const DengarPage = lazy(() => warga().then((m) => ({ default: m.DengarPage })))
+const PapanPage = lazy(() => warga().then((m) => ({ default: m.PapanPage })))
+const WisataPage = lazy(() => warga().then((m) => ({ default: m.WisataPage })))
+const AksesPage = lazy(() => warga().then((m) => ({ default: m.AksesPage })))
+
 const VerifyPage = lazy(() =>
   import('./pages/public/ExtraPages').then((m) => ({ default: m.VerifyPage })),
 )
@@ -45,6 +51,28 @@ const PickupPage = lazy(() =>
 const LogisticsPage = lazy(() =>
   import('./pages/ops/ExtraPages').then((m) => ({ default: m.LogisticsPage })),
 )
+const SainsIndexPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.SainsIndexPage })),
+)
+const AbuPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.AbuPage })),
+)
+const LaharPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.LaharPage })),
+)
+const GuncanganPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.GuncanganPage })),
+)
+const RantaiPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.RantaiPage })),
+)
+const HelicorderPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.HelicorderPage })),
+)
+const SarPage = lazy(() =>
+  import('./pages/ops/SainsPages').then((m) => ({ default: m.SarPage })),
+)
+const KanalPage = lazy(() => import('./pages/ops/KanalPage'))
 
 function Page({ children }: { children: ReactNode }) {
   return (
@@ -85,6 +113,30 @@ const router = createBrowserRouter([
         element: (
           <Page>
             <GunungPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'dengar',
+        element: (
+          <Page>
+            <DengarPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'wisata/:code',
+        element: (
+          <Page>
+            <WisataPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'akses',
+        element: (
+          <Page>
+            <AksesPage />
           </Page>
         ),
       },
@@ -172,6 +224,14 @@ const router = createBrowserRouter([
   },
   { path: 'masuk', element: <MasukPage /> },
   {
+    path: 'papan/:regionId',
+    element: (
+      <Page>
+        <PapanPage />
+      </Page>
+    ),
+  },
+  {
     path: 'ops',
     element: (
       <RequireAuth>
@@ -244,10 +304,74 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'sains',
+        element: (
+          <Page>
+            <SainsIndexPage />
+          </Page>
+        ),
+      },
+      {
         path: 'gladi',
         element: (
           <Page>
             <GladiPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/abu',
+        element: (
+          <Page>
+            <AbuPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/lahar',
+        element: (
+          <Page>
+            <LaharPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/guncangan',
+        element: (
+          <Page>
+            <GuncanganPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/rantai',
+        element: (
+          <Page>
+            <RantaiPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/helicorder',
+        element: (
+          <Page>
+            <HelicorderPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'sains/sar',
+        element: (
+          <Page>
+            <SarPage />
+          </Page>
+        ),
+      },
+      {
+        path: 'kanal',
+        element: (
+          <Page>
+            <KanalPage />
           </Page>
         ),
       },

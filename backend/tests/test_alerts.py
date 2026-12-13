@@ -94,7 +94,7 @@ def test_ingest_idempotent_and_baseline(hazards, ntfy):
     new = ingest(db, [normalize.from_var(item)], volcano_names={"MER": "Merapi"})
     assert new.created == 1 and new.pushed == 5
     topics = sorted(json.loads(c.request.content)["topic"] for c in ntfy.calls)
-    assert topics == sorted(f"gt-kec-{r}" for r in SLEMAN_MAGELANG)
+    assert topics == sorted([f"gt-kec-{r}" for r in SLEMAN_MAGELANG] + ["gt-kec-g-mer"])
     body = json.loads(ntfy.calls[0].request.content)
     assert "Sumber: MAGMA Indonesia, PVMBG" in body["message"]
     assert "Bukan kanal peringatan resmi PVMBG" in body["message"]

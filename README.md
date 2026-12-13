@@ -36,7 +36,13 @@ Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis
 | Saat status naik | Penerus kabar per kecamatan | Laporan MAGMA baru dicocokkan ke kecamatan terdampak, lalu dikirim sebagai push (ntfy) dengan teks verbatim |
 | | Kentongan Mesh | Pesan diteruskan ke node LoRa di desa (Meshtastic); pengeras suara aktif setelah dikonfirmasi perangkat desa |
 | | Pengumuman suara | Naskah pengumuman dibacakan mesin suara open source (eSpeak NG) menjadi WAV untuk pengeras suara masjid atau HT; teks rekomendasi tidak diubah |
+| | **SMS & WhatsApp** | Warga tanpa internet cukup SMS `DAFTAR CANGKRINGAN` atau `DAFTAR GUNUNG MERAPI` ke HP gerbang desa (SMS Gateway for Android). Kabar sampai ke HP biasa; WhatsApp Business API opsional. Perangkat desa bisa mendaftarkan lansia. Nomor disimpan terenkripsi. Lihat [docs/KANAL_SMS_WA.md](docs/KANAL_SMS_WA.md) |
+| | **Papan videotron desa** | Halaman layar penuh `/papan/<kecamatan>` untuk TV/videotron desa: kabar terakhir, level gunung dari MAGMA, pengungsian, teks berjalan; diperbarui otomatis |
+| | **Kentongan Suara Digital** | Setelah pengumuman suara, pengeras suara memutar sinyal nada ±10 detik (16-FSK). HP warga di halaman `/dengar` menangkapnya lewat mikrofon tanpa internet dan menampilkan kode cek |
+| | Wisatawan & pendaki | Topik per gunung (`/wisata/MER`) dengan QR untuk basecamp, loket, dan jip wisata; SMS `DAFTAR GUNUNG` untuk yang tanpa internet |
+| | Aksesibilitas | Pola getar berbeda untuk kabar penting/rutin, kedip layar untuk warga tuli, kabar dibacakan untuk warga netra, kontras tinggi dan huruf besar (`/akses`) |
 | | Cek Keaslian | Setiap pesan ditandatangani Ed25519 dan dicatat di log transparansi; warga bisa memeriksa pesan yang diteruskan |
+| | **Estimasi ilmiah** *(label ESTIMASI, bukan informasi resmi)* | Sebaran hujan abu per kecamatan dari VONA + angin Open-Meteo; pantauan lahar per sungai dari prakiraan hujan dan ambang literatur Merapi; guncangan MMI per kecamatan dari laporan gempa (IPE Allen dkk. 2012); pembaca gambar helicorder (CV + STA/LTA); jaringan Bayes bahaya berantai dengan level resmi sebagai bukti saja |
 | | Feed terbuka | RSS, GeoJSON, dan CAP 1.2 per kecamatan untuk BPBD dan aplikasi lain |
 | Tanggap darurat | Rute evakuasi dinamis | Rute menghindari poligon zona rekomendasi resmi dan jalan putus |
 | | Jemput prioritas | Urutan jemput kelompok rentan per kendaraan (OR-Tools VRP) |
@@ -44,6 +50,7 @@ Dokumentasi ini disusun mengikuti poin wajib Peraturan Bagian 6.3. Detail teknis
 | | **Absen Evakuasi** | Saat zona rekomendasi berubah, sistem menghitung dusun, KK, warga rentan, dan pengungsian yang kini di dalam zona, lalu memantau persen yang sudah aman per dusun |
 | Pasca-bencana | Laporan Pelaksanaan Rekomendasi | Rekomendasi dijalankan berapa persen dan berapa lama, dengan linimasa dari kabar terbit sampai warga terakhir aman |
 | | Pulih | Perkiraan kebutuhan logistik per pengungsian |
+| | Perubahan permukaan dari radar | Deteksi perubahan Sentinel-1 (log-ratio, filter Lee) per kecamatan: radar menembus abu dan awan |
 | | Laporan kerusakan | Foto rumah (EXIF dibuang) dengan saran kategori OpenCLIP opsional, wajib diverifikasi petugas |
 
 Arsitektur: [docs/PRD.md § 8](docs/PRD.md#8-arsitektur-sistem).

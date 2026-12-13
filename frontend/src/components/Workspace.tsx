@@ -23,6 +23,8 @@ import {
   Truck,
   Users,
   Info,
+  Microscope,
+  MessageSquareText,
   type LucideIcon,
 } from 'lucide-react'
 import { Link } from 'react-router'
@@ -59,6 +61,13 @@ export function Screen({
     'Jemput prioritas': Truck,
     'Kebutuhan logistik': Boxes,
     'Mode simulasi': FlaskConical,
+    'Estimasi hujan abu': Microscope,
+    'Pantauan lahar': Microscope,
+    'Estimasi guncangan gempa': Microscope,
+    'Rantai bahaya': Microscope,
+    'Pembaca helicorder': Microscope,
+    'Perubahan permukaan (radar)': Microscope,
+    'Kanal SMS/WA': MessageSquareText,
     'Belajar siaga': GraduationCap,
     'Ukuran keberhasilan': Gauge,
   }

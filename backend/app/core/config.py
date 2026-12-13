@@ -72,6 +72,34 @@ class Settings(BaseSettings):
     # Data wilayah, pengungsian, dan akun awal; kosong = data demo Merapi (backend/seed)
     seed_dir: Path | None = None
 
+    # Kanal SMS (SMS Gateway for Android, Apache-2.0) dan WhatsApp Cloud API (opsional, proprietary)
+    sms_gateway_url: str = ""          # mis. http://192.168.1.20:8080 atau https://api.sms-gate.app/3rdparty/v1
+    sms_gateway_user: str = ""
+    sms_gateway_password: str = ""
+    kanal_webhook_token: str = ""      # token rahasia di URL webhook SMS; kosong = webhook mati
+    wa_phone_number_id: str = ""
+    wa_access_token: str = ""
+    wa_app_secret: str = ""            # verifikasi tanda tangan X-Hub-Signature-256
+    wa_verify_token: str = ""
+    wa_template: str = "gethok_kabar"  # templat pesan yang sudah disetujui Meta, 3 parameter
+    wa_api_version: str = "v21.0"
+    kanal_max_per_alert: int = Field(default=2000, ge=1, le=100000)
+    kanal_sms_number_display: str = ""  # nomor gerbang SMS yang diumumkan ke warga
+    kanal_wa_number_display: str = ""
+    kanal_sim_numbers: str = ""        # nomor uji tim (koma); hanya ini yang menerima kabar simulasi
+
+    # Modul sains (estimasi turunan, bukan informasi resmi PVMBG)
+    open_meteo_url: str = "https://api.open-meteo.com/v1/forecast"
+    lahar_osm_path: Path | None = None        # ekstrak OSM waterway=river|stream; kosong = pakai GLADI_OSM_PATH
+    lahar_threshold_hourly_mm: float = 9.0    # Syarifuddin (2018); asumsi, perlu kalibrasi BPBD/BPPTKG
+    lahar_threshold_2h_mm: float = 40.0
+    lahar_threshold_accum_mm: float = 100.0
+    sar_dir: Path = Path("./data/sar")
+    paparan_osm_path: Path | None = None      # ekstrak OSM building=*; kosong = pakai GLADI_OSM_PATH
+    paparan_ukuran_rumah_tangga: float = 3.5  # asumsi perencanaan, bukan angka resmi BPS
+    dp_epsilon_rilis: float = 1.0             # privasi diferensial statistik pengungsian publik
+    dp_anggaran_harian: float = 4.0
+
     # F23 Mata Kedua
     visual_dir: Path = Path("./data/frames")
     visual_cameras: str = ""  # id kamera dipisah koma, maks 3

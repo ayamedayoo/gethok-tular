@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.alerts import formats, signer
 from app.alerts.matcher import District, Zone, match
 from app.alerts.normalize import Candidate
-from app.alerts.push import broker, ntfy_publish, topic_for
+from app.alerts.push import broker, ntfy_publish, topic_for, topic_volcano
 from app.core.config import get_settings
 from app.core.models import Alert, AlertDelivery, AlertTarget, HazardZone, Region, Shelter, TransparencyLog
 
@@ -144,4 +144,13 @@ def deliver_alert(db: Session, alert: Alert, region_ids: list[str], dist_by_id: 
         db.add(AlertDelivery(alert_id=alert.id, channel="sse", target=rid, status=f"{n} pelanggan"))
         sent += int(ok)
     broker.publish("sim:*" if alert.simulated else "*", "alert", payload)
+    if alert.volcano_code and region_ids:  # topik gunung untuk wisatawan/pendaki
+        vt = topic_volcano(alert.volcano_code, alert.simulated)
+        ok = ntfy_publish(vt, title, body, formats.detail_url(st.app_base_url, alert), alert.simulated)
+        db.add(AlertDelivery(alert_id=alert.id, channel="ntfy", target=vt, status="ok" if ok else "gagal"))
+    try:  # SMS dan WhatsApp untuk warga tanpa internet/aplikasi
+        from app.kanal import service as kanal
+        kanal.deliver(db, alert, region_ids)
+    except Exception as exc:  # noqa: BLE001 - kegagalan SMS/WA tidak boleh menghentikan kanal lain
+        log.error("kanal SMS/WA gagal: %s", exc)
     return sent

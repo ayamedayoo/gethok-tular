@@ -120,6 +120,15 @@ export default function PublicLayout() {
             <Link className="nav-option inline-flex font-bold" to="/keluarga">
               Cari keluarga
             </Link>
+            <Link className="nav-option inline-flex font-bold" to="/dengar">
+              Dengar kentongan
+            </Link>
+            <Link className="nav-option inline-flex font-bold" to="/wisata/MER">
+              Wisatawan &amp; pendaki
+            </Link>
+            <Link className="nav-option inline-flex font-bold" to="/akses">
+              Aksesibilitas
+            </Link>
             <Link className="nav-option inline-flex font-bold" to="/belajar">
               Belajar siaga
             </Link>

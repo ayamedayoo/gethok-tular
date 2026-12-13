@@ -1,0 +1,409 @@
+{
+ "data": [
+  {
+   "id": "7a7a22c4-066a-4871-bd2d-d4239f21754e",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-11",
+   "local_time": "23:34",
+   "local_datetime": "2026-07-11 23:34:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-11T16:34:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260711233854.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Sabtu, 11 Juli 2026, pukul 23:34 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 45.0 mm dan durasi sementara +/- 20.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 45.0 mm dan durasi 20.0 detik."
+   },
+   "pelapor": "Rioboniek Situmorang",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/7a7a22c4-066a-4871-bd2d-d4239f21754e/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Sabtu, 11 Juli 2026, pukul 23:34 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 45.0 mm dan durasi sementara +/- 20.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260711233854.png"
+   }
+  },
+  {
+   "id": "af481a82-c8b9-4c33-801f-e376c92c1485",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-11",
+   "local_time": "17:10",
+   "local_datetime": "2026-07-11 17:10:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-11T10:10:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260711171334.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Sabtu, 11 Juli 2026, pukul 17:10 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 49.0 mm dan durasi sementara +/- 65.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 49.0 mm dan durasi 65.0 detik."
+   },
+   "pelapor": "Rioboniek Situmorang",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/af481a82-c8b9-4c33-801f-e376c92c1485/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Sabtu, 11 Juli 2026, pukul 17:10 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 49.0 mm dan durasi sementara +/- 65.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260711171334.png"
+   }
+  },
+  {
+   "id": "3b047a7d-1b0d-4e0a-a577-2ca266f36d38",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-10",
+   "local_time": "21:40",
+   "local_datetime": "2026-07-10 21:40:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-10T14:40:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710214141.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 21:40 WIB dengan tinggi kolom abu teramati ± 150 m di atas puncak (± 307.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu hingga hitam dengan intensitas sedang hingga tebal ke arah utara dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 49.0 mm dan durasi sementara +/- 27.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 49.0 mm dan durasi 27.0 detik."
+   },
+   "pelapor": "Rioboniek Situmorang",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/3b047a7d-1b0d-4e0a-a577-2ca266f36d38/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 21:40 WIB dengan tinggi kolom abu teramati ± 150 m di atas puncak (± 307.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu hingga hitam dengan intensitas sedang hingga tebal ke arah utara dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 49.0 mm dan durasi sementara +/- 27.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710214141.png"
+   }
+  },
+  {
+   "id": "a8c5bfe7-709e-4092-a6f1-8e0dcba6573d",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-10",
+   "local_time": "17:51",
+   "local_datetime": "2026-07-10 17:51:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-10T10:51:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710175212.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 17:51 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah utara, timur laut dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 53.0 mm dan durasi sementara +/- 49.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 53.0 mm dan durasi 49.0 detik."
+   },
+   "pelapor": "Rioboniek Situmorang",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/a8c5bfe7-709e-4092-a6f1-8e0dcba6573d/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 17:51 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah utara, timur laut dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 53.0 mm dan durasi sementara +/- 49.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710175212.png"
+   }
+  },
+  {
+   "id": "c3afb0f1-9ad0-4d60-b023-1b5311553c66",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-10",
+   "local_time": "17:49",
+   "local_datetime": "2026-07-10 17:49:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-10T10:49:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710175633.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 17:49 WIB dengan tinggi kolom abu teramati ± 100 m di atas puncak (± 257.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah utara, timur laut dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 43.0 mm dan durasi sementara +/- 41.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 43.0 mm dan durasi 41.0 detik."
+   },
+   "pelapor": "Rioboniek Situmorang",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/c3afb0f1-9ad0-4d60-b023-1b5311553c66/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 17:49 WIB dengan tinggi kolom abu teramati ± 100 m di atas puncak (± 257.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah utara, timur laut dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 43.0 mm dan durasi sementara +/- 41.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710175633.png"
+   }
+  },
+  {
+   "id": "c58af53e-0ed3-432b-a76d-11e5d0e30f94",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-10",
+   "local_time": "16:57",
+   "local_datetime": "2026-07-10 16:57:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-10T09:57:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710165907.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 16:57 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah utara, timur laut dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 44.3 mm dan durasi sementara +/- 40.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 44.3 mm dan durasi 40.0 detik."
+   },
+   "pelapor": "Rioboniek Situmorang",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/c58af53e-0ed3-432b-a76d-11e5d0e30f94/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 16:57 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah utara, timur laut dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 44.3 mm dan durasi sementara +/- 40.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710165907.png"
+   }
+  },
+  {
+   "id": "7b18a312-c6f4-468a-a113-3b161f6a64e7",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-10",
+   "local_time": "16:42",
+   "local_datetime": "2026-07-10 16:42:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-10T09:42:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710164501.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 16:42 WIB dengan tinggi kolom abu teramati ± 250 m di atas puncak (± 407.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah utara, timur laut dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 55.2 mm dan durasi sementara +/- 33.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 55.2 mm dan durasi 33.0 detik."
+   },
+   "pelapor": "Rioboniek Situmorang",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/7b18a312-c6f4-468a-a113-3b161f6a64e7/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Jumat, 10 Juli 2026, pukul 16:42 WIB dengan tinggi kolom abu teramati ± 250 m di atas puncak (± 407.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah utara, timur laut dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 55.2 mm dan durasi sementara +/- 33.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260710164501.png"
+   }
+  },
+  {
+   "id": "02357d4c-aa00-484b-aeb2-f0d582c93de0",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-09",
+   "local_time": "16:46",
+   "local_datetime": "2026-07-09 16:46:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-09T09:46:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260709164937.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Kamis, 09 Juli 2026, pukul 16:46 WIB dengan tinggi kolom abu teramati ± 400 m di atas puncak (± 557.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu dengan intensitas tebal ke arah utara dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 53.0 mm dan durasi sementara +/- 34.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 53.0 mm dan durasi 34.0 detik."
+   },
+   "pelapor": "Rioboniek Situmorang",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/02357d4c-aa00-484b-aeb2-f0d582c93de0/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Kamis, 09 Juli 2026, pukul 16:46 WIB dengan tinggi kolom abu teramati ± 400 m di atas puncak (± 557.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu dengan intensitas tebal ke arah utara dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 53.0 mm dan durasi sementara +/- 34.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260709164937.png"
+   }
+  },
+  {
+   "id": "b84c7e9c-2a62-4488-83a4-3a5a7b0a8225",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-08",
+   "local_time": "11:47",
+   "local_datetime": "2026-07-08 11:47:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-08T04:47:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708114816.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 11:47 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu hingga hitam dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 50.0 mm dan durasi sementara +/- 42.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 50.0 mm dan durasi 42.0 detik."
+   },
+   "pelapor": "Deny Mardiono, A.Md.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/b84c7e9c-2a62-4488-83a4-3a5a7b0a8225/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 11:47 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu hingga hitam dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 50.0 mm dan durasi sementara +/- 42.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708114816.png"
+   }
+  },
+  {
+   "id": "d35a1872-9b41-47cf-80d4-5f00e5aba204",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-08",
+   "local_time": "09:54",
+   "local_datetime": "2026-07-08 09:54:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-08T02:54:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708095419.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 09:54 WIB dengan tinggi kolom abu teramati ± 100 m di atas puncak (± 257.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 45.0 mm dan durasi sementara +/- 13.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 45.0 mm dan durasi 13.0 detik."
+   },
+   "pelapor": "Deny Mardiono, A.Md.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/d35a1872-9b41-47cf-80d4-5f00e5aba204/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 09:54 WIB dengan tinggi kolom abu teramati ± 100 m di atas puncak (± 257.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 45.0 mm dan durasi sementara +/- 13.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708095419.png"
+   }
+  },
+  {
+   "id": "5b8b19c4-0ccc-4460-90e0-4f3c530c2495",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-08",
+   "local_time": "09:35",
+   "local_datetime": "2026-07-08 09:35:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-08T02:35:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708093636.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 09:35 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 49.0 mm dan durasi sementara +/- 27.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 49.0 mm dan durasi 27.0 detik."
+   },
+   "pelapor": "Deny Mardiono, A.Md.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/5b8b19c4-0ccc-4460-90e0-4f3c530c2495/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 09:35 WIB dengan tinggi kolom abu teramati ± 200 m di atas puncak (± 357.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 49.0 mm dan durasi sementara +/- 27.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708093636.png"
+   }
+  },
+  {
+   "id": "77140106-ad5c-405f-a13a-5a78e9ef5ddd",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-08",
+   "local_time": "08:42",
+   "local_datetime": "2026-07-08 08:42:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-08T01:42:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708084933.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 08:42 WIB dengan tinggi kolom abu teramati ± 100 m di atas puncak (± 257.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 35.0 mm dan durasi sementara +/- 40.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 35.0 mm dan durasi 40.0 detik."
+   },
+   "pelapor": "Deny Mardiono, A.Md.",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/77140106-ad5c-405f-a13a-5a78e9ef5ddd/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 08:42 WIB dengan tinggi kolom abu teramati ± 100 m di atas puncak (± 257.0 m di atas permukaan laut). Kolom abu teramati berwarna hitam dengan intensitas tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 35.0 mm dan durasi sementara +/- 40.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708084933.png"
+   }
+  },
+  {
+   "id": "c83ba10f-bf01-415c-8f0f-c5dcabca3d02",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-08",
+   "local_time": "07:11",
+   "local_datetime": "2026-07-08 07:11:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-08T00:11:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708071440.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 07:11 WIB dengan tinggi kolom abu teramati ± 250 m di atas puncak (± 407.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu hingga hitam dengan intensitas sedang hingga tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 44.4 mm dan durasi sementara +/- 31.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 44.4 mm dan durasi 31.0 detik."
+   },
+   "pelapor": "Rioboniek Situmorang",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/c83ba10f-bf01-415c-8f0f-c5dcabca3d02/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 07:11 WIB dengan tinggi kolom abu teramati ± 250 m di atas puncak (± 407.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu hingga hitam dengan intensitas sedang hingga tebal ke arah barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 44.4 mm dan durasi sementara +/- 31.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708071440.png"
+   }
+  },
+  {
+   "id": "24595dd5-278e-4c08-a33b-03191f353ef2",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-08",
+   "local_time": "05:50",
+   "local_datetime": "2026-07-08 05:50:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-07T22:50:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708055109.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 05:50 WIB dengan tinggi kolom abu teramati ± 250 m di atas puncak (± 407.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu, coklat hingga hitam dengan intensitas tebal ke arah utara dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 26.1 mm dan durasi sementara +/- 44.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 26.1 mm dan durasi 44.0 detik."
+   },
+   "pelapor": "Muhammad Dika Nurzaman",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/24595dd5-278e-4c08-a33b-03191f353ef2/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 05:50 WIB dengan tinggi kolom abu teramati ± 250 m di atas puncak (± 407.0 m di atas permukaan laut). Kolom abu teramati berwarna kelabu, coklat hingga hitam dengan intensitas tebal ke arah utara dan barat laut. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 26.1 mm dan durasi sementara +/- 44.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708055109.png"
+   }
+  },
+  {
+   "id": "5492d9f8-f45d-4f7f-8aac-08a1fd3a67e8",
+   "code_ga": "KRA",
+   "nama_gunung_api": "Anak Krakatau",
+   "latitude": -6.102,
+   "longitude": 105.423,
+   "elevation": 157.0,
+   "local_date": "2026-07-08",
+   "local_time": "00:11",
+   "local_datetime": "2026-07-08 00:11:00",
+   "time_zone": "WIB",
+   "iso_datetime": "2026-07-07T17:11:00Z",
+   "foto": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708001246.png",
+   "tingkat_aktivitas": "Level III (Siaga)",
+   "rekomendasi": "Masyarakat/pengunjung/wisatawan/pendaki tidak mendekati G. Anak Krakatau atau beraktivitas dalam radius 3 km dari kawah aktif.",
+   "deskripsi": {
+    "visual": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 00:11 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 24.0 mm dan durasi sementara +/- 40.0 detik.",
+    "instrumental": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 24.0 mm dan durasi 40.0 detik."
+   },
+   "pelapor": "Muhammad Dika Nurzaman",
+   "share": {
+    "url": "https://magma.esdm.go.id/volcano/eruption-notice/5492d9f8-f45d-4f7f-8aac-08a1fd3a67e8/detail",
+    "description": "Telah terjadi erupsi G. Anak Krakatau,Lampung pada hari Rabu, 08 Juli 2026, pukul 00:11 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 24.0 mm dan durasi sementara +/- 40.0 detik.",
+    "photo": "https://magma.vsi.esdm.go.id/img/crs/VEN_KRA20260708001246.png"
+   }
+  }
+ ],
+ "links": {
+  "first": "https://vsi.esdm.go.id/data/api/v2/volcano/ven/filter?page=1",
+  "last": "https://vsi.esdm.go.id/data/api/v2/volcano/ven/filter?page=2",
+  "prev": null,
+  "next": "https://vsi.esdm.go.id/data/api/v2/volcano/ven/filter?page=2"
+ },
+ "meta": {
+  "from": 1,
+  "path": "https://vsi.esdm.go.id/data/api/v2/volcano/ven/filter",
+  "to": 15,
+  "total": 19,
+  "current_page": 1,
+  "last_page": 2,
+  "per_page": 15
+ }
+}

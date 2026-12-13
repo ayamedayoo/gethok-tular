@@ -1,8 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/index.css'
+import { applyAkses } from './lib/akses'
 import App from './App'
 
+applyAkses()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

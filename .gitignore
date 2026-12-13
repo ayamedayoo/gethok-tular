@@ -40,3 +40,6 @@ Thumbs.db
 
 # firmware node: kredensial lokal
 iot/node-firmware/**/secrets.h
+
+# worktree agen lokal
+.claude/worktrees/
