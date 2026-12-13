@@ -47,11 +47,11 @@ export type VolcanoSummary = {
   code: string
   name: string
   /** Angka level dari API. Hanya untuk warna; teks yang tampil tetap level_text. */
-  level: VolcanoLevel
+  level: VolcanoLevel | null
   /** Verbatim dari volcano/list/status-date, mis. "Level II (Waspada)". */
   level_text: string
   /** Tanggal status berlaku (ISO). */
-  status_since: string
+  status_since: string | null
   lat: number
   lng: number
   province: string | null
@@ -59,7 +59,7 @@ export type VolcanoSummary = {
 
 export type VarReport = {
   noticenumber: string
-  issued_at: string
+  issued_at: string | null
   period: string | null
   /** Verbatim. */
   visual: string | null
@@ -262,6 +262,7 @@ export type DusunProgress = {
 
 export type EvacProgress = {
   episode: EvacEpisode
+  zones?: { previous: Polygon | MultiPolygon | null; current: Polygon | MultiPolygon }
   totals: {
     dusun: number
     households: number

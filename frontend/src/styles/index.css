@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/geist";
 
 /*
  * Token desain Gethok Tular. Penjelasan pilihan ada di frontend/DESIGN.md.
@@ -7,19 +7,20 @@
  * Aksen nila tidak boleh dipakai untuk menandai bahaya.
  */
 @theme {
-  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-abu: #f3f4f1;
-  --color-abu-2: #e8eae4;
-  --color-garis: #d7dad3;
-  --color-garis-kuat: #b4b9af;
-  --color-batu: #5b6058;
-  --color-basal: #1f2328;
+  --color-abu: #f3f6f5;
+  --color-abu-2: #e8eeed;
+  --color-garis: #d4e0df;
+  --color-garis-kuat: #a4b9b9;
+  --color-batu: #47616a;
+  --color-basal: #142f3a;
   --color-kertas: #ffffff;
 
-  --color-nila: #2b3e7a;
-  --color-nila-tua: #1f2d5c;
-  --color-nila-muda: #e5e9f4;
+  --color-nila: #176157;
+  --color-nila-tua: #10483f;
+  --color-nila-muda: #e0f0eb;
+  --color-mint: #9cddc9;
 
   --color-level-1: #2e7d32;
   --color-level-1-teks: #ffffff;
@@ -40,13 +41,11 @@
   --color-basi: #8a5a00;
   --color-basi-muda: #fff2d4;
 
-  --radius-kecil: 4px;
-  --radius-kontrol: 8px;
-  --radius-panel: 12px;
+  --radius-kecil: 3px;
+  --radius-kontrol: 5px;
+  --radius-panel: 8px;
 
-  --shadow-apung: 0 6px 20px -6px rgb(31 35 40 / 0.22), 0 1px 3px rgb(31 35 40 / 0.08);
-
-  --ease-keluar: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-apung: 0 2px 6px rgb(20 47 58 / 0.13);
 }
 
 @layer base {
@@ -81,6 +80,10 @@
   p {
     text-wrap: pretty;
   }
+
+  button:enabled {
+    cursor: pointer;
+  }
 }
 
 @utility tabular {
@@ -98,6 +101,78 @@
  * Nama gunung muncul saat penanda disorot, difokus, atau dipilih.
  */
 @layer components {
+  .gt-map-controls {
+    position: absolute;
+    z-index: 20;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .gt-map-button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: var(--radius-kontrol);
+    background: var(--color-kertas);
+    padding-inline: 0.625rem;
+    box-shadow: var(--shadow-apung);
+    color: var(--color-basal);
+    font-size: 0.75rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .gt-map-button:hover { background: var(--color-nila-muda); }
+
+  .gt-detail-map:has(.gt-map-expanded) { z-index: 50; }
+
+  .gt-evac-meter::after {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--color-basal) calc(10% - 2px) 10%);
+    content: '';
+  }
+
+  .gt-dusun-marker {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #4fb18a;
+    box-shadow: 0 0 0 2px #132c29;
+    cursor: pointer;
+  }
+
+  .gt-dusun-marker-new { background: #ffae58; }
+
+  .gt-dusun-marker:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    z-index: 1;
+    box-shadow: 0 0 0 3px #132c29, 0 0 0 5px #fff9;
+  }
+
+  .gt-dusun-marker:is(:hover, :focus-visible, [aria-pressed="true"])::after {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    border-radius: 4px;
+    background: #132c29;
+    padding: 0.25rem 0.5rem;
+    color: #fff;
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 750;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .gt-map-controls { right: 1rem; }
+  }
+
   .gt-marker {
     display: block;
     padding: 0 0 9px;
@@ -129,19 +204,17 @@
     box-shadow: 0 0 0 1.5px var(--color-kertas);
   }
 
-  /* Satu-satunya gerak berulang di peta: denyut pelan di kaki gunung berstatus Siaga dan Awas. */
+  /* Cincin tetap menandai Siaga dan Awas pada citra satelit. */
   .gt-marker[data-level="3"] .gt-marker-tiang::before,
   .gt-marker[data-level="4"] .gt-marker-tiang::before {
     content: "";
     position: absolute;
-    left: -10px;
-    bottom: -12px;
-    width: 22px;
-    height: 22px;
+    left: -5px;
+    bottom: -6px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     border: 2px solid var(--color-level-3);
-    opacity: 0;
-    animation: gt-denyut 2.6s var(--ease-keluar) infinite;
   }
 
   .gt-marker[data-level="4"] .gt-marker-tiang::before {
@@ -161,9 +234,6 @@
     box-shadow:
       0 0 0 1.5px var(--color-kertas),
       0 2px 4px -1px rgb(31 35 40 / 0.4);
-    transition:
-      height 180ms var(--ease-keluar),
-      font-size 180ms var(--ease-keluar);
   }
 
   .gt-marker[data-level="1"] .gt-marker-papan {
@@ -180,6 +250,7 @@
   }
 
   .gt-marker[data-level="1"] .gt-marker-papan { background: var(--color-level-1); color: var(--color-level-1-teks); }
+  .gt-marker[data-level="0"] .gt-marker-papan { background: var(--color-batu); color: var(--color-kertas); }
   .gt-marker[data-level="2"] .gt-marker-papan { background: var(--color-level-2); color: var(--color-level-2-teks); }
   .gt-marker[data-level="3"] .gt-marker-papan { background: var(--color-level-3); color: var(--color-level-3-teks); }
   .gt-marker[data-level="4"] .gt-marker-papan { background: var(--color-level-4); color: var(--color-level-4-teks); }
@@ -190,10 +261,6 @@
     overflow: hidden;
     opacity: 0;
     font-weight: 700;
-    transition:
-      max-width 220ms var(--ease-keluar),
-      margin 220ms var(--ease-keluar),
-      opacity 120ms linear;
   }
 
   .gt-marker:hover,
@@ -203,6 +270,7 @@
 
   .gt-marker:hover .gt-marker-nama,
   .gt-marker:focus-visible .gt-marker-nama,
+  .gt-marker:is([data-level="3"], [data-level="4"]) .gt-marker-nama,
   .gt-marker[aria-current="true"] .gt-marker-nama {
     max-width: 14rem;
     margin-left: 6px;
@@ -255,15 +323,21 @@
   }
 }
 
-@keyframes gt-denyut {
-  from {
-    transform: scale(0.35);
-    opacity: 0.95;
-  }
-  to {
-    transform: scale(2.3);
-    opacity: 0;
-  }
+/* MapLibre ships unlayered control rules. Match their cascade layer. */
+.gt-map-frame .maplibregl-ctrl-top-right {
+  top: 3.5rem;
+  right: 0.125rem;
+}
+
+.gt-map-frame:has(.gt-layer-button) .maplibregl-ctrl-top-right { top: 6.75rem; }
+.gt-map-frame .maplibregl-ctrl-group button { width: 44px; height: 40px; }
+
+@media (min-width: 640px) {
+  .gt-map-frame .maplibregl-ctrl-top-right { right: 0.375rem; }
+}
+
+@media (max-width: 639px) {
+  .gt-map-frame:has(.maplibregl-compact-show) .maplibregl-ctrl-scale { visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {

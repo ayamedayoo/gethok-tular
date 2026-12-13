@@ -1,7 +1,7 @@
 import type { VolcanoLevel, VolcanoSummary } from '../../../api/types'
 import { byLevelThenName } from '../../../lib/levels'
 
-export type LevelGroup = { level: VolcanoLevel; levelText: string; items: VolcanoSummary[] }
+export type LevelGroup = { level: VolcanoLevel | null; levelText: string; items: VolcanoSummary[] }
 
 /**
  * Kelompok per teks level apa adanya dari sumber (bukan dari tabel kita), urut level tertinggi dulu.
@@ -33,6 +33,6 @@ export function matchVolcano(v: VolcanoSummary, query: string) {
 
 export function countByLevel(list: VolcanoSummary[]) {
   const counts: Record<VolcanoLevel, number> = { 1: 0, 2: 0, 3: 0, 4: 0 }
-  for (const v of list) counts[v.level]++
+  for (const v of list) if (v.level !== null) counts[v.level]++
   return counts
 }

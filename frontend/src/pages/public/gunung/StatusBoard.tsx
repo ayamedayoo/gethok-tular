@@ -1,98 +1,43 @@
 import type { VolcanoLevel, VolcanoSummary } from '../../../api/types'
+import { NumberIcon } from '../../../components/NumberIcon'
 import { LEVEL_NAME, LEVEL_STYLE, ROMAWI } from '../../../lib/levels'
-import { formatHari, formatJam } from '../../../lib/time'
 import { countByLevel } from './grouping'
 
-type Props = {
+export function StatusBoard({ volcanoes, level, onLevel }: {
   volcanoes: VolcanoSummary[]
-  updatedAt: string | null
   level: VolcanoLevel | null
-  onLevel: (l: VolcanoLevel | null) => void
-  className?: string
-}
-
-/**
- * Papan status nasional: empat papan level seperti rambu, jumlah gunung di tiap level,
- * sekaligus tombol saring daftar. Jumlah dihitung dari daftar resmi, bukan perkiraan.
- */
-export function StatusBoard({ volcanoes, updatedAt, level, onLevel, className = '' }: Props) {
+  onLevel: (level: VolcanoLevel | null) => void
+}) {
   const counts = countByLevel(volcanoes)
 
   return (
-    <section aria-labelledby="judul-status" className={`relative isolate overflow-hidden bg-basal text-kertas ${className}`}>
-      <Contours />
-      <p className="text-[13px] text-kertas/70">{formatHari()}</p>
-      <h1 id="judul-status" className="mt-1 text-[28px] leading-tight font-bold tracking-[-0.02em]">
-        Status gunung api
-      </h1>
-      <p className="mt-1 text-[14px] leading-relaxed text-kertas/75">
-        {volcanoes.length} gunung dari MAGMA Indonesia, PVMBG
-        {updatedAt && (
-          <>
-            , diperbarui pukul <span className="tabular">{formatJam(updatedAt)}</span>
-          </>
-        )}
-        .
-      </p>
-
-      <div role="group" aria-label="Saring daftar menurut level" className="mt-5 grid grid-cols-4 gap-2">
-        {([4, 3, 2, 1] as const).map((l) => {
-          const n = counts[l]
-          const pressed = level === l
-          return (
-            <button
-              key={l}
-              type="button"
-              disabled={n === 0}
-              aria-pressed={pressed}
-              aria-label={`Level ${ROMAWI[l]} ${LEVEL_NAME[l]}: ${n} gunung`}
-              onClick={() => onLevel(pressed ? null : l)}
-              className={`group overflow-hidden rounded-kontrol text-center transition-[box-shadow,opacity] duration-150 disabled:cursor-default disabled:opacity-35 ${
-                pressed
-                  ? 'shadow-[0_0_0_2px_var(--color-basal),0_0_0_4px_var(--color-kertas)]'
-                  : 'shadow-[0_0_0_1px_rgb(255_255_255/0.14)] enabled:hover:shadow-[0_0_0_1px_rgb(255_255_255/0.45)]'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`flex h-11 items-center justify-center text-[21px] font-extrabold tracking-[-0.02em] ${LEVEL_STYLE[l].fill}`}
-              >
-                {ROMAWI[l]}
+    <div role="group" aria-label="Saring gunung menurut level" className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+      {([4, 3, 2, 1] as const).map((value) => {
+        const count = counts[value]
+        const selected = level === value
+        return (
+          <button
+            key={value}
+            type="button"
+            disabled={count === 0 && !selected}
+            aria-pressed={selected}
+            aria-label={`Level ${ROMAWI[value]} ${LEVEL_NAME[value]}: ${count} gunung`}
+            onClick={() => onLevel(selected ? null : value)}
+            style={{ borderTopColor: LEVEL_STYLE[value].hex }}
+            className={`grid min-h-[76px] min-w-0 content-start gap-1 rounded-panel border border-t-[3px] px-2 py-2 text-left sm:min-h-[104px] sm:gap-2 sm:px-3.5 sm:py-3 ${
+              selected ? `${LEVEL_STYLE[value].ring} ${LEVEL_STYLE[value].soft}` : 'border-garis bg-kertas enabled:hover:border-nila'
+            }`}
+          >
+            <span className="flex items-center justify-between gap-0.5 sm:gap-2" aria-hidden="true">
+              <span className="tabular text-[22px] leading-none font-bold tracking-[-0.055em] sm:text-[34px]">{count}</span>
+              <span className={`grid size-6 shrink-0 place-items-center rounded-kecil sm:size-9 ${LEVEL_STYLE[value].soft}`}>
+                <NumberIcon value={value} className="size-[20px] sm:size-[25px]" />
               </span>
-              <span aria-hidden="true" className="block bg-kertas/[0.07] px-1 pt-2 pb-2">
-                <span className="tabular block text-[24px] leading-none font-bold">{n}</span>
-                <span className="mt-1 block text-[12px] text-kertas/70">{LEVEL_NAME[l]}</span>
-              </span>
-            </button>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
-
-/** Garis kontur kerucut gunung, samar, sebagai latar papan. */
-function Contours() {
-  const rings = [26, 46, 68, 92, 118, 146, 176, 208]
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 420 300"
-      preserveAspectRatio="xMaxYMin slice"
-      className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-    >
-      <g fill="none" stroke="#ffffff" strokeOpacity="0.075" strokeWidth="1.2">
-        {rings.map((r, i) => (
-          <ellipse
-            key={r}
-            cx={352 - i * 2.5}
-            cy={40 + i * 1.8}
-            rx={r * 1.18}
-            ry={r * 0.86}
-            transform={`rotate(${-14 + i * 2.2} 352 40)`}
-          />
-        ))}
-      </g>
-    </svg>
+            </span>
+            <span className="text-[11px] leading-tight font-semibold text-basal sm:text-sm">{LEVEL_NAME[value]}</span>
+          </button>
+        )
+      })}
+    </div>
   )
 }

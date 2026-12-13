@@ -1,13 +1,13 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import { VOLCANOES } from '../../../api/mock/data/volcanoes'
+import { VOLCANOES } from '../../../api/mock/volcanoes'
 import { VolcanoList } from './VolcanoList'
 
 function renderList(props: Partial<Parameters<typeof VolcanoList>[0]> = {}) {
   return render(
     <MemoryRouter>
-      <VolcanoList volcanoes={VOLCANOES} query="" onQuery={() => {}} level={null} onLevel={() => {}} {...props} />
+      <VolcanoList volcanoes={VOLCANOES} query="" onQuery={() => {}} level={null} onLevel={() => {}} onReset={() => {}} {...props} />
     </MemoryRouter>,
   )
 }
