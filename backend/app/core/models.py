@@ -195,6 +195,7 @@ class RoadBlock(Base):
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(TS, server_default=func.now())
     approved_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    simulation_run: Mapped[str] = mapped_column(String(64), default="", server_default="")
 
 
 class Shelter(Base):
@@ -329,6 +330,7 @@ class MeshReport(Base):
     # 0002
     handled_at: Mapped[datetime | None] = mapped_column(TS, nullable=True)
     road_block_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    simulation_run: Mapped[str] = mapped_column(String(64), default="", server_default="")
 
 
 # ---------- Simulasi ----------

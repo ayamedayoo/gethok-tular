@@ -12,7 +12,7 @@ from app.auth.deps import Principal, ensure_region, require_roles
 from app.core.db import get_db
 from app.core.envelope import attribution, envelope
 from app.core.models import Alert, MeshNode, MeshReport
-from app.evac.context import alert_in_context
+from app.evac.context import alert_in_context, run_key
 from app.mesh import service
 
 ops_router = APIRouter(prefix="/api/ops", tags=["kentongan mesh"])
@@ -115,14 +115,16 @@ def mesh_node_register(body: NodeBody, user: Principal = Depends(require_roles("
 @ops_router.get("/mesh/reports")
 def mesh_reports(open_only: bool = False, user: Principal = Depends(require_roles("desa", "bpbd", "admin")),
                  db: Session = Depends(get_db)):
-    return envelope(service.reports(db, user.can_access_region, open_only), None)
+    run = run_key(db)
+    return envelope(service.reports(db, user.can_access_region, open_only, simulation_run=run), None, bool(run))
 
 
 @ops_router.post("/mesh/reports/{report_id}/handle")
 def mesh_report_handle(report_id: uuid.UUID, user: Principal = Depends(require_roles("desa", "bpbd", "admin")),
                        db: Session = Depends(get_db)):
+    run = run_key(db)
     r = db.get(MeshReport, report_id)
-    if not r:
+    if not r or r.simulation_run != run:
         raise HTTPException(404, "laporan tidak ditemukan")
     n = db.get(MeshNode, r.node_id)
     if n and n.region_id:
@@ -130,4 +132,4 @@ def mesh_report_handle(report_id: uuid.UUID, user: Principal = Depends(require_r
     r.handled_at = datetime.now(timezone.utc)
     r.handled_by = user.id
     db.commit()
-    return envelope(service.report_dict(r, n), None)
+    return envelope(service.report_dict(r, n), None, bool(run))

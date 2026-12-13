@@ -462,3 +462,46 @@ def test_household_lookup_for_posko(api, db):
     assert r.status_code == 200 and r.json()["data"]["head_name"].endswith("(sintetis)")
     assert api.get(f"/api/ops/households/{code}").status_code == 401
     assert api.get("/api/ops/households/KK-TIDAKADA", headers=hp).status_code == 404
+
+
+def test_road_blocks_and_mesh_reports_follow_training_session(api, db, ntfy, valhalla):
+    from app.evac.context import run_key
+    from app.mesh import service
+
+    admin = login(api, "admin")
+    route = "/api/public/route"
+    point = {"from": "-7.70,110.43", "mode": "car"}
+    p = {"lat": -6.2, "lng": 106.8}
+    live = api.post("/api/ops/road-blocks", json=dict(p, note="operasi"), headers=admin)
+    assert live.status_code == 201 and not live.json()["simulated"]
+    assert api.post("/api/ops/simulation", json={"enabled": True, "scenario": "merapi_naik_awas"},
+                    headers=admin).status_code == 200
+    trial = api.post("/api/ops/road-blocks", json=dict(p, note="latihan"), headers=admin)
+    assert trial.status_code == 201 and trial.json()["simulated"]
+    trial_id = trial.json()["data"]["id"]
+
+    topic = "gt/v1/3404170/up/report"
+    report = dict(p, node_id="!node-a", code=3, simulated=True, simulation_run=run_key(db))
+    assert service.handle_up(db, topic, report) == "report"
+    assert service.handle_up(db, topic, dict(report, simulation_run="latihan-kedaluwarsa")) is None
+    assert service.handle_up(db, "gt/v1/3471040/up/report", report) is None
+    live_report = dict(p, node_id="!node-a", code=3)
+    assert service.handle_up(db, topic, live_report) == "report"
+
+    reports = api.get("/api/ops/mesh/reports", headers=admin).json()
+    assert reports["simulated"] and len(reports["data"]) == 1
+    assert {b["note"] for b in api.get("/api/ops/road-blocks", headers=admin).json()["data"]} == {
+        "latihan", "Laporan node !node-a",
+    }
+    assert api.get(route, params=point).json()["data"]["road_blocks_avoided"] == 1
+    assert api.post("/api/ops/simulation", json={"enabled": False}, headers=admin).status_code == 200
+
+    assert service.handle_up(db, topic, report) is None
+    assert api.post(f"/api/ops/road-blocks/{trial_id}/approve", json={"confirm": True}, headers=admin).status_code == 404
+    reported_id = reports["data"][0]["id"]
+    assert api.post(f"/api/ops/mesh/reports/{reported_id}/handle", headers=admin).status_code == 404
+    assert {b["note"] for b in api.get("/api/ops/road-blocks", headers=admin).json()["data"]} == {
+        "operasi", "Laporan node !node-a",
+    }
+    live_route = api.get(route, params=point)
+    assert not live_route.json()["simulated"] and live_route.json()["data"]["road_blocks_avoided"] == 1

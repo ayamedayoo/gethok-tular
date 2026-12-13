@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.core.envelope import iso
 from app.core.models import Alert, AlertDelivery, AlertTarget, MeshNode, MeshReport
+from app.evac.context import run_key
 from app.mesh import messages, mqtt
 
 log = logging.getLogger("mesh.service")
@@ -48,10 +49,12 @@ def announce(db: Session, a: Alert, region_ids: list[str], user_id: uuid.UUID) -
     text = mesh_text(db, a)
     now = datetime.now(timezone.utc)
     sent = []
+    run = run_key(db) if a.simulated else ""
     for rid in region_ids:
         t = mqtt.topic(rid, "down", "alert")
         ok = mqtt.bus().publish(t, {"alert_id": str(a.id), "short_code": a.short_code[:4], "mesh_text": text,
-                                    "node_group": rid, "simulated": a.simulated, "by": str(user_id)})
+                                    "node_group": rid, "simulated": a.simulated, "simulation_run": run,
+                                    "by": str(user_id)})
         d = AlertDelivery(alert_id=a.id, channel="mesh", target=t, status="terkirim" if ok else "gagal")
         db.add(d)
         sent.append({"region_id": rid, "topic": t, "ok": ok})
@@ -72,8 +75,10 @@ def sound(db: Session, a: Alert, region_id: str, node_id: str | None) -> bool:
     return ok
 
 
-def _node(db: Session, node_id: str, region_id: str) -> MeshNode:
+def _node(db: Session, node_id: str, region_id: str) -> MeshNode | None:
     n = db.get(MeshNode, node_id)
+    if n and n.region_id and n.region_id != region_id:
+        return None
     if not n:
         n = MeshNode(id=node_id, name=node_id, region_id=region_id)
         db.add(n)
@@ -90,7 +95,14 @@ def handle_up(db: Session, topic_: str, data: dict) -> str | None:
     node_id = str(data.get("node_id") or "")[:20]
     if not node_id or not node_id.replace("!", "").replace("-", "").replace("_", "").isalnum():
         return None
+    run = ""
+    if kind == "report" and data.get("simulated") is True:
+        run = run_key(db)
+        if not run or data.get("simulation_run") != run:
+            return None
     n = _node(db, node_id, region_id)
+    if n is None:
+        return None
     if kind == "node":
         b = data.get("battery")
         n.battery = int(b) if isinstance(b, (int, float)) and 0 <= b <= 101 else n.battery
@@ -113,12 +125,13 @@ def handle_up(db: Session, topic_: str, data: dict) -> str | None:
         if isinstance(lat, (int, float)) and isinstance(lng, (int, float)) and -11 <= lat <= 6 and 95 <= lng <= 141:
             pt = from_shape(Point(lng, lat), srid=4326)
         r = MeshReport(node_id=node_id, code=int(code), people=int(people) if isinstance(people, int) else None,
-                       geom=pt, raw=str(data.get("raw") or "")[:240])
+                       geom=pt, raw=str(data.get("raw") or "")[:240], simulation_run=run)
         db.add(r)
         db.flush()
         if int(code) == 3 and pt is not None:
             from app.evac import roadblocks
-            b = roadblocks.create(db, None, float(lat), float(lng), f"Laporan node {node_id}", source="mesh")
+            b = roadblocks.create(db, None, float(lat), float(lng), f"Laporan node {node_id}",
+                                  source="mesh", simulation_run=run)
             r.road_block_id = b.id
     else:
         return None
@@ -156,8 +169,11 @@ def report_dict(r: MeshReport, node: MeshNode | None) -> dict:
             "road_block_id": str(r.road_block_id) if r.road_block_id else None}
 
 
-def reports(db: Session, can_access, open_only: bool = False, limit: int = 100) -> list[dict]:
-    q = select(MeshReport, MeshNode).join(MeshNode, MeshNode.id == MeshReport.node_id)
+def reports(db: Session, can_access, open_only: bool = False, limit: int = 100,
+            *, simulation_run: str = "") -> list[dict]:
+    q = (select(MeshReport, MeshNode)
+         .join(MeshNode, MeshNode.id == MeshReport.node_id)
+         .where(MeshReport.simulation_run == simulation_run))
     if open_only:
         q = q.where(MeshReport.handled_at.is_(None))
     out = []

@@ -25,6 +25,7 @@ from app.core.envelope import attribution, envelope, error
 from app.core.models import Alert, EvacEpisode, EvacSelfEvacuation, HazardZone, Household, Shelter, Vehicle, VulnerablePerson
 from app.core.ratelimit import limiter
 from app.evac import events, pickups, roadblocks, routing, shelters, zones
+from app.evac.context import run_key
 from app.simulation import service as sim
 
 public_router = APIRouter(prefix="/api/public", tags=["evakuasi publik"])
@@ -256,14 +257,17 @@ class BlockBody(BaseModel):
 @ops_router.get("/road-blocks")
 def ops_blocks(status: Literal["perlu_verifikasi", "disetujui", "ditolak", "dibuka"] | None = None,
                user: Principal = Depends(require_roles("desa", "bpbd", "admin")), db: Session = Depends(get_db)):
-    return envelope([roadblocks.block_dict(b) for b in roadblocks.list_blocks(db, status)], None)
+    run = run_key(db)
+    return envelope([roadblocks.block_dict(b) for b in roadblocks.list_blocks(db, status, simulation_run=run)],
+                    None, bool(run))
 
 
 @ops_router.post("/road-blocks", status_code=201)
 def ops_block_create(body: BlockBody, user: Principal = Depends(require_roles("desa", "bpbd", "admin")),
                      db: Session = Depends(get_db)):
+    run = run_key(db)
     try:
-        b = roadblocks.create(db, body.geometry, body.lat, body.lng, body.note, source="operator")
+        b = roadblocks.create(db, body.geometry, body.lat, body.lng, body.note, simulation_run=run)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         raise HTTPException(422, str(exc)) from None
     if user.role == "desa":           # laporan perangkat desa perlu diverifikasi BPBD
@@ -273,7 +277,7 @@ def ops_block_create(body: BlockBody, user: Principal = Depends(require_roles("d
     db.commit()
     if b.status == "disetujui":
         events.zones_changed(db, reason="jalan putus baru")
-    return envelope(roadblocks.block_dict(b), None)
+    return envelope(roadblocks.block_dict(b), None, bool(run))
 
 
 @ops_router.post("/road-blocks/{block_id}/{action}")
@@ -281,12 +285,13 @@ def ops_block_action(block_id: uuid.UUID, action: Literal["approve", "reject", "
                      user: Principal = Depends(require_roles("bpbd", "admin")), db: Session = Depends(get_db)):
     _confirm(body)
     status = {"approve": "disetujui", "reject": "ditolak", "open": "dibuka"}[action]
-    b = roadblocks.set_status(db, block_id, status, user.id)
+    run = run_key(db)
+    b = roadblocks.set_status(db, block_id, status, user.id, simulation_run=run)
     if not b:
         raise HTTPException(404, "jalan putus tidak ditemukan")
     db.commit()
     events.zones_changed(db, reason=f"jalan putus {status}")
-    return envelope(roadblocks.block_dict(b), None)
+    return envelope(roadblocks.block_dict(b), None, bool(run))
 
 
 # ======================= RUTE (F07) =======================
@@ -305,12 +310,14 @@ def _latlng(s: str) -> tuple[float, float]:
 def public_route(request: Request, from_: str = Query(..., alias="from", max_length=40),
                  to: str = Query("auto", max_length=40), mode: Literal["foot", "motor", "car"] = "foot",
                  db: Session = Depends(get_db)):
-    on = sim.is_enabled(db)
+    run = run_key(db)
+    on = bool(run)
     origin = _latlng(from_)
     origin = (round(origin[0], 4), round(origin[1], 4))        # privasi: tidak menyimpan titik presisi
     rows = zones.active_zones(db, on)
     union = zones.active_union(db, on)
-    blocks = roadblocks.approved_union(db)
+    approved_blocks = roadblocks.list_blocks(db, "disetujui", simulation_run=run)
+    blocks = roadblocks.approved_union(approved_blocks)
     all_sh = shelters.list_shelters(db, on)
     if to == "auto":
         from app.evac import geo
@@ -345,7 +352,7 @@ def public_route(request: Request, from_: str = Query(..., alias="from", max_len
         raise HTTPException(409, f"Belum ada rute yang menghindari zona dan jalan putus ({last_err}). "
                                  "Ikuti arahan petugas.")
     best["zones_avoided"] = [{"id": str(z.id), "label": zones.label_for(z)} for z in rows]
-    best["road_blocks_avoided"] = len(roadblocks.list_blocks(db, "disetujui"))
+    best["road_blocks_avoided"] = len(approved_blocks)
     best["attribution_map"] = "© OpenStreetMap contributors"
     return envelope(best, _zones_attr(rows), on)
 
