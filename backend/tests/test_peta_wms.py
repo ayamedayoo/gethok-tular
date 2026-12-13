@@ -1,6 +1,7 @@
 """Proksi layer peta resmi: whitelist, batas ukuran, cache, dan cache lama saat MAGMA gagal."""
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 
 from app.magma.client import MagmaClient, MagmaUnavailable, MemoryCacheStore
 from app.magma.whitelist import EndpointNotAllowed
@@ -59,15 +60,28 @@ def test_layer_di_luar_daftar_ditolak(fake_kv):
         c.get_image("/api/v2/volcano/list", {})
 
 
-def test_rute_publik(api):
+def test_rute_publik():
+    from app.main import create_app
+
+    api = TestClient(create_app())
     r = api.get("/api/public/peta/wms", params=_getmap())
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
     assert r.content.startswith(bytes.fromhex("89504e47"))
     assert r.headers["x-sumber"] == "MAGMA Indonesia, PVMBG"
+    assert r.headers["cache-control"] == "no-store"
     assert api.get("/api/public/peta/wms", params=_getmap(request="GetFeatureInfo")).status_code == 400
     assert api.get("/api/public/peta/wms", params=_getmap(width="4096")).status_code == 400
     assert api.get("/api/public/peta/wms", params=_getmap(format="image/jpeg")).status_code == 400
     assert api.get("/api/public/peta/wms", params=_getmap(layer="pmbgi:rahasia")).status_code == 400
+    assert api.get("/api/public/peta/wms", params=_getmap(bbox="-1,-1,1")).status_code == 400
+
+
+def test_rute_publik_tidak_menampilkan_tile_basi(monkeypatch):
+    from app.main import create_app
+
+    monkeypatch.setattr(MagmaClient, "get_image", lambda self, path, params: (PNG, "image/png", True))
+    api = TestClient(create_app())
+    assert api.get("/api/public/peta/wms", params=_getmap()).status_code == 503
 
 
 def test_jatah_tile_tidak_menghabiskan_kuota_data(fake_kv):

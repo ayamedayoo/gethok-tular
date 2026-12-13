@@ -272,7 +272,7 @@ class MagmaClient:
                 self.quota.block_until(self.clock() + wait)
             raise QuotaBlocked("MAGMA 429", wait)
         if resp.status_code >= 400:
-            raise MagmaHTTPError(resp.status_code, resp.text[:200])
+            raise MagmaHTTPError(resp.status_code, "permintaan ke MAGMA ditolak")
         ctype = resp.headers.get("content-type", "")
         if "json" in ctype:
             return resp.json()

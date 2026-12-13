@@ -60,7 +60,7 @@ Nama Kinahrejo/Pangukrejo dalam skenario memakai titik referensi OSM Kanarejo/Pa
 
 ### Peta dan akses tanpa koneksi
 
-Peta memakai MapLibre dengan Esri World Imagery sebagai satelit awal dan Sentinel-2 EOxCloudless 2016 sebagai cadangan. Pilihan peta RBI/Satelit mempertahankan posisi dan lapisan. Tombol maksimalkan memperluas peta; tombol pulihkan atau Escape mengembalikan ukurannya. Esri adalah layanan proprietary; alternatif citra terbuka EOxCloudless 2016 dan gaya vektor OpenFreeMap tersedia di implementasi. Atribusi tiap sumber ditampilkan pada peta.
+Peta memakai MapLibre, peta vektor OpenFreeMap, dan citra Sentinel-2 EOxCloudless 2016. Pilihan Peta/Satelit mempertahankan posisi dan lapisan. Tombol maksimalkan memperluas peta; tombol pulihkan atau Escape mengembalikan ukurannya. Atribusi tiap sumber ditampilkan pada peta. Lapisan MAGMA tersedia melalui backend pada mode live dan dinonaktifkan dalam mode contoh serta simulasi.
 
 Build produksi menyimpan kerangka aplikasi, font, dan modul halaman melalui service worker setelah kunjungan pertama berhasil. Halaman yang belum dikunjungi dapat dibuka tanpa koneksi setelah pemasangan cache selesai. Data API, respons petugas, tile peta, dan domain eksternal tidak disimpan oleh service worker. Peta dasar dan citra tetap memerlukan jaringan; data server pada mode live dapat gagal saat offline. Antrean check-in terpisah dari cache ini.
 

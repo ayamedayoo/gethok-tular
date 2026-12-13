@@ -2,6 +2,7 @@ import type { Map as MlMap } from 'maplibre-gl'
 import { Layers } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { API_MODE } from '../../../api/config'
 import { useData } from '../../../api/operations'
 import type {
   AlertSummary,
@@ -47,6 +48,7 @@ const nationalPadding = (compact: boolean) =>
 
 /** Lapisan yang menyala di halaman gunung (PRD F26). Tile tetap hanya diminta di zoom ≥ 8. */
 const DEFAULT_LAYERS: WmsLayerId[] = ['ga_rek', 'KRB_GA_2023_KSP']
+const NO_LAYERS: WmsLayerId[] = []
 
 function bounds(
   geometry: NonNullable<VolcanoDetail['official_zone_geometry']>,
@@ -81,6 +83,7 @@ export function VolcanoMap({
   const [month, setMonth] = useState<YearMonth>(thisMonth)
   const [wmsFailed, setWmsFailed] = useState(false)
   const layerButton = useRef<HTMLButtonElement>(null)
+  const showWms = API_MODE === 'live' && !simulated
 
   const geometry =
     detail?.code === selectedCode ? detail.official_zone_geometry : null
@@ -93,7 +96,7 @@ export function VolcanoMap({
   const alerts = useData<AlertSummary[]>('/api/public/alerts?limit=50', true, 30000)
   useHazardEventMarkers(map, alerts.data?.data ?? EMPTY, (id) => navigate(`/kabar/${id}`))
   useZoneLayer(map, geometry, ZONE_COLOR)
-  useWmsLayers(map, active, month)
+  useWmsLayers(map, showWms ? active : NO_LAYERS, month)
 
   useEffect(() => {
     if (!map) return
@@ -159,21 +162,29 @@ export function VolcanoMap({
       label="Peta gunung api Indonesia dengan penanda level"
       className={className}
     >
-      <button
-        ref={layerButton}
-        type="button"
-        aria-expanded={panelOpen}
-        onClick={() => setPanelOpen((o) => !o)}
-        className="lift absolute top-3 right-3 z-10 inline-flex h-11 items-center gap-2 rounded-kontrol bg-kertas px-3 text-sm font-semibold shadow-apung hover:bg-abu"
-      >
-        <Layers className="size-4" aria-hidden="true" />
-        Lapisan
-        <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-nila px-1 text-[11px] text-kertas">
-          {active.length}
-        </span>
-      </button>
+      {showWms && (
+        <button
+          ref={layerButton}
+          type="button"
+          aria-expanded={panelOpen}
+          onClick={() => setPanelOpen((o) => !o)}
+          className="lift absolute top-3 right-3 z-10 inline-flex h-11 items-center gap-2 rounded-kontrol bg-kertas px-3 text-sm font-semibold shadow-apung hover:bg-abu"
+        >
+          <Layers className="size-4" aria-hidden="true" />
+          Lapisan
+          <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-nila px-1 text-[11px] text-kertas">
+            {active.length}
+          </span>
+        </button>
+      )}
 
-      {panelOpen && (
+      {showWms && wmsFailed && !panelOpen && (
+        <p role="status" className="absolute right-3 top-16 z-10 rounded-kontrol bg-kertas px-3 py-2 text-xs shadow-apung">
+          Sebagian lapisan PVMBG tidak tersedia.
+        </p>
+      )}
+
+      {showWms && panelOpen && (
         <LayerPanel
           active={active}
           onToggle={toggle}
@@ -210,7 +221,7 @@ export function VolcanoMap({
                   strokeDasharray="4 2.5"
                 />
               </svg>
-              Zona Rekomendasi PVMBG per {formatTanggalZona(zoneDate)}
+              {showWms ? 'Zona Rekomendasi PVMBG' : 'Zona contoh'} per {formatTanggalZona(zoneDate)}
             </p>
           )}
           <SourceBadge

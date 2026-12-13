@@ -1,6 +1,7 @@
 import { X, ZoomIn } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { DISCLAIMER } from '../../../api/config'
 import {
   namaBulan,
   previousMonth,
@@ -183,8 +184,7 @@ export function LayerPanel({
       </ul>
 
       <p className="mt-2 border-t border-garis pt-3 text-[12.5px] leading-snug text-batu">
-        Sumber lapisan: MAGMA Indonesia, PVMBG. Gambar peta dimuat dari server
-        PVMBG hanya untuk area yang sedang dilihat.
+        Sumber lapisan: MAGMA Indonesia, PVMBG. Waktu terbit dicantumkan jika tersedia. {DISCLAIMER}
       </p>
     </div>
   )

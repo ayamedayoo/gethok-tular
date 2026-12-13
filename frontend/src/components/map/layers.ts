@@ -79,7 +79,7 @@ const wmsId = (id: WmsLayerId) => `wms-${id}`
 
 /**
  * Lapisan WMS resmi PVMBG (F26). Tile hanya diminta saat layer aktif dan zoom 8–15;
- * tidak ada prefetch, dan browser menyimpan tile di cache-nya sendiri.
+ * tidak ada prefetch. Backend menyimpan tile segar dalam cache.
  */
 export function useWmsLayers(
   map: MlMap | null,
@@ -87,10 +87,10 @@ export function useWmsLayers(
   month: YearMonth,
 ) {
   useEffect(() => {
-    if (!map || !navigator.onLine) return
+    if (!map) return
     for (const def of WMS_LAYERS) {
       const id = wmsId(def.id)
-      const on = active.includes(def.id)
+      const on = navigator.onLine && active.includes(def.id)
       const url = wmsTileUrl(qualifiedLayer(def.id, month))
       const src = map.getSource(id) as
         (RasterSourceSpecification & { tiles?: string[] }) | undefined

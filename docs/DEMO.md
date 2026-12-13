@@ -1,6 +1,6 @@
 # Naskah Demo
 
-Turunan dari PRD Bagian 19. Target video 4–5 menit, wilayah demo Kec. Cangkringan (Sleman), lereng Merapi.
+Panduan demonstrasi lengkap dari PRD Bagian 19, dengan wilayah demo Kec. Cangkringan (Sleman). Video singkat pengumpulan mengikuti alur warga dan petugas dalam mode contoh. [Video 71 detik](https://ayamedayoo.github.io/gethok-tular/demo/tutorial-gethok-tular.mp4)
 
 ## Persiapan
 
@@ -16,7 +16,7 @@ Sebelum merekam:
 
 1. Peramban bersih (jendela privat), zoom 100%, lebar 1440 px untuk layar petugas; HP 360–412 px untuk layar warga.
 2. Mode contoh: buka `Pengaturan latihan` di bilah atas lalu atur ulang data contoh.
-3. Mode simulasi **mati** sebelum adegan 0:30, supaya data resmi tampil lebih dulu tanpa watermark.
+3. Mode simulasi **mati** sebelum adegan 0:30. Sebut data resmi pada server live atau data contoh saat memakai GitHub Pages.
 4. Siapkan pesan palsu di catatan HP (adegan 2:20):
    `Masyarakat agar tidak melakukan kegiatan apa pun di daerah potensi bahaya dalam radius 2 km dari puncak Gunung Merapi. Sebarkan!`
 

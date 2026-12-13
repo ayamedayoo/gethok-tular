@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Accessibility, Ear, Mic, MicOff, Mountain, ShieldCheck, Smartphone, Tv } from 'lucide-react'
-import { DISCLAIMER, SOURCE_NAME } from '../../api/config'
+import { API_MODE, DISCLAIMER, SOURCE_NAME } from '../../api/config'
 import { useData } from '../../api/operations'
+import type { Attribution } from '../../api/types'
+import { SourceBadge } from '../../components/SourceBadge'
 import { DataState, Notice, Panel, Screen } from '../../components/Workspace'
 import { QrCode } from '../../components/QrCode'
 import { DengarDecoder, encode, parsePayload, type KabarDengar } from '../../lib/dengar'
 import { POLA_GETAR, beriTahu, readAkses, saveAkses, type AksesSetting } from '../../lib/akses'
+import { formatTanggalZona } from '../../lib/time'
 
 /* ---------------- /dengar: Kentongan Suara Digital ---------------- */
 type Didengar = KabarDengar & { mentah: string; jam: string }
@@ -139,7 +142,8 @@ export function DengarPage() {
 type Papan = {
   wilayah: { id: string; nama: string }
   kabar: { id: string; judul: string; ringkas: string; kode_cek: string; gunung: string | null; waktu: string | null }[]
-  gunung: { kode: string; nama: string; level: number | null; status: string | null }[]
+  gunung: { kode: string; nama: string; level: number | null; status: string | null; sejak?: string | null }[]
+  status_attribution?: Attribution | null
   pengungsian: { nama: string; kapasitas: number; titik_kumpul: boolean }[]
   langganan: { sms: string | null; wa: string | null; ketik: string }
   disclaimer: string
@@ -182,6 +186,7 @@ export function PapanPage() {
   }
   const k = p.kabar[slide % Math.max(1, p.kabar.length)]
   const showShelter = slide === n - 1
+  const statusSource = p.status_attribution ?? q.data?.attribution
   return (
     <div className="papan" role="main" aria-live="polite">
       <header>
@@ -189,14 +194,21 @@ export function PapanPage() {
         <Jam />
       </header>
       <main>
+        {API_MODE === 'mock' && <p>Data contoh Gethok Tular · hanya untuk latihan</p>}
         {p.gunung.map((g) => (
           <div className="gunung" key={g.kode}>
             <Mountain aria-hidden="true" />
             <span>Gunung {g.nama}</span>
-            {g.level != null && <span className={`lvl lvl-${g.level}`}>Level {['', 'I', 'II', 'III', 'IV'][g.level]}</span>}
-            {g.status && <span>{g.status}</span>}
+            {g.status && <span className={`lvl lvl-${g.level}`}>{g.status}</span>}
+            {g.sejak && <span>Berlaku sejak {formatTanggalZona(g.sejak)}</span>}
           </div>
         ))}
+        {p.gunung.length > 0 && (
+          <SourceBadge
+            attribution={statusSource && { ...statusSource, stale: statusSource.stale || q.isRefetchError }}
+            simulated={q.data?.simulated}
+          />
+        )}
         {showShelter ? (
           <section>
             <p className="kabar-judul">Tempat pengungsian &amp; titik kumpul</p>

@@ -5,6 +5,7 @@ import io
 import json
 import uuid
 from datetime import datetime, timezone
+from math import isfinite
 
 import segno
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -22,7 +23,7 @@ from app.alerts.service import public_alert
 from app.alerts.signer import public_key_b64
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.envelope import attribution, envelope
+from app.core.envelope import STALE_AFTER_S, attribution, envelope
 from app.core.kv import get_kv
 from app.core.models import Alert, AlertTarget, Checkin, HazardZone, Region, Shelter, TransparencyLog
 from app.core.ratelimit import limiter
@@ -74,9 +75,7 @@ def volcanoes():
         f = svc().volcanoes()
     except MagmaUnavailable as exc:
         _unavailable(exc)
-    attr = attribution(f.fetched_at, f.source_updated_at)
-    attr["stale"] = attr["stale"] or f.stale
-    return envelope(f.data, attr)
+    return envelope(f.data, f.attribution())
 
 
 @router.get("/volcanoes/{code}")
@@ -105,7 +104,7 @@ def volcano_detail(code: str, db: Session = Depends(get_db)):
         "recent_alerts": [public_alert(a) for a in recent],
         **_zone_fields(db, code),
     }
-    return envelope(data, attribution(vs.fetched_at, vs.source_updated_at))
+    return envelope(data, vs.attribution())
 
 
 def _zone_fields(db: Session, code: str, simulated: bool = False) -> dict:
@@ -125,6 +124,45 @@ def _zone_fields(db: Session, code: str, simulated: bool = False) -> dict:
 # ---------------- proksi layer peta resmi (F06) ----------------
 _WMS_PATH = "/api/public/geohazard/map-layer/wms"
 _WMS_BOLEH = {"GetMap", "GetLegendGraphic"}
+_WMS_PARAMS = {"service", "version", "request", "layers", "layer", "styles", "format",
+               "transparent", "srs", "width", "height", "tiled", "bbox"}
+
+
+def _wms_params(request: Request) -> dict[str, str]:
+    params: dict[str, str] = {}
+    for key, value in request.query_params.multi_items():
+        key = key.lower()
+        if key not in _WMS_PARAMS or key in params or len(value) > 128:
+            raise HTTPException(400, "Parameter WMS tidak didukung.")
+        params[key] = value
+
+    req = params.get("request")
+    if req not in _WMS_BOLEH:
+        raise HTTPException(400, "Hanya GetMap dan GetLegendGraphic")
+    if params.get("format", "image/png") != "image/png":
+        raise HTTPException(400, "Format hanya image/png")
+    fixed = {"service": "WMS", "version": "1.1.1", "styles": "", "srs": "EPSG:3857", "tiled": "true"}
+    if any(key in params and params[key] != value for key, value in fixed.items()):
+        raise HTTPException(400, "Pengaturan gambar WMS tidak didukung.")
+    if params.get("transparent", "true") not in {"true", "false"}:
+        raise HTTPException(400, "Nilai transparent tidak sah.")
+    for key in ("width", "height"):
+        value = params.get(key, "256")
+        if not value.isascii() or not value.isdigit() or len(value) > 3 or not 1 <= int(value) <= 512:
+            raise HTTPException(400, "Ukuran gambar 1-512 piksel")
+    if req == "GetMap":
+        if "layer" in params or not all(params.get("layers", "").split(",")):
+            raise HTTPException(400, "GetMap membutuhkan parameter layers yang sah.")
+        try:
+            bbox = [float(value) for value in params.get("bbox", "").split(",")]
+            left, bottom, right, top = bbox
+        except ValueError as exc:
+            raise HTTPException(400, "Batas area peta tidak sah.") from exc
+        if not all(isfinite(value) and abs(value) <= 20037509 for value in bbox) or not (left < right and bottom < top):
+            raise HTTPException(400, "Batas area peta tidak sah.")
+    elif not params.get("layer") or "," in params["layer"] or "layers" in params or "bbox" in params:
+        raise HTTPException(400, "Legenda hanya menerima satu layer tanpa batas area.")
+    return params
 
 
 @router.get("/peta/wms")
@@ -133,26 +171,19 @@ def peta_wms(request: Request):
     """Gambar layer WMS resmi lewat server kita: browser tidak memanggil MAGMA langsung (CORS, kuota, cache)."""
     from app.magma.whitelist import EndpointNotAllowed
 
-    params = {k: v for k, v in request.query_params.items()}
-    req = params.get("request") or params.get("REQUEST")
-    if req not in _WMS_BOLEH:
-        raise HTTPException(400, "Hanya GetMap dan GetLegendGraphic")
-    for k in ("width", "height", "WIDTH", "HEIGHT"):
-        if k in params and (not params[k].isdigit() or not 1 <= int(params[k]) <= 512):
-            raise HTTPException(400, "Ukuran gambar 1-512 piksel")
-    fmt = params.get("format") or params.get("FORMAT") or "image/png"
-    if fmt != "image/png":
-        raise HTTPException(400, "Format hanya image/png")
+    params = _wms_params(request)
     try:
         isi, tipe, basi = get_client().get_image(_WMS_PATH, params)
     except EndpointNotAllowed as exc:
         raise HTTPException(400, str(exc)) from exc
     except MagmaUnavailable as exc:
         _unavailable(exc)
+    if basi:
+        raise HTTPException(503, "Gambar lapisan terdahulu sudah kedaluwarsa.")
     return Response(isi, media_type=tipe, headers={
-        "Cache-Control": "public, max-age=3600",
+        "Cache-Control": "no-store",
         "X-Sumber": "MAGMA Indonesia, PVMBG",
-        "X-Data-Basi": "1" if basi else "0",
+        "X-Data-Basi": "0",
     })
 
 
@@ -172,7 +203,7 @@ def location_check(lat: float = Query(..., ge=-11, le=6), lng: float = Query(...
                           .order_by(Alert.detected_at.desc()).limit(200)).all()
         related = [public_alert(a) for a in rows if norm_name((a.meta or {}).get("volcano_name")) == vname][:5]
     data = {"rounded": {"lat": round(lat, 3), "lng": round(lng, 3)}, "hazard": hz, "related_alerts": related}
-    return envelope(data, attribution(f.fetched_at, f.source_updated_at, stale_after_s=86400 + 600))
+    return envelope(data, f.attribution(stale_after_s=86400 + STALE_AFTER_S))
 
 
 # ---------------- wilayah (F03/F05) ----------------
@@ -181,7 +212,7 @@ def _area(fn, *args):
         f = fn(*args)
     except MagmaUnavailable as exc:
         _unavailable(exc)
-    return envelope(f.data.get("data", f.data), attribution(f.fetched_at, None, stale_after_s=8 * 86400))
+    return envelope(f.data.get("data", f.data), f.attribution(stale_after_s=8 * 86400))
 
 
 def _digits(x: str, n: int) -> str:

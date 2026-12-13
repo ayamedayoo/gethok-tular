@@ -8,6 +8,8 @@ import type { LineString, MultiPolygon, Point, Polygon } from 'geojson'
 export type Attribution = {
   /** Selalu "MAGMA Indonesia, PVMBG" untuk data bencana. */
   source: string
+  /** Data latihan dari demo browser. */
+  example?: boolean
   /** Kapan backend kita mengambil data dari MAGMA (ISO UTC). */
   fetched_at: string
   /** Kapan sumber menerbitkan atau memperbarui data, kalau tersedia (ISO UTC). */

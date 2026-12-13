@@ -4,16 +4,17 @@ Ringkasan untuk juri. Detail teknis: PRD Bagian 9 dan Lampiran A. Kode: `backend
 
 ## Prinsip
 - **Satu pintu.** Hanya `backend/app/magma/client.py` yang memanggil MAGMA. Path di luar whitelist
-  (`whitelist.py`, PRD Lampiran A) dilempar error di kode dan tidak pernah dikirim. Frontend tidak pernah memegang
-  token; hanya GetMap/GetLegendGraphic WMS yang dipanggil langsung dari peta (diizinkan panitia).
+  (`whitelist.py`, PRD Lampiran A) ditolak. Peta mode live mengakses GetMap/GetLegendGraphic melalui backend
+  Gethok Tular. GitHub Pages memakai peta dasar dan geometri contoh tanpa permintaan API MAGMA.
 - **Token.** Disimpan terenkripsi (Fernet) di DB dan dipakai ulang. Login hanya bila token belum ada; respons 401/403
   memicu login ulang hanya bila login terakhir ≥ 60 menit lalu, selain itu sistem `degraded`. Kunci `SET NX` di Valkey
   mencegah dua proses login bersamaan (diuji: 20 penolakan dalam 10 menit = 1 login).
 - **Kuota.** Batas lokal 50/menit, penghitung harian per endpoint (reset 07.00 WIB = 00.00 UTC), di atas 4.500/hari
-  hanya endpoint prioritas tinggi yang dipanggil, `429` → semua panggilan ditunda sesuai `Retry-After` dan cache lama
-  dipakai. Pemakaian terlihat di `GET /api/ops/quota`.
+  hanya endpoint prioritas tinggi yang dipanggil, dan pada 5.000/hari seluruh panggilan ditahan hingga reset.
+  `429` menunda panggilan sesuai `Retry-After`. Pemakaian terlihat di `GET /api/ops/quota`.
 - **Cache.** Setiap respons disimpan di tabel `magma_cache` dengan `fetched_at`, `source_updated_at`, dan hash SHA-256
-  payload. Bila MAGMA gagal, data terakhir tetap tampil dengan tanda `stale`.
+  payload. Bila MAGMA gagal, data JSON terakhir ditandai `stale`. Gambar WMS yang kedaluwarsa digantikan
+  keterangan bahwa lapisan sedang tidak tersedia.
 - **Privasi.** `my-location` dipanggil dengan koordinat dibulatkan 3 desimal (±100 m), cache 24 jam per titik bulat.
   Koordinat mentah tidak disimpan dan disamarkan di log.
 - **Pengembangan.** `MAGMA_MODE=fixture` membaca contoh respons dari dokumentasi resmi (`backend/fixtures/magma`),

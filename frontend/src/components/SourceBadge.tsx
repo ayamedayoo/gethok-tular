@@ -63,7 +63,7 @@ export function SourceBadge({
         </p>
       )}
       <p>
-        Sumber:{' '}
+        {attribution?.example ? 'Data contoh Gethok Tular · Rujukan: ' : 'Sumber: '}
         <span className="font-semibold text-basal">
           {attribution?.source ?? SOURCE_NAME}
         </span>
