@@ -20,8 +20,13 @@ from app.core.models import Region, Shelter, User
 SEED = BACKEND_DIR / "seed"
 
 
+def seed_dir():
+    """SEED_DIR: folder data wilayah sendiri (BPBD lain); bawaan data demo Merapi."""
+    return get_settings().seed_dir or SEED
+
+
 def _load(name: str) -> dict:
-    return json.loads((SEED / name).read_text(encoding="utf-8"))
+    return json.loads((seed_dir() / name).read_text(encoding="utf-8"))
 
 
 def seed_regions(db) -> int:

@@ -100,6 +100,15 @@ def announcement_script(alert_id: uuid.UUID, region_id: str = Query(..., max_len
                         user: Principal = Depends(require_roles("desa", "bpbd", "admin")),
                         db: Session = Depends(get_db)):
     ensure_region(user, region_id)
+    a, text = announcement_text(db, alert_id, region_id)
+    words = len(text.split())
+    return envelope({"text": text, "words": words, "approx_seconds": round(words / 2.3),
+                     "note": "Template tetap, bukan AI. Teks rekomendasi disalin apa adanya."},
+                    attribution(a.detected_at, a.source_issued_at, stale_after_s=10 ** 9), a.simulated)
+
+
+def announcement_text(db: Session, alert_id: uuid.UUID, region_id: str) -> tuple[Alert, str]:
+    """Naskah F17 untuk satu kabar dan kecamatan; dipakai juga oleh pengumuman suara."""
     a = db.get(Alert, alert_id)
     r = db.get(Region, region_id)
     if not a or not r or not alert_in_context(db, a):
@@ -114,11 +123,7 @@ def announcement_script(alert_id: uuid.UUID, region_id: str = Query(..., max_len
         if a.simulated:
             ov = sim.state(db).get("status_override", {}).get(a.volcano_code)
             status_text = ov["status"] if ov else status_text
-    text = formats.announcement(a, r.name, status_text)
-    words = len(text.split())
-    return envelope({"text": text, "words": words, "approx_seconds": round(words / 2.3),
-                     "note": "Template tetap, bukan AI. Teks rekomendasi disalin apa adanya."},
-                    attribution(a.detected_at, a.source_issued_at, stale_after_s=10 ** 9), a.simulated)
+    return a, formats.announcement(a, r.name, status_text)
 
 
 # ---------------- F20 kebutuhan logistik ----------------
