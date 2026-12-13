@@ -8,7 +8,7 @@ dan Valhalla (profil `routing`, milik Faris). Pemilik: **Samuel**.
 | `docker-compose.yml` | Staging/produksi. Runtime: Docker Engine atau Podman |
 | `docker-compose.dev.yml` | Lokal: DB, Valkey, ntfy di `127.0.0.1`; backend opsional (`--profile backend`) |
 | `Caddyfile` | HTTPS otomatis, HSTS, CSP frontend, `/api/*` ke backend (SSE tanpa buffer), `ntfy.<domain>` |
-| `mosquitto/` | MQTT hanya TLS 8883, tanpa anonim, ACL `backend`/`gateway` (PRD Bagian 12) |
+| `mosquitto/` | MQTT TLS 8883, akun backend dan akun perangkat dengan akses per kecamatan |
 
 ## Deploy staging (sekali, di VPS)
 
@@ -28,9 +28,9 @@ cp .env.example .env && nano .env
 #   APP_ENV=staging, MAGMA_MODE=live, MAGMA_APP_ID/MAGMA_SECRET_KEY (hanya di sini),
 #   DOMAIN, ACME_EMAIL, APP_BASE_URL=https://<domain>, FRONTEND_ORIGIN=https://<domain>,
 #   NTFY_PUBLIC_URL=https://ntfy.<domain>, SENDER_DOMAIN=<domain>, SCHEDULER_ENABLED=true,
-#   JWT_SECRET, FERNET_KEY, POSTGRES_PASSWORD, SEED_DEMO_PASSWORD, MQTT_PASSWORD, MQTT_GATEWAY_PASSWORD
+#   JWT_SECRET, FERNET_KEY, POSTGRES_PASSWORD, SEED_DEMO_PASSWORD, MQTT_PASSWORD
 chmod 600 .env
-set -a && . ./.env && set +a && sh infra/mosquitto/gen-secrets.sh
+set -a && . ./.env && set +a && sudo --preserve-env=DOMAIN,MQTT_PASSWORD sh infra/mosquitto/gen-secrets.sh
 (cd frontend && npm ci && VITE_API_MODE=live npm run build)   # wajib live; bawaan mock. Hasil di frontend/dist
 docker compose -f infra/docker-compose.yml --env-file .env up -d --build
 docker compose -f infra/docker-compose.yml exec backend python -m app.seed --hazards
@@ -38,6 +38,31 @@ curl https://<domain>/api/public/health
 ```
 
 Setelah itu anggota tim memakai **backend staging**, bukan API MAGMA langsung (PRD 9.3).
+
+## Akun perangkat MQTT per kecamatan
+
+Jalankan dari root repo di server broker. Gunakan password acak yang berbeda untuk setiap akun dan simpan di
+penyimpanan rahasia perangkat. Untuk input skrip, sediakan berkas lokal berizin `600` dengan satu baris password.
+
+```sh
+sudo sh infra/mosquitto/provision-user.sh gateway 3404170 < /path/password-gateway
+sudo sh infra/mosquitto/provision-user.sh node 3404170 wifi-kalitengah < /path/password-node
+```
+
+Contoh ini membuat akun `gateway-3404170` dan `node-3404170-wifi-kalitengah`. Keduanya hanya dapat menerima
+kabar dan perintah bunyi untuk kecamatan `3404170`. Gateway mengirim atas nama node LoRa di kecamatannya.
+Node WiFi hanya dapat menerbitkan ACK, laporan, dan telemetri pada topik dengan ID perangkatnya sendiri.
+Backend pusat tetap memakai akun `backend`. Salin sertifikat publik CA ke gateway dan perangkat.
+
+Saat upgrade dari akun `gateway` lama, siapkan akun pengganti, jalankan kembali `gen-secrets.sh`, lalu
+perbarui konfigurasi perangkat, backend, dan broker bersama. Skrip mempertahankan CA, menghapus akun
+bersama lama, dan menerbitkan sertifikat server dengan nama internal `mosquitto` bila diperlukan. Gunakan
+`docker compose -f infra/docker-compose.yml --env-file .env up -d --build backend mosquitto` saat upgrade
+pertama agar broker membaca lokasi ACL baru.
+
+Untuk menambah perangkat setelah upgrade, muat ulang broker dengan
+`docker compose -f infra/docker-compose.yml --env-file .env kill -s HUP mosquitto`. Untuk rotasi password
+akun yang sedang terhubung, restart broker agar semua perangkat login kembali dengan password terbaru.
 
 ## Pengecekan setelah deploy
 

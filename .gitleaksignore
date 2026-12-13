@@ -1,2 +1,5 @@
 # Salah tangkap: baris MAGMA_SECRET_KEY= kosong di commit awal, regex lama melewati baris baru.
 73d9078e6bef0b0e23526e2e7356eced7b2b6a87:.env.example:generic-api-key:5
+
+# Token fixture SMS pada pengujian lokal dengan pengirim yang dimock. Fixture kini membuat token saat diuji.
+741762d24e20fcb5e3bdc9b18df56152a0c0668b:backend/tests/test_kanal.py:generic-api-key:26

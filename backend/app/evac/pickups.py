@@ -248,7 +248,7 @@ def _geometry(pts: list[tuple[float, float]], blocks) -> dict:
 
 def _approved_blocks(db: Session):
     from app.evac.roadblocks import approved_union
-    return approved_union(db)
+    return approved_union(db, simulation_run=run_key(db))
 
 
 def mark_done(db: Session, person_id: uuid.UUID, can_access) -> VulnerablePerson | None:

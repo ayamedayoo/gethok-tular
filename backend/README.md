@@ -68,6 +68,11 @@ Setiap latihan memakai identitas sesi berbeda. Zona, check-in, laporan mandiri, 
 dari sesi sebelumnya tidak dipakai pada sesi baru maupun operasi biasa. Detail latihan tersedia melalui
 `/api/public/sim/volcanoes/{code}` dan `/api/public/sim/alerts/{id}`.
 
+Migrasi `0006` memisahkan jalan putus dan laporan Mesh per sesi. Laporan latihan dari gateway wajib
+membawa ID sesi aktif. Pesan operasi tanpa penanda latihan disimpan di catatan operasi. Baris lama
+dipertahankan di catatan operasi karena versi terdahulu tidak menyimpan ID sesi; tinjau catatan lama
+bila broker atau database yang sama pernah dipakai untuk gladi.
+
 Server `python -m tests.ui_server` hanya untuk pengujian UI: menerima database bernama
 `gethok_ui_test`, mengisi data sintetis, memakai sumber fixture dan antrean dalam memori,
 serta memblokir resolusi domain ESDM. Server ini tidak mengaktifkan perangkat radio atau mesin rute.

@@ -24,13 +24,29 @@ Dashboard ──(konfirmasi)──► Backend ──MQTT/TLS──► Mosquitto 
 | turun | `gt/v1/{kec}/down/alert` | `{alert_id, short_code, mesh_text, node_group, simulated}`. Dikirim hanya setelah operator menekan Umumkan dan mengonfirmasi. |
 | turun | `gt/v1/{kec}/down/sound` | `{alert_id, short_code, node_id, pattern, simulated}`. Perintah terkonfirmasi untuk kabar operasi. `node_id: null` untuk grup atau ID node untuk tujuan tunggal. |
 | naik | `gt/v1/{kec}/up/ack` | `{node_id, alert_id}` |
-| naik | `gt/v1/{kec}/up/report` | `{node_id, code 1–3, people, lat, lng, raw}`. Kode 3 (jalan putus) menjadi penutupan jalan berstatus *perlu verifikasi*. Penutupan ini tidak dipakai rute sampai BPBD menyetujuinya. |
+| naik | `gt/v1/{kec}/up/report` | `{node_id, message_id, code 1–3, people, lat, lng, raw}`. Kode 3 dengan koordinat membuat kandidat jalan putus untuk diverifikasi BPBD. Untuk laporan latihan, gateway menyertakan `simulated: true` dan `simulation_run` dari pengumuman sesi. |
 | naik | `gt/v1/{kec}/up/node` | `{node_id, battery}` |
 
-Broker mewajibkan TLS (port 8883) dan memakai ACL per pengguna (`infra/mosquitto/acl`). `{kec}` adalah id kecamatan,
+Tabel untuk pesan naik berlaku pada gateway LoRa. Node WiFi selalu menambahkan `/{node_id}` ke topik naik,
+misalnya `gt/v1/3404170/up/report/wifi-kalitengah`.
+
+Satu pengiriman laporan memiliki satu `message_id`. Pertahankan ID saat MQTT mengirim ulang. Gateway
+mempertahankan ID laporan untuk pengiriman ulang paket radio yang sama selama lima menit. Node WiFi dan
+laporan tiruan membuat ID baru untuk setiap laporan.
+Gateway lama yang masih mengirim `rx_at` dilindungi dari pengiriman ulang dengan waktu penerimaan yang sama.
+Payload lama tanpa ID dan waktu penerimaan tetap diterima selama masa transisi.
+
+Broker mewajibkan TLS (port 8883) dan memakai ACL per akun. Gateway memakai akun `gateway-<kec>` dan
+`MQTT_GATEWAY_PASSWORD` dari penyimpanan rahasia saat menjalankan `gateway.py`. Node WiFi memakai akun
+`node-<kec>-<node_id>` dan password perangkatnya di `secrets.h`. Ikuti
+[panduan pembuatan akun](../infra/README.md#akun-perangkat-mqtt-per-kecamatan). `{kec}` adalah id kecamatan,
 misalnya `3404170` untuk Cangkringan. Teks kabar selalu diakhiri `MAGMA-PVMBG bukan kanal resmi`. Pesan simulasi
 diawali `[SIMULASI]`. Kabar latihan masih bisa ditampilkan dan memicu buzzer pendek. Relay pengeras suara hanya
-dipakai untuk kabar operasi. Perbarui backend, gateway, dan firmware WiFi bersama agar protokol bunyi cocok.
+dipakai untuk kabar operasi. Pada ESP32 WiFi, timer satu kali mematikan relay walaupun loop sambung ulang sedang
+menunggu. Perbarui backend, gateway, dan firmware WiFi bersama agar protokol bunyi cocok.
+
+Jalankan satu gateway radio per kecamatan. Gunakan channel primer privat yang sama di semua papan pada jaringan itu.
+Untuk langkah pemrograman ulang dan tombol laporan, lihat [konfigurasi Meshtastic](node-firmware/meshtastic/README.md).
 
 ## Demo tanpa papan LoRa
 
@@ -45,7 +61,7 @@ Langkah demo:
 
 1. Di dashboard Desa, aktifkan simulasi, lalu tekan **Umumkan ke Kentongan** dan konfirmasi.
 2. Teks kabar muncul di terminal sebagai layar node.
-3. Ketik `GTR|!node-a|3|0|-7.640,110.450` di terminal. Laporan "Jalan putus" muncul di dashboard dan menunggu verifikasi.
+3. Ketik `GTR|!node-a|3|0|-7.640,110.450` di terminal. Gateway tiruan mengaitkan laporan ke sesi latihan yang diumumkan di langkah 1.
 
 ## Perangkat per node (perkiraan, PRD 14.3)
 
