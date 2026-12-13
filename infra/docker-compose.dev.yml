@@ -29,6 +29,7 @@ services:
       NTFY_BASE_URL: http://ntfy:80
       NTFY_PUBLIC_URL: http://localhost:8090
       SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+      SEED_JURI_PASSWORD: ${SEED_JURI_PASSWORD:-}
       FERNET_KEY: ${FERNET_KEY:-}
       SCHEDULER_ENABLED: "true"
       ED25519_PRIVATE_KEY_PATH: /tmp/ed25519.key
