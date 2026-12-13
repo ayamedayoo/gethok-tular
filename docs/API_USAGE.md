@@ -13,8 +13,9 @@ Ringkasan untuk juri. Detail teknis: PRD Bagian 9 dan Lampiran A. Kode: `backend
   hanya endpoint prioritas tinggi yang dipanggil, dan pada 5.000/hari seluruh panggilan ditahan hingga reset.
   `429` menunda panggilan sesuai `Retry-After`. Pemakaian terlihat di `GET /api/ops/quota`.
 - **Cache.** Setiap respons disimpan di tabel `magma_cache` dengan `fetched_at`, `source_updated_at`, dan hash SHA-256
-  payload. Bila MAGMA gagal, data JSON terakhir ditandai `stale`. Gambar WMS yang kedaluwarsa digantikan
-  keterangan bahwa lapisan sedang tidak tersedia.
+  payload. Bila MAGMA gagal, data JSON terakhir ditandai `stale`. Tile WMS cadangan diberi penanda
+  kedaluwarsa dan waktu pengambilan tile tertua pada peta dan panel lapisan. Citra zona rekomendasi diberi
+  TTL 1 jam; lapisan lain 24 jam.
 - **Privasi.** `my-location` dipanggil dengan koordinat dibulatkan 3 desimal (±100 m), cache 24 jam per titik bulat.
   Koordinat mentah tidak disimpan dan disamarkan di log.
 - **Pengembangan.** `MAGMA_MODE=fixture` membaca contoh respons dari dokumentasi resmi (`backend/fixtures/magma`),

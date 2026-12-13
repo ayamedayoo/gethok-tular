@@ -41,6 +41,14 @@ class MagmaResult:
     endpoint: str = ""
 
 
+@dataclass(frozen=True)
+class MagmaImage:
+    content: bytes
+    media_type: str
+    fetched_at: datetime
+    stale: bool = False
+
+
 class CacheStore(Protocol):
     def get(self, endpoint: str, key: str) -> tuple[Any, datetime, datetime | None] | None: ...
     def put(self, endpoint: str, key: str, payload: Any, payload_hash: str, fetched_at: datetime,
@@ -140,6 +148,7 @@ _PNG_KOSONG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
     "1f15c4890000000d49444154789c6360000002000105fe02fea70000000049454e44ae426082"
 )
+WMS_IMAGE_RETENTION_S = 7 * 86400
 
 
 def cache_key(path: str, params: dict[str, Any] | None) -> str:
@@ -186,10 +195,10 @@ class MagmaClient:
         return MagmaResult(payload, now, sua, False, False, ep.name)
 
     # ---------------- gambar WMS (proksi peta) ----------------
-    def get_image(self, path: str, params: dict[str, Any], *, ttl_s: int = 86400) -> tuple[bytes, str, bool]:
+    def get_image(self, path: str, params: dict[str, Any], *, ttl_s: int = 86400) -> MagmaImage:
         """Gambar WMS (GetMap/GetLegendGraphic) lewat whitelist, kuota, dan cache Valkey.
 
-        Browser tidak memanggil server MAGMA langsung. Kembalian: (isi, content-type, basi).
+        Browser tidak memanggil server MAGMA langsung.
         """
         ep, _ = match("GET", path)
         if ep.name != "wms":
@@ -201,14 +210,19 @@ class MagmaClient:
         from app.core.kv import get_kv
         kv = get_kv()  # decode_responses=True: gambar disimpan sebagai base64
         h = hashlib.sha256(cache_key(path, params).encode()).hexdigest()
-        k_isi, k_tipe, k_segar = f"wmsimg:{h}", f"wmsimg:{h}:tipe", f"wmsimg:{h}:segar"
-        b64, tipe_lama = kv.get(k_isi), kv.get(k_tipe)
-        lama = base64.b64decode(b64) if b64 else None
-        tipe_lama = (tipe_lama.decode() if isinstance(tipe_lama, bytes) else tipe_lama) or "image/png"
-        if lama is not None and kv.get(k_segar):
-            return lama, tipe_lama, False
+        k_isi, k_tipe, k_segar = f"wmsimg:{h}", f"wmsimg:{h}:tipe", f"wmsimg:{h}:segar:{ttl_s}"
+        now = self.clock()
+        pipe = kv.pipeline()
+        pipe.get(k_isi).get(k_tipe).ttl(k_isi).exists(k_segar)
+        b64, tipe_lama, sisa_simpan, masih_segar = pipe.execute()
+        lama = None
+        if b64 and sisa_simpan >= 0:
+            fetched_at = datetime.fromtimestamp(now - (WMS_IMAGE_RETENTION_S - sisa_simpan), tz=timezone.utc)
+            lama = MagmaImage(base64.b64decode(b64), tipe_lama or "image/png", fetched_at, not masih_segar)
+            if masih_segar:
+                return lama
         if self.mode == "fixture":
-            return _PNG_KOSONG, "image/png", False
+            return MagmaImage(_PNG_KOSONG, "image/png", datetime.fromtimestamp(now, tz=timezone.utc))
         try:
             assert self.http is not None
             _jatah_peta(kv, self.clock())
@@ -227,13 +241,14 @@ class MagmaClient:
         except (QuotaBlocked, httpx.HTTPError, MagmaHTTPError) as exc:
             if lama is not None:
                 log.warning("WMS gambar gagal (%s); pakai cache lama", exc)
-                return lama, tipe_lama, True
+                return lama
             raise MagmaUnavailable(str(exc)) from exc
-        simpan = 7 * 86400
-        kv.set(k_isi, base64.b64encode(resp.content).decode(), ex=simpan)
-        kv.set(k_tipe, ctype, ex=simpan)
-        kv.set(k_segar, "1", ex=ttl_s)
-        return resp.content, ctype, False
+        pipe = kv.pipeline()
+        pipe.set(k_isi, base64.b64encode(resp.content).decode(), ex=WMS_IMAGE_RETENTION_S)
+        pipe.set(k_tipe, ctype, ex=WMS_IMAGE_RETENTION_S)
+        pipe.set(k_segar, "1", ex=ttl_s)
+        pipe.execute()
+        return MagmaImage(resp.content, ctype, datetime.fromtimestamp(self.clock(), tz=timezone.utc))
 
     # ---------------- fixture ----------------
     def _fixture(self, name: str, groups: tuple[str, ...], params: dict[str, Any] | None) -> Any:

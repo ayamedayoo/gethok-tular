@@ -23,6 +23,8 @@ type Props = {
   zoom: number
   /** Ada tile WMS yang gagal dimuat. */
   failed: boolean
+  /** Ada tile WMS yang diambil dari cache lama karena server PVMBG gagal. */
+  stale?: string | null
   onClose: () => void
   /** Di HP panel tampil sebagai lembar dari bawah layar. */
   sheet: boolean
@@ -36,6 +38,7 @@ export function LayerPanel({
   onMonthFallback,
   zoom,
   failed,
+  stale = null,
   onClose,
   sheet,
 }: Props) {
@@ -125,6 +128,15 @@ export function LayerPanel({
           <ZoomIn className="mt-px size-4 shrink-0" aria-hidden="true" />
           Lapisan tampil saat peta diperbesar sampai skala kabupaten. Pilih
           gunung atau perbesar peta.
+        </p>
+      )}
+
+      {stale && (
+        <p
+          role="status"
+          className="mt-2 rounded-kontrol bg-basi-muda px-3 py-2 text-[13px] leading-snug text-basi"
+        >
+          {stale}
         </p>
       )}
 

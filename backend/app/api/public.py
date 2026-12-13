@@ -126,6 +126,9 @@ _WMS_PATH = "/api/public/geohazard/map-layer/wms"
 _WMS_BOLEH = {"GetMap", "GetLegendGraphic"}
 _WMS_PARAMS = {"service", "version", "request", "layers", "layer", "styles", "format",
                "transparent", "srs", "width", "height", "tiled", "bbox"}
+# Zona rekomendasi berubah mengikuti status gunung. Layer lain memakai cache 24 jam.
+_WMS_SEGAR_S = {"pmbgi:ga_rek": 3600}
+_WMS_SEGAR_LAIN_S = 86400
 
 
 def _wms_params(request: Request) -> dict[str, str]:
@@ -172,18 +175,21 @@ def peta_wms(request: Request):
     from app.magma.whitelist import EndpointNotAllowed
 
     params = _wms_params(request)
+    layer = params.get("layers") or params["layer"]
+    segar = min(_WMS_SEGAR_S.get(name, _WMS_SEGAR_LAIN_S) for name in layer.split(","))
     try:
-        isi, tipe, basi = get_client().get_image(_WMS_PATH, params)
+        image = get_client().get_image(_WMS_PATH, params, ttl_s=segar)
     except EndpointNotAllowed as exc:
         raise HTTPException(400, str(exc)) from exc
     except MagmaUnavailable as exc:
         _unavailable(exc)
-    if basi:
-        raise HTTPException(503, "Gambar lapisan terdahulu sudah kedaluwarsa.")
-    return Response(isi, media_type=tipe, headers={
-        "Cache-Control": "no-store",
+    if image.stale and params["request"] == "GetLegendGraphic":
+        raise HTTPException(503, "Gambar legenda terdahulu sudah kedaluwarsa.")
+    return Response(image.content, media_type=image.media_type, headers={
+        "Cache-Control": "no-store" if image.stale else "no-cache",
         "X-Sumber": "MAGMA Indonesia, PVMBG",
-        "X-Data-Basi": "0",
+        "X-Data-Basi": "1" if image.stale else "0",
+        "X-Data-Diambil": image.fetched_at.isoformat(),
     })
 
 

@@ -18,13 +18,14 @@ import { MapView } from '../../../components/map/MapView'
 import { useVolcanoMarkers } from '../../../components/map/volcanoMarkers'
 import { useVonaDirection } from '../../../components/map/vonaDirection'
 import { SourceBadge } from '../../../components/SourceBadge'
-import { formatTanggalZona } from '../../../lib/time'
+import { formatTanggalZona, formatWaktu } from '../../../lib/time'
 import { prefersReducedMotion } from '../../../lib/useMediaQuery'
 import {
   currentMonthWib,
   type WmsLayerId,
   type YearMonth,
 } from '../../../lib/wms'
+import { saatTileBasi } from '../../../components/map/wmsBasi'
 import { LayerPanel } from './LayerPanel'
 
 type Props = {
@@ -82,6 +83,10 @@ export function VolcanoMap({
   const [thisMonth] = useState(currentMonthWib)
   const [month, setMonth] = useState<YearMonth>(thisMonth)
   const [wmsFailed, setWmsFailed] = useState(false)
+  const [wmsBasi, setWmsBasi] = useState<string | null>(null)
+  useEffect(() => saatTileBasi((diambil) => {
+    setWmsBasi((sebelumnya) => sebelumnya && (!diambil || sebelumnya < diambil) ? sebelumnya : diambil)
+  }), [])
   const layerButton = useRef<HTMLButtonElement>(null)
   const showWms = API_MODE === 'live' && !simulated
 
@@ -154,6 +159,8 @@ export function VolcanoMap({
   }, [])
 
   const zoneDate = detail?.official_zone?.TIM
+  const wmsWarning = wmsBasi === null ? null : `Sebagian lapisan PVMBG kedaluwarsa.${
+    wmsBasi ? ` Tile tertua diambil ${formatWaktu(wmsBasi)}.` : ''}`
 
   return (
     <MapView
@@ -178,9 +185,9 @@ export function VolcanoMap({
         </button>
       )}
 
-      {showWms && wmsFailed && !panelOpen && (
-        <p role="status" className="absolute right-3 top-16 z-10 rounded-kontrol bg-kertas px-3 py-2 text-xs shadow-apung">
-          Sebagian lapisan PVMBG tidak tersedia.
+      {showWms && (wmsFailed || wmsWarning) && !panelOpen && (
+        <p role="status" className="absolute right-3 top-16 z-10 max-w-[65%] rounded-kontrol bg-kertas px-3 py-2 text-xs shadow-apung">
+          {wmsWarning ?? 'Sebagian lapisan PVMBG tidak tersedia.'}
         </p>
       )}
 
@@ -193,6 +200,7 @@ export function VolcanoMap({
           onMonthFallback={setMonth}
           zoom={map ? zoom || map.getZoom() : 0}
           failed={wmsFailed}
+          stale={wmsWarning}
           onClose={closePanel}
           sheet={compact}
         />

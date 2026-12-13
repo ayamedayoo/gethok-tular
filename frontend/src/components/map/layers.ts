@@ -15,6 +15,7 @@ import {
   type WmsLayerId,
   type YearMonth,
 } from '../../lib/wms'
+import { lewatProtokolWms, pasangProtokolWms } from './wmsBasi'
 
 const ZONE_SOURCE = 'zona-resmi'
 const ZONE_FILL = 'zona-resmi-isi'
@@ -88,10 +89,11 @@ export function useWmsLayers(
 ) {
   useEffect(() => {
     if (!map) return
+    if (active.length > 0) pasangProtokolWms()
     for (const def of WMS_LAYERS) {
       const id = wmsId(def.id)
       const on = navigator.onLine && active.includes(def.id)
-      const url = wmsTileUrl(qualifiedLayer(def.id, month))
+      const url = lewatProtokolWms(wmsTileUrl(qualifiedLayer(def.id, month)))
       const src = map.getSource(id) as
         (RasterSourceSpecification & { tiles?: string[] }) | undefined
       const stale = src && src.tiles?.[0] !== url
