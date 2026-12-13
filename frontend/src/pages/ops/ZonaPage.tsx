@@ -98,7 +98,7 @@ export default function ZonaPage() {
             {sketch ? (
               <div>
                 <p className="text-sm leading-relaxed">
-                  Klik peta untuk menaruh titik sudut, misalnya mengikuti sempadan sungai yang tidak
+                  Ketuk peta untuk menaruh titik sudut, misalnya mengikuti sempadan sungai yang tidak
                   tercakup lingkaran radius. Minimal tiga titik.
                 </p>
                 <label htmlFor="zone-code" className="mt-4">Kode gunung</label>
