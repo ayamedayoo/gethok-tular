@@ -29,6 +29,7 @@ import ssl
 import sys
 import threading
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -42,6 +43,7 @@ RADIO_NODE_ID = re.compile(r"![0-9a-fA-F]{8}")
 SHORT_CODE = re.compile(r"[0-9A-F]{4}")
 ACK = re.compile(r"^GTA\|([!A-Za-z0-9_\-]{1,20})\|([0-9A-Fa-f]{4})\s*$")
 CANNED_REPORTS = {"GT1 Evakuasi selesai": 1, "GT2 Butuh jemput": 2, "GT3 Jalan putus": 3}
+RADIO_RETRY_WINDOW = 300
 
 
 def now_iso() -> str:
@@ -88,7 +90,7 @@ class Radio:
         dec = packet.get("decoded") or {}
         frm = packet.get("fromId")
         if frm and dec.get("portnum") == "TEXT_MESSAGE_APP" and dec.get("text"):
-            self.on_text(dec["text"], frm)
+            self.on_text(dec["text"], frm, packet.get("id"))
         elif dec.get("portnum") == "TELEMETRY_APP":
             bat = ((dec.get("telemetry") or {}).get("deviceMetrics") or {}).get("batteryLevel")
             if frm and bat is not None:
@@ -123,6 +125,7 @@ class Gateway:
         self.fake = a.fake
         self.simulation_runs: dict[str, str] = {}
         self.short_to_alert: dict[tuple[str, str], str] = {}
+        self.report_ids: dict[tuple[str, int], tuple[float, str]] = {}
         self.c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"gt-gateway-{self.default_region}")
         self.c.username_pw_set(a.user, os.environ.get("MQTT_GATEWAY_PASSWORD", ""))
         if not a.no_tls:
@@ -185,7 +188,20 @@ class Gateway:
     def _region_of(self, node_id: str) -> str:
         return self.node_region.get(node_id, self.default_region)
 
-    def _from_mesh(self, text: str, from_id: str | None) -> None:
+    def _report_id(self, node_id: str, packet_id: int | None) -> str:
+        if type(packet_id) is not int or not 0 < packet_id <= 0xFFFFFFFF:
+            return f"gateway:{uuid.uuid4().hex}"
+
+        # ID Meshtastic hanya unik per pengirim selama retransmisi radio.
+        now = time.monotonic()
+        while self.report_ids and next(iter(self.report_ids.values()))[0] <= now:
+            del self.report_ids[next(iter(self.report_ids))]
+        key = (node_id, packet_id)
+        if key not in self.report_ids:
+            self.report_ids[key] = (now + RADIO_RETRY_WINDOW, f"lora:{uuid.uuid4().hex}")
+        return self.report_ids[key][1]
+
+    def _from_mesh(self, text: str, from_id: str | None, packet_id: int | None = None) -> None:
         up = parse_up(text, from_id)
         if not up:
             return
@@ -198,12 +214,14 @@ class Gateway:
             if not aid:
                 return
             p["alert_id"] = aid
-        elif self.fake or p.get("simulated"):
-            run = self.simulation_runs.get(region)
-            if not run:
-                log.warning("laporan latihan menunggu pengumuman sesi untuk %s", region)
-                return
-            p.update(simulated=True, simulation_run=run)
+        else:
+            if self.fake or p.get("simulated"):
+                run = self.simulation_runs.get(region)
+                if not run:
+                    log.warning("laporan latihan menunggu pengumuman sesi untuk %s", region)
+                    return
+                p.update(simulated=True, simulation_run=run)
+            p["message_id"] = self._report_id(p["node_id"], packet_id)
         self._publish(region, kind, p)
 
     def _battery(self, node_id: str, level: int) -> None:

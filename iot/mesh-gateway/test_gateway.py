@@ -3,7 +3,7 @@ import json
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from gateway import BEL, Gateway, Radio, parse_up
+from gateway import BEL, RADIO_RETRY_WINDOW, Gateway, Radio, parse_up
 
 
 def test_report_with_location():
@@ -85,8 +85,8 @@ def test_radio_ignores_reports_on_another_channel():
     radio._rx(dict(packet, channel=1), Mock())
     on_text.assert_not_called()
 
-    radio._rx(dict(packet, channel=1), radio.iface)
-    on_text.assert_called_once_with("GT3 Jalan putus", "!abcd1234")
+    radio._rx(dict(packet, channel=1, id=112), radio.iface)
+    on_text.assert_called_once_with("GT3 Jalan putus", "!abcd1234", 112)
 
 
 def test_training_reports_use_last_announced_session_instead_of_live():
@@ -118,3 +118,24 @@ def test_training_reports_use_last_announced_session_instead_of_live():
     gateway.fake = False
     gateway._from_mesh(report, "!abcd1234")
     assert "simulation_run" not in json.loads(gateway.c.publish.call_args.args[1])
+
+
+def test_report_id_stays_stable_for_radio_retries_and_allows_id_reuse(monkeypatch):
+    gateway = Gateway.__new__(Gateway)
+    gateway.fake = False
+    gateway.regions = {"3404170"}
+    gateway.default_region = "3404170"
+    gateway.node_region = {}
+    gateway.c = Mock()
+    gateway.report_ids = {}
+    now = 1000.0
+    monkeypatch.setattr("gateway.time.monotonic", lambda: now)
+
+    for packet_id in (112, 112, 113):
+        gateway._from_mesh("GT3 Jalan putus", "!abcd1234", packet_id)
+    now += RADIO_RETRY_WINDOW + 1
+    gateway._from_mesh("GT3 Jalan putus", "!abcd1234", 112)
+
+    ids = [json.loads(call.args[1])["message_id"] for call in gateway.c.publish.call_args_list]
+    assert ids[0] == ids[1]
+    assert len(set(ids)) == 3

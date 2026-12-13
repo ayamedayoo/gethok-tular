@@ -10,6 +10,7 @@
 // perangkat desa menekan UMUMKAN, atau bila operator mengirim perintah bunyi (dikonfirmasi di dashboard).
 
 #include <atomic>
+#include <esp_random.h>
 #include <esp_timer.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
@@ -96,6 +97,11 @@ void onMessage(char* t, byte* payload, unsigned int len) {
 
 void sendReport(int code) {
   JsonDocument d; d["code"] = code; d["people"] = nullptr;
+  char messageId[38];
+  snprintf(messageId, sizeof(messageId), "wifi:%08lx%08lx%08lx%08lx",
+           (unsigned long)esp_random(), (unsigned long)esp_random(),
+           (unsigned long)esp_random(), (unsigned long)esp_random());
+  d["message_id"] = messageId;
   d["raw"] = String("GTR|") + NODE_ID + "|" + code + "|";
 #ifdef NODE_LAT
   d["lat"] = NODE_LAT; d["lng"] = NODE_LNG;

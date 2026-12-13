@@ -342,8 +342,10 @@ class MeshNode(Base):
 
 class MeshReport(Base):
     __tablename__ = "mesh_reports"
+    __table_args__ = (UniqueConstraint("node_id", "message_id", name="uq_mesh_reports_node_message"),)
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
     node_id: Mapped[str] = mapped_column(Text, ForeignKey("mesh_nodes.id"))
+    message_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     code: Mapped[int] = mapped_column(Integer)
     people: Mapped[int | None] = mapped_column(Integer, nullable=True)
     geom = mapped_column(Geometry("POINT", srid=4326), nullable=True)
