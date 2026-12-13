@@ -20,6 +20,32 @@ export function StatusBoard({
   className = '',
 }: Props) {
   const counts = countByLevel(volcanoes)
+  if (compact)
+    return (
+      <section aria-labelledby="judul-status" className={className}>
+        <h1 id="judul-status" className="sr-only">
+          Status gunung api
+        </h1>
+        {/* Bar tipis di atas peta: legenda level sekaligus saringan daftar, tidak menutupi pulau. */}
+        <div role="group" aria-label="Saring daftar menurut level" className="level-pills">
+          {([4, 3, 2, 1] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              disabled={counts[l] === 0}
+              aria-pressed={level === l}
+              aria-label={`Level ${ROMAWI[l]} ${LEVEL_NAME[l]}: ${counts[l]} gunung`}
+              onClick={() => onLevel(level === l ? null : l)}
+              className="level-pill"
+            >
+              <span className={`level-pill-chip ${LEVEL_STYLE[l].fill}`}>{ROMAWI[l]}</span>
+              <strong className="tabular">{counts[l]}</strong>
+              <span className="level-pill-name">{LEVEL_NAME[l]}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    )
   return (
     <section aria-labelledby="judul-status" className={className}>
       <h1

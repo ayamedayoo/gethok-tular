@@ -6,6 +6,8 @@ import {
   ClipboardCheck,
   CloudOff,
   FlaskConical,
+  Gauge,
+  GraduationCap,
   Footprints,
   HousePlus,
   House,
@@ -66,6 +68,8 @@ export function Screen({
     'Pembaca helicorder': Microscope,
     'Perubahan permukaan (radar)': Microscope,
     'Kanal SMS/WA': MessageSquareText,
+    'Belajar siaga': GraduationCap,
+    'Ukuran keberhasilan': Gauge,
   }
   const Icon = icons[title] ?? MapPinned
   return (

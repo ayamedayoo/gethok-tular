@@ -59,7 +59,7 @@ export default function KerusakanPage() {
     if (preview) URL.revokeObjectURL(preview)
   }, [preview])
 
-  const rows = list.data?.data ?? []
+  const rows = useMemo(() => list.data?.data ?? [], [list.data])
   const points = useMemo<MapPoint[]>(
     () => [
       ...rows.map((r) => ({

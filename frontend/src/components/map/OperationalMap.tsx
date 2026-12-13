@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react'
 import type { LineString } from 'geojson'
 import type { HazardZone, RoadBlock } from '../../api/types'
 import { MapView } from './MapView'
+import { ZONE_COLOR } from './colors'
 
 export type MapPoint = {
   name: string
@@ -18,6 +19,7 @@ export function OperationalMap({
   blocks = [],
   lines = [],
   onPoint,
+  sketch,
   className = '',
 }: {
   zones?: HazardZone[]
@@ -28,6 +30,8 @@ export function OperationalMap({
   /** Ruas yang disorot (mis. ruas terpadat hasil gladi); `strength` 0–1 menentukan tebal garis. */
   lines?: { id: string; geometry: LineString; label?: string; strength?: number }[]
   onPoint?: (lat: number, lng: number) => void
+  /** Titik sudut [lng, lat] zona yang sedang digambar; tidak memengaruhi bingkai peta. */
+  sketch?: [number, number][]
   className?: string
 }) {
   const fitted = useRef('')
@@ -53,7 +57,7 @@ export function OperationalMap({
           type: 'fill',
           source: id,
           paint: {
-            'fill-color': z.kind === 'official_rek' ? '#171614' : '#7b3fc4',
+            'fill-color': z.kind === 'official_rek' ? ZONE_COLOR : '#7b3fc4',
             'fill-opacity': z.status === 'draf' ? 0.06 : 0.12,
           },
         },
@@ -65,7 +69,7 @@ export function OperationalMap({
           type: 'line',
           source: id,
           paint: {
-            'line-color': z.kind === 'official_rek' ? '#171614' : '#7b3fc4',
+            'line-color': z.kind === 'official_rek' ? ZONE_COLOR : '#7b3fc4',
             'line-width': 2,
             'line-dasharray':
               z.status === 'draf' || z.kind === 'official_rek'
@@ -215,6 +219,64 @@ export function OperationalMap({
       })
     }
   }, [map, zones, points, route, blocks, lines])
+  useEffect(() => {
+    if (!map || !sketch) return
+    const ring = sketch.length > 2 ? [...sketch, sketch[0]] : sketch
+    map.addSource('op-sketch', {
+      type: 'geojson',
+      data: {
+        type: 'FeatureCollection',
+        features: [
+          ...(sketch.length > 2
+            ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [ring] } }]
+            : []),
+          ...(sketch.length > 1
+            ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: ring } }]
+            : []),
+          ...sketch.map((c) => ({
+            type: 'Feature' as const,
+            properties: {},
+            geometry: { type: 'Point' as const, coordinates: c },
+          })),
+        ],
+      },
+    })
+    map.addLayer({
+      id: 'op-sketch-fill',
+      type: 'fill',
+      source: 'op-sketch',
+      filter: ['==', ['geometry-type'], 'Polygon'],
+      paint: { 'fill-color': '#7b3fc4', 'fill-opacity': 0.15 },
+    })
+    map.addLayer({
+      id: 'op-sketch-line',
+      type: 'line',
+      source: 'op-sketch',
+      filter: ['==', ['geometry-type'], 'LineString'],
+      paint: { 'line-color': '#7b3fc4', 'line-width': 2, 'line-dasharray': [2, 1.5] },
+    })
+    map.addLayer({
+      id: 'op-sketch-dot',
+      type: 'circle',
+      source: 'op-sketch',
+      filter: ['==', ['geometry-type'], 'Point'],
+      paint: {
+        'circle-radius': 5,
+        'circle-color': '#fff',
+        'circle-stroke-color': '#7b3fc4',
+        'circle-stroke-width': 2,
+      },
+    })
+    const canvas = map.getCanvas()
+    canvas.style.cursor = 'crosshair'
+    return () => {
+      canvas.style.cursor = ''
+      if (!map.getStyle()) return
+      for (const id of ['op-sketch-dot', 'op-sketch-line', 'op-sketch-fill'])
+        if (map.getLayer(id)) map.removeLayer(id)
+      if (map.getSource('op-sketch')) map.removeSource('op-sketch')
+    }
+  }, [map, sketch])
   useEffect(() => {
     if (!map || !onPoint) return
     const click = (e: maplibregl.MapMouseEvent) =>

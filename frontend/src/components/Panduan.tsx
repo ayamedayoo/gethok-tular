@@ -77,6 +77,7 @@ const LANGKAH = [
   { to: '/langganan', judul: 'Langganan kabar', isi: 'Notifikasi HP, SMS, atau WhatsApp. Bisa tanpa internet.' },
   { to: '/cek', judul: 'Cek pesan berantai', isi: 'Pastikan pesan yang beredar asli sebelum disebarkan.' },
   { to: '/keluarga', judul: 'Cari keluarga', isi: 'Saat mengungsi, cari tahu anggota keluarga ada di barak mana.' },
+  { to: '/belajar', judul: 'Belajar siaga', isi: 'Arti tiap level, isi tas siaga, dan kuis singkat.' },
 ]
 
 export function PanduanBeranda() {

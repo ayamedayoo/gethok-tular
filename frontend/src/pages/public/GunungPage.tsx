@@ -1,6 +1,4 @@
 import {
-  Activity,
-  ArrowUpRight,
   CloudOff,
   LocateFixed,
   LoaderCircle,
@@ -15,6 +13,7 @@ import { PanduanBeranda } from '../../components/Panduan'
 import { SourceBadge } from '../../components/SourceBadge'
 import { isLevel } from '../../lib/levels'
 import { useMediaQuery } from '../../lib/useMediaQuery'
+import { HazardNews } from './gunung/HazardNews'
 import { Highlights } from './gunung/Highlights'
 import { StatusBoard } from './gunung/StatusBoard'
 import { VolcanoDetailPanel } from './gunung/VolcanoDetailPanel'
@@ -126,21 +125,12 @@ export default function GunungPage() {
           simulated={simulated}
           issuedLabel="Status diperbarui"
         />
-        <Link to="/kabar" className="all-hazards lift" data-tur="kabar">
-          <span>
-            <Activity className="size-6 shrink-0" aria-hidden="true" />
-            <span>
-              <strong>Kabar kebencanaan</strong>
-              <small>Gunung api · Gempa & tsunami · Gerakan tanah</small>
-            </span>
-          </span>
-          <ArrowUpRight className="size-5 shrink-0" aria-hidden="true" />
-        </Link>
-        <Highlights className="mt-6" volcanoes={volcanoes} />
+        <Highlights volcanoes={volcanoes} />
         <Link to="/lokasi" className="d-primary lift" data-tur="cek-lokasi">
           <LocateFixed className="size-5" aria-hidden="true" />
           Cek lokasi saya
         </Link>
+        <HazardNews />
         <div className="mt-8" id="semua-gunung">
           <VolcanoList
             volcanoes={volcanoes}

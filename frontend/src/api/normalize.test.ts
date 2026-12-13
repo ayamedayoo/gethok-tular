@@ -7,6 +7,16 @@ const envelope = (data: unknown) => ({
   simulated: false,
 })
 describe('format backend utama', () => {
+  it('mengambil titik gempa dari meta backend, dan mengabaikan koordinat di luar Indonesia', () => {
+    const result = normalizeResponse('/api/public/alerts?limit=50', envelope([
+      { id: 'a', source_type: 'EQ', meta: { lat: '-8.21', lng: '110.52', place: 'Selatan Jawa' } },
+      { id: 'b', source_type: 'EQ', meta: { lat: 48.1, lng: 11.6 } },
+      { id: 'c', source_type: 'GM', meta: { cities: ['KABUPATEN BANJARNEGARA'] } },
+    ])) as { data: { location?: unknown }[] }
+    expect(result.data[0].location).toEqual({ lat: -8.21, lng: 110.52, label: 'Selatan Jawa' })
+    expect(result.data[1].location).toBeUndefined()
+    expect(result.data[2].location).toBeUndefined()
+  })
   it('membaca kebutuhan logistik dari hasil perhitungan server tanpa menghitung rasio ulang', () => {
     const result = normalizeResponse('/api/ops/recovery/needs', envelope({ shelters: [{
       shelter: 'Posko Uji', people: 7, items: [
